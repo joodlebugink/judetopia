@@ -102,14 +102,15 @@
 
 <header class="site-head">
   <a class="logo" href="index.html" aria-label="Judetopia, home"><img src="assets/img/eye-mandala-sm.webp" alt="" width="128" height="128" />JUDETOPIA</a>
-  <nav aria-label="Main">
-    <ul class="site-nav">
-      <li><a class="nav-link" href="zines.html">J-Bug Ink</a></li>
+  <nav class="menu" aria-label="Main">
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-list"><svg class="menu-eye" viewBox="0 0 34 24" aria-hidden="true"><g class="lashes"><path d="M5 15.5 2.6 18.6M11 18.6 9.8 22M17 19.6V23M23 18.6 24.2 22M29 15.5 31.4 18.6"/></g><path class="lid" d="M3 13Q17 25 31 13"/><g class="awake"><path class="white" d="M3 12Q17-3 31 12Q17 27 3 12Z"/><g class="look"><circle class="iris" cx="17" cy="12" r="5.6"/><circle class="pupil" cx="17" cy="12" r="2.6"/><circle class="glint" cx="19" cy="10" r="1.2"/></g></g></svg>Menu</button>
+    <ul class="site-nav" id="menu-list">
+      <li><a class="nav-link" href="zines.html">Joodlebug Ink</a></li>
       <li><a class="nav-link" href="artifacts.html">Wares</a></li>
-      <li><a class="nav-link" href="tuba.html">T's Corner</a></li>
-      <li><a class="nav-link" href="bug.html" aria-current="page">BOTW</a></li>
+      <li><a class="nav-link" href="bug.html" aria-current="page">Bug of the Week</a></li>
       <li><a class="nav-link" href="tarot.html">Tarot</a></li>
-      <li><a class="nav-link" href="gravy.html">G-Train</a></li>
+      <li><a class="nav-link" href="tuba.html">Tuba's Corner</a></li>
+      <li><a class="nav-link" href="gravy.html">Gravy Train</a></li>
     </ul>
   </nav>
 </header>
@@ -175,13 +176,14 @@
   <ul class="foot-links">
     <li><a href="zines.html">Joodlebug Ink</a></li>
     <li><a href="artifacts.html">Wares</a></li>
-    <li><a href="tuba.html">Tuba's Corner</a></li>
-    <li><a href="bug.html">BOTW</a></li>
+    <li><a href="bug.html">Bug of the Week</a></li>
     <li><a href="tarot.html">Tarot</a></li>
+    <li><a href="tuba.html">Tuba's Corner</a></li>
     <li><a href="gravy.html">Gravy Train</a></li>
   </ul>
 </footer>
 
+<script src="assets/menu.js"></script>
 <script src="assets/buttons.js"></script>
 </body>
 </html>
