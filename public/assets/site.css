@@ -340,7 +340,7 @@ main { flex: 1; overflow-x: clip; }
 }
 .foot-mark {
   width: 150px;
-  margin: 0 auto 9.3px; /* about 16.6px from the logo down to the About text (the links sit about 22px below the text) */
+  margin: 0 auto 9.3px; /* about 16.6px from the logo down to the About text (the links sit about 27px below the Instagram line) */
   opacity: .9; /* the image is already white on clear, its lines thinned a little to read at this size */
 }
 .foot-links {
@@ -348,11 +348,12 @@ main { flex: 1; overflow-x: clip; }
   justify-content: center;
   flex-wrap: wrap;
   gap: .4rem 1.25rem;
-  margin-top: 16.1px;
+  margin-top: 21px;
   list-style: none;
 }
 .foot-links a { color: var(--on-desk); text-underline-offset: 4px; text-decoration-color: var(--magenta); }
 .foot-about { max-width: 34rem; margin: 0 auto; line-height: 1.5; }
+.foot-about p + p { margin-top: 5px; } /* the Instagram line sits slightly apart from the text above */
 .foot-about a { color: var(--on-desk); font-weight: 600; text-underline-offset: 4px; text-decoration-color: var(--magenta); }
 .foot-links a:hover { color: var(--yolk); }
 
