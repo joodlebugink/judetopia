@@ -1,7 +1,7 @@
 // Button eyes: a side quest. They're scattered across every page; click one to collect it.
 (() => {
-  // One photo per button (assets/img/buttons/eye-01…23.webp are in play); return null to draw a stand-in instead.
-  const COUNT = 23;
+  // One photo per button (assets/img/buttons/eye-01…27.webp are in play); return null to draw a stand-in instead.
+  const COUNT = 23; // how many are dealt out round-robin; the Gravy Train's four are added after these
   const art = i => `assets/img/buttons/eye-${String(i + 1).padStart(2, '0')}.webp`;
 
   // listed in the panel in menu order
@@ -12,6 +12,7 @@
     bug: { name: 'BOTW', href: 'bug.html' },
     tarot: { name: 'Tarot', href: 'tarot.html' },
     tuba: { name: "Tuba's Corner", href: 'tuba.html' },
+    gravy: { name: 'Gravy Train', href: 'gravy.html' },
   };
 
   // [selector, nth match, x, y] — x/y are fractions of that element's box
@@ -44,13 +45,19 @@
     home: [
       ['.stage', 0, .12, .2], ['.stage', 0, .87, .3], ['.stage', 0, .06, .95], ['.stage', 0, .94, .95],
     ],
+    // the sun's bullseye, the sky, the track and the footer: all clear of Gravy's window as he rolls by
+    gravy: [
+      ['.land', 0, .603, .358], ['.valley', 0, .09, .2], ['.valley', 0, .24, .955], ['.site-foot', 0, .86, .35],
+    ],
   };
 
   // deal spots round-robin so every page gets its share
   const order = [];
   const queues = ['zines', 'artifacts', 'bug', 'tarot', 'tuba', 'home'].map(p => SPOTS[p].map(s => [p, ...s]));
   while (queues.some(q => q.length)) queues.forEach(q => q.length && order.push(q.shift()));
-  const buttons = order.slice(0, COUNT).map(([page, sel, nth, x, y], i) => ({ id: 'b' + i, i, page, sel, nth, x, y }));
+  // added at the end, so the first 23 keep their ids and nobody's saved finds move
+  const added = SPOTS.gravy.map(s => ['gravy', ...s]);
+  const buttons = [...order.slice(0, COUNT), ...added].map(([page, sel, nth, x, y], i) => ({ id: 'b' + i, i, page, sel, nth, x, y }));
 
   const KEY = 'judetopia.buttonEyes.v1';
   const MUTE = 'judetopia.buttonEyes.muted';
