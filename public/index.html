@@ -13,6 +13,7 @@
   <style>
     .stage {
       min-height: 100svh;
+      overflow: clip; /* the closed menu's hidden list never makes the page scroll */
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -81,6 +82,7 @@
     }
 
     .words {
+      width: 100%;
       position: relative;
       z-index: 2;
       margin-top: clamp(-80px, -7vh, -24px);
@@ -97,12 +99,14 @@
       text-shadow: .06em .06em 0 var(--magenta), -.035em -.03em 0 var(--green);
       margin-bottom: .8rem;
     }
-    .tagline { margin: 0 auto 1.4rem; max-width: 36rem; font-size: clamp(.95rem, 2.6vw, 1.15rem); line-height: 1.4; color: var(--on-desk-soft); }
+    .tagline { margin: 0 auto 1.4rem; max-width: 44rem; font-size: clamp(.95rem, 2.6vw, 1.15rem); line-height: 1.4; color: var(--on-desk-soft); }
+    .tagline span { display: inline-block; } /* if it needs two lines, it breaks after "grotesque," */
     @keyframes surface { from { opacity: 0; filter: blur(6px); } }
 
-    .words .site-nav { justify-content: center; }
-    .words .nav-link { filter: saturate(.4) brightness(.78); transition: filter .35s, transform .2s; }
-    .words .nav-link:hover, .words .nav-link:focus-visible { filter: none; }
+    /* here the menu sits in the middle of the page, and its list opens as two short columns */
+    .menu { width: max-content; margin-inline: auto; }
+    .site-nav { right: auto; left: 50%; translate: -50% 0; grid-template-columns: repeat(2, auto); transform-origin: 50% 0; }
+    @media (max-width: 599px) { .site-nav .nav-link { gap: .45rem; padding-inline: .45rem .6rem; font-size: clamp(.82rem, 3.9vw, 1rem); } }
     .home-insta { margin-top: 1.1rem; font-size: .9rem; }
     .home-insta a { color: var(--on-desk-soft); font-weight: 600; text-underline-offset: 4px; text-decoration-color: var(--magenta); }
     .home-insta a:hover { color: var(--on-desk); }
@@ -121,15 +125,16 @@
 
   <div class="words">
     <h1 class="name">Judetopia</h1>
-    <p class="tagline">Home of the sacred grotesque, by Jude, in Baltimore</p>
-    <nav aria-label="Main">
-      <ul class="site-nav">
-        <li><a class="nav-link" href="zines.html">J-Bug Ink</a></li>
+    <p class="tagline">Home of the sacred grotesque, <span>made in Baltimore, by Jude Evangeline.</span></p>
+    <nav class="menu" aria-label="Main">
+      <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-list"><svg class="menu-eye" viewBox="0 0 34 24" aria-hidden="true"><g class="lashes"><path d="M5 15.5 2.6 18.6M11 18.6 9.8 22M17 19.6V23M23 18.6 24.2 22M29 15.5 31.4 18.6"/></g><path class="lid" d="M3 13Q17 25 31 13"/><g class="awake"><path class="white" d="M3 12Q17-3 31 12Q17 27 3 12Z"/><g class="look"><circle class="iris" cx="17" cy="12" r="5.6"/><circle class="pupil" cx="17" cy="12" r="2.6"/><circle class="glint" cx="19" cy="10" r="1.2"/></g></g></svg>Menu</button>
+      <ul class="site-nav" id="menu-list">
+        <li><a class="nav-link" href="zines.html">Joodlebug Ink</a></li>
         <li><a class="nav-link" href="artifacts.html">Wares</a></li>
-        <li><a class="nav-link" href="tuba.html">T's Corner</a></li>
-        <li><a class="nav-link" href="bug.html">BOTW</a></li>
+        <li><a class="nav-link" href="bug.html">Bug of the Week</a></li>
         <li><a class="nav-link" href="tarot.html">Tarot</a></li>
-        <li><a class="nav-link" href="gravy.html">G-Train</a></li>
+        <li><a class="nav-link" href="tuba.html">Tuba's Corner</a></li>
+        <li><a class="nav-link" href="gravy.html">Gravy Train</a></li>
       </ul>
     </nav>
     <p class="home-insta"><a href="https://www.instagram.com/thirdeyecharmer/" rel="me noopener" target="_blank">Follow them on Instagram @thirdeyecharmer</a></p>
@@ -226,6 +231,7 @@
   };
   if (!still.matches) requestAnimationFrame(frame);
 </script>
+<script src="assets/menu.js"></script>
 <script src="assets/buttons.js"></script>
 </body>
 </html>

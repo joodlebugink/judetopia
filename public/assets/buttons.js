@@ -9,9 +9,9 @@
     home: { name: 'Home', href: 'index.html' },
     zines: { name: 'Joodlebug Ink', href: 'zines.html' },
     artifacts: { name: 'Wares', href: 'artifacts.html' },
-    tuba: { name: "Tuba's Corner", href: 'tuba.html' },
-    bug: { name: 'BOTW', href: 'bug.html' },
+    bug: { name: 'Bug of the Week', href: 'bug.html' },
     tarot: { name: 'Tarot', href: 'tarot.html' },
+    tuba: { name: "Tuba's Corner", href: 'tuba.html' },
     gravy: { name: 'Gravy Train', href: 'gravy.html' },
   };
 

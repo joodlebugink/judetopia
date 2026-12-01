@@ -165,28 +165,116 @@ main { flex: 1; overflow-x: clip; }
 }
 .logo:hover img { transform: rotate(-18deg) scale(1.12); }
 
-.site-nav { display: flex; gap: .55rem; flex-wrap: wrap; list-style: none; }
-.nav-link {
-  display: inline-block;
-  padding: .42rem .95rem .38rem;
-  font-family: var(--f-pop); /* bold and soft, the same family as the titles */
-  font-weight: 400;
-  font-size: 1rem; /* Lilita runs smaller than Bungee did */
+/* ---------- the menu: a sleepy eye that wakes up and drops down the page list ---------- */
+.menu { position: relative; }
+.menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .3rem 1rem .3rem .75rem;
+  font-family: var(--f-pop);
+  font-size: 1.05rem;
+  line-height: 1;
   letter-spacing: .04em;
   text-transform: uppercase;
-  text-decoration: none;
   color: var(--ink);
-  background: var(--chip, var(--butter));
-  border: 3px solid var(--edge); /* thinner, so neighbouring buttons and their purple stripes never touch */
+  background: var(--pink);
+  border: 3px solid var(--edge);
   border-radius: 999px;
-  transition: transform .2s, background .2s;
-  white-space: nowrap;
+  transition: background .25s, transform .2s;
 }
-.nav-link:hover { transform: translateY(-2px); }
+.menu.open .menu-btn { background: var(--butter); }
+.menu-btn:active { transform: scale(.96); }
+.menu-eye { width: 34px; height: 24px; overflow: visible; }
+.menu-eye path { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.menu-eye .white { fill: #fff; }
+.menu-eye .iris { fill: var(--electric); }
+.menu-eye .pupil { fill: var(--ink); }
+.menu-eye .glint { fill: #fff; }
+.menu-eye .awake { transform: scaleY(0); transform-origin: 17px 13px; transition: transform .28s cubic-bezier(.3, 1.6, .5, 1); }
+.menu-eye .lid, .menu-eye .lashes { transition: opacity .12s; }
+.menu.open .awake { transform: none; }
+.menu.open .lid, .menu.open .lashes { opacity: 0; }
+.menu-eye .look { transition: transform .3s .15s; }
+.menu.open .look { transform: translateY(2.5px); } /* looks down at the list */
+.menu.open.up .look { transform: translateY(-2.5px); }
+
+.site-nav {
+  --shift: -10px;
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  padding: .5rem;
+  list-style: none;
+  text-align: left;
+  background: var(--desk-2);
+  border: 3px solid var(--hot);
+  border-radius: 24px;
+  box-shadow: 0 0 0 3px var(--electric), 0 18px 40px -10px rgba(0, 0, 0, .8);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(var(--shift)) scale(.96);
+  transform-origin: 80% 0;
+  transition: opacity .18s, transform .24s cubic-bezier(.3, 1.4, .5, 1), visibility 0s .24s;
+}
+/* an invisible bridge, so the mouse can cross the gap from the button to the list */
+.site-nav::before { content: ''; position: absolute; inset: -18px 0 auto; height: 18px; }
+.menu.up .site-nav { --shift: 10px; top: auto; bottom: calc(100% + 12px); transform-origin: 50% 100%; }
+.menu.up .site-nav::before { inset: auto 0 -18px; }
+.menu.open .site-nav { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+/* lift the open list above the button eyes and their counter; closed, the eyes near it can still be clicked */
+.site-head:has(.menu.open), main:has(.menu.open) { z-index: 90; }
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  min-height: 44px;
+  padding: .3rem 1.1rem .3rem .7rem;
+  font-family: var(--f-pop); /* bold and soft, the same family as the titles */
+  font-weight: 400;
+  font-size: 1.1rem;
+  line-height: 1.2;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--on-desk);
+  border-radius: 16px;
+  transition: background .15s, color .15s, padding .2s;
+}
+/* a little four-hole sewing button in each page's colour */
+.nav-link::before {
+  content: '';
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background:
+    radial-gradient(circle at 36% 36%, var(--ink) 0 1.4px, transparent 1.9px),
+    radial-gradient(circle at 64% 36%, var(--ink) 0 1.4px, transparent 1.9px),
+    radial-gradient(circle at 36% 64%, var(--ink) 0 1.4px, transparent 1.9px),
+    radial-gradient(circle at 64% 64%, var(--ink) 0 1.4px, transparent 1.9px),
+    var(--chip, var(--butter));
+  transition: transform .4s cubic-bezier(.3, 1.6, .5, 1);
+}
+.nav-link:hover, .nav-link:focus-visible, .nav-link[aria-current="page"] { color: var(--ink); background: var(--chip, var(--butter)); }
+.nav-link:hover::before, .nav-link:focus-visible::before { transform: rotate(135deg) scale(1.12); }
+.nav-link:focus-visible { outline-offset: -3px; outline-color: var(--ink); }
 .nav-link[aria-current="page"] {
   text-decoration: underline solid var(--magenta);
   text-decoration-thickness: 3px;
-  text-underline-offset: .14em; /* tucked up under the letters, clear of the pill's rounded edge */
+  text-underline-offset: .14em;
+}
+/* without JavaScript the button can't open anything, so just show the list */
+@media (scripting: none) {
+  .menu-btn { display: none; }
+  .site-nav { position: static; visibility: visible; opacity: 1; transform: none; }
 }
 /* each page keeps its own colour, wherever it sits in the menu */
 .nav-link[href="zines.html"] { --chip: var(--pink); }
@@ -216,11 +304,11 @@ main { flex: 1; overflow-x: clip; }
 .shadowed { box-shadow: 0 1px 0 rgba(0,0,0,.25), 0 22px 50px -18px rgba(0,0,0,.65); }
 .boxed { border: var(--line) solid var(--edge); border-radius: var(--round); }
 /* a thin electric purple stripe just outside every solid black border (zero specificity, so focus rings still win) */
-:where(.nav-link, .boxed, .be-tin, .be-panel, .be-x, .be-foot button, .etsy, .bubble, .dots span, .beetle img, .fact, .turn, .ask) {
+:where(.menu-btn, .boxed, .be-tin, .be-panel, .be-x, .be-foot button, .etsy, .bubble, .dots span, .beetle img, .fact, .turn, .ask) {
   outline: 2px solid var(--electric);
   outline-offset: 0;
 }
-:where(.nav-link) { outline-width: 1.5px; }
+:where(.menu-btn) { outline-width: 1.5px; }
 /* a thick divider bar with rounded ends, drawn along the top of the element */
 .ruled { position: relative; }
 .ruled::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: var(--line); border-radius: 999px; background: var(--rule-color); }
@@ -274,22 +362,11 @@ main { flex: 1; overflow-x: clip; }
 @keyframes blink { 0%, 92%, 100% { scale: 1 1; } 95% { scale: 1 .1; } }
 @keyframes pop-in { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
 
-/* below about 1100px the logo and the menu no longer fit on one row, so both centre */
-@media (max-width: 1099px) {
-  .site-head { justify-content: center; text-align: center; }
-  .site-nav { justify-content: center; }
-}
-/* small tablets: slightly smaller buttons, so all six stay on one row */
-@media (max-width: 919px) {
-  .nav-link { font-size: .88rem; letter-spacing: .02em; padding-inline: .6rem; }
-  .site-nav { gap: .45rem; }
-}
-@media (max-width: 700px) {
-  /* all six menu buttons stay on one row: the text takes whatever room the borders and gaps leave */
-  .site-head { padding-inline: 6px; }
-  .site-nav { gap: 4px; flex-wrap: nowrap; }
-  .nav-link { font-size: min(.85rem, calc((100vw - 70px) / 27.1)); letter-spacing: 0; padding: .72em .34em .64em; border-width: 1.5px; }
-  :where(.nav-link) { outline-width: 1px; }
+/* the logo and the menu button share one row at every size */
+@media (max-width: 599px) {
+  .site-head { flex-wrap: nowrap; gap: .5rem; }
+  .menu-btn { gap: .4rem; padding-inline: .6rem .8rem; font-size: 1rem; }
+  .menu-eye { width: 30px; height: 21px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
