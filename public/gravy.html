@@ -132,7 +132,7 @@
   <a class="logo" href="index.html" aria-label="Judetopia, home"><img src="assets/img/eye-mandala-sm.webp" alt="" width="128" height="128" />JUDETOPIA</a>
   <nav aria-label="Main">
     <ul class="site-nav">
-      <li><a class="nav-link" href="zines.html">Joodlebug Ink</a></li>
+      <li><a class="nav-link" href="zines.html">J-Bug Ink</a></li>
       <li><a class="nav-link" href="artifacts.html">Wares</a></li>
       <li><a class="nav-link" href="bug.html">BOTW</a></li>
       <li><a class="nav-link" href="tarot.html">Tarot</a></li>
@@ -343,11 +343,23 @@
 
     // ---- the whistle, made from scratch: two bouncy toy-train toots, then a tiny mew from Gravy ----
     const AC = window.AudioContext || window.webkitAudioContext;
+    // iPhones and iPads mute web sound in silent mode unless the page says it is playing media, and
+    // that can pause a visitor's music. So there, sound waits until they tap the button or the train.
+    const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const session = iOS ? navigator.audioSession : null;
+    const playAs = type => { try { if (session) session.type = type; } catch {} };
+    let asked = !iOS;
     let ac = null;
-    try { ac = AC ? new AC() : null; } catch {}
-    const ready = () => !!ac && ac.state === 'running';
+    const ready = () => asked && !!ac && ac.state === 'running';
+    const VOLUME = matchMedia('(pointer: coarse)').matches ? 2.2 : 1; // small phone speakers need more
     const MEW_AT = 0.78; // seconds after the first toot (the "Mew!" caption waits this long too)
     let hissBuffer;
+    const speaker = () => {
+      const g = ac.createGain();
+      g.gain.value = VOLUME;
+      g.connect(ac.destination);
+      return g;
+    };
 
     // a soft, round toy toot: it scoops up, wobbles, then droops at the end
     const toyToot = (t, pitch) => {
@@ -360,7 +372,7 @@
       const soft = ac.createBiquadFilter();
       soft.type = 'lowpass';
       soft.frequency.value = 1500; // takes the sharp edge off
-      out.connect(soft).connect(ac.destination);
+      out.connect(soft).connect(speaker());
       const wobble = ac.createOscillator();
       const depth = ac.createGain();
       wobble.frequency.value = 13;
@@ -411,7 +423,7 @@
       out.gain.exponentialRampToValueAtTime(0.26, t + 0.26);
       out.gain.exponentialRampToValueAtTime(0.2, t + 0.5); // hold on through the "ow"
       out.gain.exponentialRampToValueAtTime(0.0001, t + length + 0.08);
-      out.connect(ac.destination);
+      out.connect(speaker());
       const soft = ac.createBiquadFilter();
       soft.type = 'lowpass';
       soft.frequency.value = 1100;
@@ -449,13 +461,17 @@
     };
 
     let quietUntil = 0;
-    const toot = () => {
-      if (performance.now() < quietUntil) return; // one whistle at a time
+    let heard = false; // whether the last toot made a sound, or only showed its caption
+    const toot = tapped => {
+      const audible = on && ready();
+      // one whistle at a time, but a tap still gets its sound if the last toot was silent
+      if (performance.now() < quietUntil && !(tapped && audible && !heard)) return;
       quietUntil = performance.now() + 1900;
+      heard = audible;
       train.classList.remove('tooting');
       void train.offsetWidth;
       train.classList.add('tooting');
-      if (on && ready()) {
+      if (audible) {
         const t = ac.currentTime + 0.03;
         toyToot(t, 330);
         toyToot(t + 0.34, 415);
@@ -467,23 +483,55 @@
       btn.textContent = !on ? 'Whistle: off' : ready() ? 'Whistle: on' : 'Tap to hear the whistle';
       btn.setAttribute('aria-pressed', String(on && ready()));
     };
-    // browsers keep a page silent until you tap or press a key, so wake the sound on the first one
-    const wake = async () => {
-      if (!ac || ready()) return;
-      try { await ac.resume(); } catch {}
+    const open = () => {
+      try { ac = AC ? new AC() : null; } catch { ac = null; }
+      ac?.addEventListener?.('statechange', label);
+    };
+    // Browsers keep a page silent until you tap or press a key. Phones are strict about it: everything
+    // up to resume() has to happen inside the tap itself, so there is no await before it.
+    const wake = async chosen => {
+      if (!on) return;
+      if (chosen) {
+        asked = true;
+        playAs('playback');
+      }
+      if (!asked) return;
+      if (!ac) open();
+      if (!ac || ready()) return label();
+      const mine = ac;
+      try {
+        const silence = mine.createBufferSource(); // starting any sound inside the tap unlocks the rest
+        silence.buffer = mine.createBuffer(1, 1, 22050);
+        silence.connect(mine.destination);
+        silence.start();
+        await Promise.race([mine.resume(), new Promise(done => setTimeout(done, 600))]);
+      } catch {}
+      if (chosen && ac === mine && !ready()) {
+        // still stuck: drop it, so the next tap starts fresh
+        mine.close?.().catch?.(() => {});
+        ac = null;
+      }
       label();
     };
-    ac?.addEventListener?.('statechange', label);
-    ['pointerup', 'keydown'].forEach(type => addEventListener(type, e => { if (!btn.contains(e.target)) wake(); }));
+    if (!iOS) open(); // elsewhere it may be allowed to play straight away
+    ['pointerup', 'touchend', 'click', 'keydown'].forEach(type =>
+      addEventListener(type, e => { if (!btn.contains(e.target) && !train.contains(e.target)) wake(); }));
+    // phones pause sound when you switch apps or lock the screen, so pick it up again afterwards
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && on && asked && ac && !ready()) ac.resume().then(label, () => {});
+    });
 
     btn.addEventListener('click', async () => {
-      if (on && !ready()) {
-        await wake();
-        toot();
-      } else {
+      if (!on || ready()) {
         on = !on;
         try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch {}
-        if (on) { await wake(); toot(); }
+      }
+      if (on) {
+        await wake(true);
+        toot(true);
+      } else {
+        ac?.suspend?.().catch?.(() => {});
+        playAs('auto'); // hand sound back to whatever else was playing
       }
       label();
     });
@@ -499,7 +547,7 @@
     train.addEventListener('animationstart', arrive);
     train.addEventListener('animationiteration', arrive);
     // tapping the train toots too
-    train.addEventListener('click', async () => { await wake(); toot(); });
+    train.addEventListener('click', async () => { await wake(true); toot(true); });
   })();
 </script>
 <script src="assets/buttons.js"></script>

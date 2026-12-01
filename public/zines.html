@@ -15,7 +15,14 @@
     #alien-mode { padding-top: 1.5rem; padding-bottom: 1.9rem; } /* divider lines sit evenly between the sections */
     #emergence, #emergence-2 { padding-top: 1.9rem; padding-bottom: 1.2rem; }
     .site-foot { margin-top: 1.6rem; } /* the footer line sits close under Emergence's page turns */
-    .page-head h1 { font-size: var(--title-size); margin-bottom: calc(1.1rem + 3.13px - .1223em); } /* about 27px from the title down to the jump links, the same as from the menu to the title */
+    .page-head h1 { font-size: var(--title-size); }
+    /* ZINES sits under the title at 60% of its size */
+    .page-head .zines-title {
+      max-width: none;
+      margin: .3rem 0 calc(1.1rem + 3.13px - .1223em); /* about 27px down to the jump links, the same as from the menu to the title */
+      font-size: calc(var(--title-size) * .6);
+      color: var(--bone-pink);
+    }
     .shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem 2rem; list-style: none; }
     .shelf a {
       color: var(--on-desk);
@@ -32,7 +39,7 @@
       scroll-margin-top: 1rem;
     }
     .blurb { text-align: center; margin: 0 auto 2rem; max-width: 34rem; }
-    .blurb h2 { font-size: clamp(1.6rem, 4vw, 2.5rem); } /* zine names sit a step below the ZINES title */
+    .blurb h2 { font-size: clamp(1.6rem, 4vw, 2.5rem); } /* zine names sit a step below the JOODLEBUG INK title */
     .blurb .vol { display: block; margin-top: .5rem; font-size: .74rem; color: var(--on-desk-soft); }
     .blurb p { margin-top: .9rem; color: var(--on-desk-soft); }
 
@@ -131,7 +138,7 @@
   <a class="logo" href="index.html" aria-label="Judetopia, home"><img src="assets/img/eye-mandala-sm.webp" alt="" width="128" height="128" />JUDETOPIA</a>
   <nav aria-label="Main">
     <ul class="site-nav">
-      <li><a class="nav-link" href="zines.html" aria-current="page">Joodlebug Ink</a></li>
+      <li><a class="nav-link" href="zines.html" aria-current="page">J-Bug Ink</a></li>
       <li><a class="nav-link" href="artifacts.html">Wares</a></li>
       <li><a class="nav-link" href="bug.html">BOTW</a></li>
       <li><a class="nav-link" href="tarot.html">Tarot</a></li>
@@ -143,7 +150,8 @@
 
 <main class="wrap">
   <header class="page-head">
-    <h1 class="yolk-title">Zines</h1>
+    <h1 class="yolk-title">Joodlebug Ink</h1>
+    <p class="yolk-title zines-title">Zines</p>
     <ul class="shelf">
       <li><a href="#alien-mode">Alien Mode</a></li>
       <li><a href="#emergence">Emergence vol. 1</a></li>
