@@ -288,7 +288,7 @@ main { flex: 1; overflow-x: clip; }
   /* all six menu buttons stay on one row: the text takes whatever room the borders and gaps leave */
   .site-head { padding-inline: 6px; }
   .site-nav { gap: 4px; flex-wrap: nowrap; }
-  .nav-link { font-size: min(.85rem, calc((100vw - 70px) / 31.4)); letter-spacing: 0; padding: .72em .34em .64em; border-width: 1.5px; }
+  .nav-link { font-size: min(.85rem, calc((100vw - 70px) / 29)); letter-spacing: 0; padding: .72em .34em .64em; border-width: 1.5px; }
   :where(.nav-link) { outline-width: 1px; }
 }
 @media (prefers-reduced-motion: reduce) {
