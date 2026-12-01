@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gravy Train — Judetopia</title>
+  <meta name="description" content="All aboard the Gravy Train: Gravy the cat drives a steam engine past rolling hills, whistle and all." />
+  <link rel="icon" href="assets/img/favicon.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&family=Bungee&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/site.css" />
+  <style>
+    .page-head { padding: 1.6rem 16px 1.2rem; text-align: center; }
+    .page-head h1 { font-size: var(--title-size); }
+
+    /* ---- the countryside ---- */
+    .valley {
+      --train-h: clamp(290px, 33vw, 440px);
+      --track-h: 50px;
+      position: relative;
+      overflow: hidden;
+      container-type: inline-size;
+      height: max(calc(var(--train-h) + 240px), calc(100svh - 210px));
+      max-height: 860px;
+      isolation: isolate;
+      /* the sky rises out of the page's own grainy plum, so there is no seam under the title */
+      background: linear-gradient(transparent, #4a1f9a 22%, #b0126f 42%, #ff7d5c 60%, #ffd21f 78%);
+    }
+    /* sized by height, so wide screens see more hills rather than bigger ones */
+    .land {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      height: 100%;
+      width: auto;
+      max-width: none;
+      aspect-ratio: 16 / 9;
+      transform: translateX(-50%);
+      overflow: visible;
+    }
+    .cloud { animation: cloud 40s ease-in-out infinite alternate; }
+    @keyframes cloud { from { transform: translateX(-50px); } to { transform: translateX(70px); } }
+
+    /* ---- the track: a rail across sleepers ---- */
+    .track {
+      position: absolute;
+      inset: auto 0 0;
+      height: var(--track-h);
+      background:
+        linear-gradient(var(--ink) 0 4px, var(--lilac) 4px 10px, var(--ink) 10px 14px, transparent 14px),
+        linear-gradient(to right, var(--ink) 0 4px, #b96f5c 4px 30px, var(--ink) 30px 34px, transparent 34px) 0 14px / 62px 18px repeat-x,
+        linear-gradient(#2f8f3b, #1f7a3a);
+      border-top: 0;
+    }
+
+    /* ---- the train: in from the left, off to the right, round again ---- */
+    .train {
+      position: absolute;
+      left: 0;
+      bottom: var(--track-h);
+      height: var(--train-h);
+      aspect-ratio: 2120 / 690;
+      transform: translateX(calc(100cqw - 100% - 10px)); /* where it waits if motion is turned off: engine in view */
+      animation: ride var(--lap, 16s) linear infinite;
+      will-change: transform;
+      cursor: var(--eye-cursor-go);
+    }
+    @keyframes ride { from { transform: translateX(-113%); } to { transform: translateX(100cqw); } }
+    .train svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .wheel { transform-origin: 0 0; animation: roll calc(var(--roll, 1.8s) / 2) linear infinite; }
+    .wheel.big { animation-duration: var(--roll, 1.8s); }
+    .wheel.level { animation-direction: reverse; }
+    @keyframes roll { to { transform: rotate(-360deg); } }
+    .chug { animation: chug .34s ease-in-out infinite alternate; }
+    .chug.late { animation-delay: -.2s; }
+    @keyframes chug { to { transform: translateY(-4px); } }
+    .conductor { animation: sway 1.4s ease-in-out infinite alternate; transform-origin: 730px 470px; }
+    @keyframes sway { from { transform: rotate(-1.5deg); } to { transform: rotate(2deg); } }
+    .puff { fill: #f8e3ec; animation: puff 3.1s linear infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes puff {
+      from { transform: translate(0, 10px) scale(.4); opacity: 0; }
+      12% { opacity: 1; }
+      to { transform: translate(330px, -190px) scale(2.1); opacity: 0; }
+    }
+    .beam { stroke: none; opacity: .28; }
+    .badge, .name, .toot-word { font-family: var(--f-loud); text-anchor: middle; paint-order: stroke fill; }
+    .badge { font-size: 17px; fill: var(--ink); stroke: none; }
+    .name { font-size: 70px; fill: var(--bone-pink); stroke-width: 11px; letter-spacing: .04em; }
+    .toot-word { font-size: 74px; fill: var(--yolk); stroke: var(--ink); stroke-width: 12px; stroke-linejoin: round; opacity: 0; }
+    .toot-steam { fill: #fff; opacity: 0; }
+    .train.tooting .toot-steam { animation: hiss 1.9s ease-out; }
+    .train.tooting .toot-word { animation: shout 1.9s ease-out; }
+    .train.tooting .whistle { animation: wiggle .12s linear 14; }
+    @keyframes hiss { 0% { opacity: 0; transform: translateY(26px); } 12%, 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-46px); } }
+    @keyframes shout { 0% { opacity: 0; } 10%, 78% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes wiggle { 50% { transform: translateX(3px); } }
+
+    .whistle-btn {
+      position: absolute;
+      z-index: 2;
+      top: 4px;
+      left: 50%;
+      translate: -50% 0;
+      padding: .4rem 1rem;
+      font-weight: 700;
+      font-size: .9rem;
+      white-space: nowrap;
+      color: var(--ink);
+      background: var(--gravy);
+      border: 3px solid var(--edge);
+      border-radius: 999px;
+      outline: 2px solid var(--electric);
+      box-shadow: 4px 4px 0 var(--magenta);
+    }
+    .whistle-btn:focus-visible { outline: 3px dashed var(--yolk); outline-offset: 4px; }
+    .site-foot { margin-top: 0; }
+
+    @media (max-width: 700px) {
+      .valley { --track-h: 44px; }
+    }
+  </style>
+</head>
+<body data-page="gravy">
+
+<header class="site-head">
+  <a class="logo" href="index.html" aria-label="Judetopia, home"><img src="assets/img/eye-mandala-sm.webp" alt="" width="128" height="128" />JUDETOPIA</a>
+  <nav aria-label="Main">
+    <ul class="site-nav">
+      <li><a class="nav-link" href="zines.html">Joodlebug Ink</a></li>
+      <li><a class="nav-link" href="artifacts.html">Wares</a></li>
+      <li><a class="nav-link" href="bug.html">BOTW</a></li>
+      <li><a class="nav-link" href="tarot.html">Tarot</a></li>
+      <li><a class="nav-link" href="tuba.html">Tuba's Corner</a></li>
+      <li><a class="nav-link" href="gravy.html" aria-current="page">G-Train</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <header class="page-head">
+    <h1 class="yolk-title">Gravy Train</h1>
+  </header>
+  <section class="valley" id="valley" aria-label="Gravy the cat drives a steam train past rolling hills">
+      <svg class="land" viewBox="0 0 1600 900" aria-hidden="true">
+        <use href="#stars" x="-1700"/>
+        <use href="#stars" x="1700"/>
+        <g id="stars" fill="#fff3c9" opacity=".85"><circle cx="683" cy="108" r="2.5"/><circle cx="1353" cy="82" r="2"/><circle cx="1117" cy="94" r="2.5"/><circle cx="1213" cy="84" r="3.5"/><circle cx="459" cy="79" r="2"/><circle cx="908" cy="177" r="2"/><circle cx="512" cy="93" r="3.5"/><circle cx="889" cy="85" r="3.5"/><circle cx="273" cy="127" r="3.5"/><circle cx="1304" cy="219" r="2"/><circle cx="1201" cy="219" r="2.5"/><circle cx="121" cy="126" r="2"/><circle cx="1160" cy="289" r="2"/><circle cx="613" cy="177" r="2"/><circle cx="1127" cy="100" r="3.5"/><circle cx="651" cy="213" r="3.5"/><circle cx="390" cy="96" r="3.5"/><circle cx="1189" cy="233" r="2"/><circle cx="782" cy="94" r="3.5"/><circle cx="1478" cy="86" r="3.5"/><circle cx="142" cy="228" r="2"/><circle cx="1036" cy="244" r="3.5"/><circle cx="895" cy="268" r="2.5"/><circle cx="973" cy="219" r="2.5"/><circle cx="760" cy="146" r="2"/><circle cx="388" cy="248" r="2"/><circle cx="187" cy="217" r="2.5"/><circle cx="1095" cy="196" r="2.5"/><circle cx="1513" cy="184" r="2.5"/><circle cx="1267" cy="88" r="2"/><circle cx="1068" cy="177" r="2"/><circle cx="1570" cy="157" r="2"/><circle cx="1021" cy="177" r="2"/><circle cx="1388" cy="89" r="3.5"/><circle cx="1193" cy="272" r="2.5"/><circle cx="716" cy="247" r="2.5"/><circle cx="1237" cy="197" r="3.5"/><circle cx="954" cy="87" r="2"/><circle cx="572" cy="191" r="3.5"/><circle cx="1380" cy="86" r="2"/><circle cx="1517" cy="249" r="2.5"/><circle cx="1345" cy="217" r="3.5"/><circle cx="932" cy="142" r="3.5"/><circle cx="810" cy="297" r="3.5"/><circle cx="730" cy="75" r="2.5"/><circle cx="747" cy="113" r="3.5"/></g>
+        <circle cx="965" cy="322" r="118" fill="#ffd21f" stroke="#1b1420" stroke-width="5"/>
+        <g fill="none" stroke="#ff9a3d" stroke-width="7"><circle cx="965" cy="322" r="88"/><circle cx="965" cy="322" r="58"/><circle cx="965" cy="322" r="28"/></g>
+        <g class="cloud" style="animation-duration:34s"><path transform="translate(560 232) scale(0.9)" d="M-84 20 C-112 16 -108 -18 -76 -18 C-72 -50 -24 -56 -10 -32 C8 -58 56 -48 56 -18 C92 -22 100 18 70 20Z" fill="#ffe9d6" stroke="#1b1420" stroke-width="5" stroke-linejoin="round"/></g>
+        <g class="cloud" style="animation-duration:46s"><path transform="translate(1330 235) scale(1.15)" d="M-84 20 C-112 16 -108 -18 -76 -18 C-72 -50 -24 -56 -10 -32 C8 -58 56 -48 56 -18 C92 -22 100 18 70 20Z" fill="#ffe9d6" stroke="#1b1420" stroke-width="5" stroke-linejoin="round"/></g>
+        <g class="cloud" style="animation-duration:40s"><path transform="translate(240 250) scale(1.2)" d="M-84 20 C-112 16 -108 -18 -76 -18 C-72 -50 -24 -56 -10 -32 C8 -58 56 -48 56 -18 C92 -22 100 18 70 20Z" fill="#ffe9d6" stroke="#1b1420" stroke-width="5" stroke-linejoin="round"/></g>
+
+        <!-- rolling hills, back to front, each its own color; wide screens see the range repeat on each side -->
+        <use href="#hills" x="-1700"/>
+        <use href="#hills" x="1700"/>
+        <g id="hills">
+        <path d="M-420 920 C-260 500 -140 380 -20 380 C100 380 240 520 380 920Z" fill="#5f5be0" stroke="#1b1420" stroke-width="5"/>
+        <path d="M100 920 C190 480 280 345 375 345 C470 345 560 480 640 920Z" fill="#f277bd" stroke="#1b1420" stroke-width="5"/>
+        <path transform="translate(360 400) scale(0.8)" d="M0 0 C10 -12 26 -2 20 14 C14 32 -14 30 -20 8 C-27 -20 4 -40 30 -24" fill="none" stroke="#fbc4e2" stroke-width="6" stroke-linecap="round"/>
+        <path d="M880 920 C1020 480 1130 360 1240 360 C1400 360 1560 520 1700 920Z" fill="#4b8ff2" stroke="#1b1420" stroke-width="5"/>
+        <path transform="translate(1190 425) scale(0.85)" d="M0 0 C10 -12 26 -2 20 14 C14 32 -14 30 -20 8 C-27 -20 4 -40 30 -24" fill="none" stroke="#a9cdfb" stroke-width="6" stroke-linecap="round"/>
+        <path d="M180 920 C340 480 560 300 730 300 C880 300 1040 470 1180 920Z" fill="#7a3fd1" stroke="#1b1420" stroke-width="5"/>
+        <path transform="translate(530 470) scale(1)" d="M0 0 C10 -12 26 -2 20 14 C14 32 -14 30 -20 8 C-27 -20 4 -40 30 -24" fill="none" stroke="#a877f0" stroke-width="6" stroke-linecap="round"/>
+        <path transform="translate(930 500) scale(0.9)" d="M0 0 C10 -12 26 -2 20 14 C14 32 -14 30 -20 8 C-27 -20 4 -40 30 -24" fill="none" stroke="#a877f0" stroke-width="6" stroke-linecap="round"/>
+        <path transform="translate(720 400) scale(1.1)" d="M0 0 C10 -12 26 -2 20 14 C14 32 -14 30 -20 8 C-27 -20 4 -40 30 -24" fill="none" stroke="#a877f0" stroke-width="6" stroke-linecap="round"/>
+        <path d="M-220 920 C-80 620 60 408 230 408 C400 408 520 620 680 920Z" fill="#1fb5a8" stroke="#1b1420" stroke-width="5"/>
+        <path transform="translate(70 590) scale(1.1)" d="M0 0 C10 -12 26 -2 20 14 C14 32 -14 30 -20 8 C-27 -20 4 -40 30 -24" fill="none" stroke="#7fe3d2" stroke-width="6" stroke-linecap="round"/>
+        <path transform="translate(400 600) scale(1)" d="M0 0 C10 -12 26 -2 20 14 C14 32 -14 30 -20 8 C-27 -20 4 -40 30 -24" fill="none" stroke="#7fe3d2" stroke-width="6" stroke-linecap="round"/>
+        <path transform="translate(190 500) scale(1.3)" d="M0 0 C10 -12 26 -2 20 14 C14 32 -14 30 -20 8 C-27 -20 4 -40 30 -24" fill="none" stroke="#7fe3d2" stroke-width="6" stroke-linecap="round"/>
+        <path d="M1900 920 C1760 640 1570 400 1380 400 C1180 400 1040 620 860 920Z" fill="#ff9a3d" stroke="#1b1420" stroke-width="5"/>
+        <path transform="translate(1150 600) scale(1)" d="M0 0 C10 -12 26 -2 20 14 C14 32 -14 30 -20 8 C-27 -20 4 -40 30 -24" fill="none" stroke="#ffd09a" stroke-width="6" stroke-linecap="round"/>
+        <path transform="translate(1530 570) scale(1.1)" d="M0 0 C10 -12 26 -2 20 14 C14 32 -14 30 -20 8 C-27 -20 4 -40 30 -24" fill="none" stroke="#ffd09a" stroke-width="6" stroke-linecap="round"/>
+        <path transform="translate(1340 490) scale(1.3)" d="M0 0 C10 -12 26 -2 20 14 C14 32 -14 30 -20 8 C-27 -20 4 -40 30 -24" fill="none" stroke="#ffd09a" stroke-width="6" stroke-linecap="round"/>
+        <path d="M480 920 C580 640 690 560 780 560 C880 560 980 650 1080 920Z" fill="#b7e37a" stroke="#1b1420" stroke-width="5"/>
+        <path transform="translate(770 640) scale(1.2)" d="M0 0 C10 -12 26 -2 20 14 C14 32 -14 30 -20 8 C-27 -20 4 -40 30 -24" fill="none" stroke="#7cc04a" stroke-width="6" stroke-linecap="round"/>
+        <path d="M-230 920 C-60 620 260 620 470 920Z" fill="#ffd21f" stroke="#1b1420" stroke-width="5"/>
+        <path transform="translate(130 765) scale(1)" d="M0 0 C10 -12 26 -2 20 14 C14 32 -14 30 -20 8 C-27 -20 4 -40 30 -24" fill="none" stroke="#fff3a0" stroke-width="6" stroke-linecap="round"/>
+        <path d="M1160 920 C1330 600 1680 600 1850 920Z" fill="#a877f0" stroke="#1b1420" stroke-width="5"/>
+        <path transform="translate(1500 755) scale(1)" d="M0 0 C10 -12 26 -2 20 14 C14 32 -14 30 -20 8 C-27 -20 4 -40 30 -24" fill="none" stroke="#d9bffb" stroke-width="6" stroke-linecap="round"/>
+        <path d="M240 920 C350 690 560 660 760 920Z" fill="#e0258f" stroke="#1b1420" stroke-width="5"/>
+        <path transform="translate(490 780) scale(0.9)" d="M0 0 C10 -12 26 -2 20 14 C14 32 -14 30 -20 8 C-27 -20 4 -40 30 -24" fill="none" stroke="#f7a1cf" stroke-width="6" stroke-linecap="round"/>
+        <path d="M800 920 C930 670 1170 660 1330 920Z" fill="#1f9fd6" stroke="#1b1420" stroke-width="5"/>
+        <path transform="translate(1070 780) scale(0.9)" d="M0 0 C10 -12 26 -2 20 14 C14 32 -14 30 -20 8 C-27 -20 4 -40 30 -24" fill="none" stroke="#93dcf7" stroke-width="6" stroke-linecap="round"/>
+        <path d="M560 920 C660 740 880 730 1000 920Z" fill="#4dd27f" stroke="#1b1420" stroke-width="5"/>
+        </g>
+
+        <path d="M-3400 920 V826 H0 C200 806 420 842 700 820 S1250 838 1600 826 H5000 V920Z" fill="#3fb34a" stroke="#1b1420" stroke-width="5"/>
+      </svg>
+      <div class="track" aria-hidden="true"></div>
+      <div class="train" id="train">
+        <svg viewBox="0 0 2120 690" role="img" aria-labelledby="train-title">
+          <title id="train-title">Gravy, a tabby cat with a white chest, wearing a conductor's cap and driving a colorful steam engine. Behind him come a car of mashed potatoes, a giant gravy boat and a caboose.</title>
+          <!-- drawn facing left, so this mirrors it to face right; the lettering is flipped back to read normally -->
+          <g transform="translate(2120 0) scale(-1 1)" stroke="#1b1420" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+          <!-- tender heaped with mashed potatoes -->
+          <path d="M890 588 H956 M1292 588 H1352 M1712 588 H1772" stroke-width="16"/>
+          <g class="chug late">
+            <path d="M962 420 C950 372 990 350 1020 360 C1030 306 1100 292 1124 330 C1150 296 1216 312 1222 360 C1262 352 1290 388 1276 420Z" fill="#fff3c9"/>
+            <path d="M1050 352 C1062 318 1104 308 1124 334 C1150 306 1194 318 1200 352 C1204 372 1190 374 1186 392 C1182 406 1168 404 1166 388 C1162 370 1140 372 1136 386 C1130 412 1112 408 1110 388 C1106 366 1084 372 1080 380 C1070 392 1048 376 1050 352Z" fill="#b96f2a"/>
+            <path d="M944 408 H1300 L1286 584 H958Z" fill="#1fb5a8"/>
+            <rect x="936" y="402" width="372" height="26" rx="10" fill="#ffd21f"/>
+            <text transform="translate(2244 0) scale(-1 1)" x="1122" y="484" class="name">GRAVY</text>
+            <text transform="translate(2244 0) scale(-1 1)" x="1122" y="550" class="name">TRAIN</text>
+          </g>
+          <g transform="translate(1030 640)"><g class="wheel"><circle r="48" fill="#e0258f" stroke="#1b1420" stroke-width="6"/><circle r="36" fill="#fff3c9" stroke="#1b1420" stroke-width="5"/><line x2="34.6" y2="0.0" stroke="#e0258f" stroke-width="5"/><line x2="24.4" y2="24.4" stroke="#e0258f" stroke-width="5"/><line x2="0.0" y2="34.6" stroke="#e0258f" stroke-width="5"/><line x2="-24.4" y2="24.4" stroke="#e0258f" stroke-width="5"/><line x2="-34.6" y2="0.0" stroke="#e0258f" stroke-width="5"/><line x2="-24.4" y2="-24.4" stroke="#e0258f" stroke-width="5"/><line x2="-0.0" y2="-34.6" stroke="#e0258f" stroke-width="5"/><line x2="24.4" y2="-24.4" stroke="#e0258f" stroke-width="5"/><circle r="12" fill="#ffd21f" stroke="#1b1420" stroke-width="5"/></g></g>
+          <g transform="translate(1214 640)"><g class="wheel"><circle r="48" fill="#e0258f" stroke="#1b1420" stroke-width="6"/><circle r="36" fill="#fff3c9" stroke="#1b1420" stroke-width="5"/><line x2="34.6" y2="0.0" stroke="#e0258f" stroke-width="5"/><line x2="24.4" y2="24.4" stroke="#e0258f" stroke-width="5"/><line x2="0.0" y2="34.6" stroke="#e0258f" stroke-width="5"/><line x2="-24.4" y2="24.4" stroke="#e0258f" stroke-width="5"/><line x2="-34.6" y2="0.0" stroke="#e0258f" stroke-width="5"/><line x2="-24.4" y2="-24.4" stroke="#e0258f" stroke-width="5"/><line x2="-0.0" y2="-34.6" stroke="#e0258f" stroke-width="5"/><line x2="24.4" y2="-24.4" stroke="#e0258f" stroke-width="5"/><circle r="12" fill="#ffd21f" stroke="#1b1420" stroke-width="5"/></g></g>
+          <!-- flatcar with a brimming gravy boat -->
+          <g class="chug">
+            <path d="M1654 430 C1724 400 1738 506 1636 506" fill="none" stroke-width="40"/>
+            <path d="M1654 430 C1724 400 1738 506 1636 506" fill="none" stroke="#d8a9d0" stroke-width="26"/>
+            <path d="M1356 356 C1392 372 1420 396 1452 398 H1668 C1676 480 1620 528 1560 530 H1500 C1440 526 1412 470 1392 420 C1382 396 1366 376 1356 356Z" fill="#f8e3ec"/>
+            <path class="slosh" d="M1388 378 C1420 396 1432 390 1462 388 C1500 374 1530 398 1566 384 C1604 370 1640 392 1668 384 V408 H1440 C1418 406 1400 392 1388 378Z" fill="#b96f2a"/>
+            <path d="M1474 530 H1588 L1604 558 H1458Z" fill="#d8a9d0"/>
+            <g fill="#e0258f" stroke="none"><circle cx="1480" cy="460" r="11"/><circle cx="1530" cy="474" r="11"/><circle cx="1580" cy="460" r="11"/></g>
+            <rect x="1346" y="556" width="372" height="30" rx="9" fill="#4dd27f"/>
+          </g>
+          <g transform="translate(1430 640)"><g class="wheel"><circle r="48" fill="#8b2cff" stroke="#1b1420" stroke-width="6"/><circle r="36" fill="#fff3c9" stroke="#1b1420" stroke-width="5"/><line x2="34.6" y2="0.0" stroke="#8b2cff" stroke-width="5"/><line x2="24.4" y2="24.4" stroke="#8b2cff" stroke-width="5"/><line x2="0.0" y2="34.6" stroke="#8b2cff" stroke-width="5"/><line x2="-24.4" y2="24.4" stroke="#8b2cff" stroke-width="5"/><line x2="-34.6" y2="0.0" stroke="#8b2cff" stroke-width="5"/><line x2="-24.4" y2="-24.4" stroke="#8b2cff" stroke-width="5"/><line x2="-0.0" y2="-34.6" stroke="#8b2cff" stroke-width="5"/><line x2="24.4" y2="-24.4" stroke="#8b2cff" stroke-width="5"/><circle r="12" fill="#ffd21f" stroke="#1b1420" stroke-width="5"/></g></g>
+          <g transform="translate(1636 640)"><g class="wheel"><circle r="48" fill="#8b2cff" stroke="#1b1420" stroke-width="6"/><circle r="36" fill="#fff3c9" stroke="#1b1420" stroke-width="5"/><line x2="34.6" y2="0.0" stroke="#8b2cff" stroke-width="5"/><line x2="24.4" y2="24.4" stroke="#8b2cff" stroke-width="5"/><line x2="0.0" y2="34.6" stroke="#8b2cff" stroke-width="5"/><line x2="-24.4" y2="24.4" stroke="#8b2cff" stroke-width="5"/><line x2="-34.6" y2="0.0" stroke="#8b2cff" stroke-width="5"/><line x2="-24.4" y2="-24.4" stroke="#8b2cff" stroke-width="5"/><line x2="-0.0" y2="-34.6" stroke="#8b2cff" stroke-width="5"/><line x2="24.4" y2="-24.4" stroke="#8b2cff" stroke-width="5"/><circle r="12" fill="#ffd21f" stroke="#1b1420" stroke-width="5"/></g></g>
+          <!-- caboose -->
+          <g class="chug late">
+            <rect x="1850" y="262" width="170" height="110" rx="12" fill="#8b2cff"/>
+            <rect x="1876" y="290" width="46" height="46" rx="10" fill="#fff3a0"/><rect x="1948" y="290" width="46" height="46" rx="10" fill="#fff3a0"/>
+            <path d="M1832 264 Q1935 222 2038 264 V278 H1832Z" fill="#ffd21f"/>
+            <rect x="1782" y="366" width="306" height="218" rx="14" fill="#e0258f"/>
+            <path d="M1760 366 Q1935 324 2110 366 V384 H1760Z" fill="#4dd27f"/>
+            <circle cx="1935" cy="476" r="64" fill="#4a1f9a"/>
+            <image transform="translate(3870 0) scale(-1 1)" href="assets/img/eye-mandala-sm.webp" x="1877" y="418" width="116" height="116"/>
+            <rect x="1762" y="576" width="346" height="22" rx="8" fill="#ffd21f"/>
+          </g>
+          <g transform="translate(1846 642)"><g class="wheel"><circle r="46" fill="#1fb5a8" stroke="#1b1420" stroke-width="6"/><circle r="34" fill="#fff3c9" stroke="#1b1420" stroke-width="5"/><line x2="33.1" y2="0.0" stroke="#1fb5a8" stroke-width="5"/><line x2="23.4" y2="23.4" stroke="#1fb5a8" stroke-width="5"/><line x2="0.0" y2="33.1" stroke="#1fb5a8" stroke-width="5"/><line x2="-23.4" y2="23.4" stroke="#1fb5a8" stroke-width="5"/><line x2="-33.1" y2="0.0" stroke="#1fb5a8" stroke-width="5"/><line x2="-23.4" y2="-23.4" stroke="#1fb5a8" stroke-width="5"/><line x2="-0.0" y2="-33.1" stroke="#1fb5a8" stroke-width="5"/><line x2="23.4" y2="-23.4" stroke="#1fb5a8" stroke-width="5"/><circle r="11" fill="#ffd21f" stroke="#1b1420" stroke-width="5"/></g></g>
+          <g transform="translate(2024 642)"><g class="wheel"><circle r="46" fill="#1fb5a8" stroke="#1b1420" stroke-width="6"/><circle r="34" fill="#fff3c9" stroke="#1b1420" stroke-width="5"/><line x2="33.1" y2="0.0" stroke="#1fb5a8" stroke-width="5"/><line x2="23.4" y2="23.4" stroke="#1fb5a8" stroke-width="5"/><line x2="0.0" y2="33.1" stroke="#1fb5a8" stroke-width="5"/><line x2="-23.4" y2="23.4" stroke="#1fb5a8" stroke-width="5"/><line x2="-33.1" y2="0.0" stroke="#1fb5a8" stroke-width="5"/><line x2="-23.4" y2="-23.4" stroke="#1fb5a8" stroke-width="5"/><line x2="-0.0" y2="-33.1" stroke="#1fb5a8" stroke-width="5"/><line x2="23.4" y2="-23.4" stroke="#1fb5a8" stroke-width="5"/><circle r="11" fill="#ffd21f" stroke="#1b1420" stroke-width="5"/></g></g>
+          <g class="chug">
+            <g class="puffs"><circle class="puff" cx="244" cy="112" r="34" style="animation-delay:-0.00s"/><circle class="puff" cx="244" cy="112" r="34" style="animation-delay:-0.62s"/><circle class="puff" cx="244" cy="112" r="34" style="animation-delay:-1.24s"/><circle class="puff" cx="244" cy="112" r="34" style="animation-delay:-1.86s"/><circle class="puff" cx="244" cy="112" r="34" style="animation-delay:-2.48s"/></g>
+            <path class="beam" d="M112 292 L-240 222 V388Z" fill="#fff3a0"/>
+            <!-- smokestack, domes and whistle -->
+            <path d="M214 340 V236 L184 140 H304 L274 236 V340Z" fill="#8b2cff"/>
+            <rect x="172" y="112" width="144" height="32" rx="13" fill="#ffd21f"/>
+            <path d="M326 336 V296 a36 40 0 0 1 72 0 V336Z" fill="#4dd27f"/>
+            <path d="M428 336 V284 a42 46 0 0 1 84 0 V336Z" fill="#1fb5a8"/>
+            <rect x="420" y="308" width="100" height="18" rx="8" fill="#ffd21f"/>
+            <g class="whistle"><rect x="531" y="252" width="22" height="84" rx="5" fill="#ffd21f"/><rect x="524" y="236" width="36" height="22" rx="9" fill="#ff9a3d"/></g>
+            <g class="toot-steam"><circle cx="542" cy="214" r="17"/><circle cx="516" cy="190" r="22"/><circle cx="566" cy="184" r="24"/><circle cx="540" cy="154" r="28"/></g>
+            <!-- boiler -->
+            <rect x="160" y="330" width="430" height="200" rx="20" fill="#e0258f"/>
+            <rect x="262" y="326" width="15" height="208" fill="#ffd21f"/><rect x="400" y="326" width="15" height="208" fill="#ffd21f"/><rect x="520" y="326" width="15" height="208" fill="#ffd21f"/>
+            <rect x="124" y="320" width="92" height="220" rx="26" fill="#4a1f9a"/>
+            <circle cx="122" cy="430" r="22" fill="#ffd21f"/>
+            <rect x="122" y="262" width="66" height="62" rx="12" fill="#ffd21f"/>
+            <ellipse cx="122" cy="293" rx="15" ry="27" fill="#fffbe0"/>
+            <!-- cab: sky behind Gravy, then Gravy, then the wall he leans over -->
+            <rect x="588" y="84" width="292" height="380" fill="#a6d5f3"/>
+            <rect x="862" y="84" width="22" height="380" fill="#ffd21f"/>
+            <rect x="590" y="84" width="18" height="380" fill="#ffd21f"/>
+            <path class="cord" d="M556 246 Q590 262 606 232" fill="none" stroke="#d8282c" stroke-width="6"/>
+            <clipPath id="cab-window"><rect x="608" y="100" width="254" height="390"/></clipPath>
+            <g clip-path="url(#cab-window)"><g transform="translate(735 486) scale(.85) translate(-724 -500)"><g class="conductor">
+              <image href="assets/img/gravy.webp" x="598" y="136" width="252" height="446"/>
+              <!-- his conductor's cap -->
+              <g class="cap" transform="translate(713 183) rotate(-4) scale(.94)">
+                <path d="M-54 2 C-76 -34 -62 -62 0 -64 C62 -62 76 -34 54 2Z" fill="#2b2f8f"/>
+                <path d="M-55 -10 H55 V14 C20 22 -20 22 -55 14Z" fill="#e0258f"/>
+                <path d="M-55 2 C-78 0 -94 6 -100 15 C-76 14 -48 19 -20 17 Z" fill="#1b1420"/>
+                <circle cx="-14" cy="-34" r="15" fill="#ffd21f" stroke-width="4"/>
+                <text transform="translate(-28 0) scale(-1 1)" x="-14" y="-29" class="badge">G</text>
+              </g>
+            </g></g></g>
+            <rect x="578" y="436" width="316" height="118" rx="12" fill="#8b2cff"/>
+            <rect x="570" y="424" width="332" height="24" rx="10" fill="#ffd21f"/>
+            <path d="M552 88 C620 34 850 34 922 88 V106 H552Z" fill="#e0258f"/>
+            <!-- running board, cylinder, cowcatcher -->
+            <rect x="130" y="536" width="772" height="26" rx="8" fill="#ffd21f"/>
+            <rect x="196" y="566" width="106" height="52" rx="14" fill="#4dd27f"/>
+            <path d="M28 672 L128 562 H188 V672Z" fill="#d8282c"/>
+            <g stroke-width="5"><path d="M66 662 L112 566"/><path d="M92 662 L138 566"/><path d="M118 662 L164 566"/><path d="M144 662 L190 566"/></g>
+          </g>
+          <g transform="translate(250 648)"><g class="wheel"><circle r="40" fill="#1fb5a8" stroke="#1b1420" stroke-width="6"/><circle r="30" fill="#fff3c9" stroke="#1b1420" stroke-width="5"/><line x2="28.8" y2="0.0" stroke="#1fb5a8" stroke-width="4"/><line x2="20.4" y2="20.4" stroke="#1fb5a8" stroke-width="4"/><line x2="0.0" y2="28.8" stroke="#1fb5a8" stroke-width="4"/><line x2="-20.4" y2="20.4" stroke="#1fb5a8" stroke-width="4"/><line x2="-28.8" y2="0.0" stroke="#1fb5a8" stroke-width="4"/><line x2="-20.4" y2="-20.4" stroke="#1fb5a8" stroke-width="4"/><line x2="-0.0" y2="-28.8" stroke="#1fb5a8" stroke-width="4"/><line x2="20.4" y2="-20.4" stroke="#1fb5a8" stroke-width="4"/><circle r="10" fill="#ffd21f" stroke="#1b1420" stroke-width="5"/></g></g>
+          <g transform="translate(400 602)"><g class="wheel big"><circle r="86" fill="#d8282c" stroke="#1b1420" stroke-width="6"/><circle r="64" fill="#fff3c9" stroke="#1b1420" stroke-width="5"/><line x2="61.9" y2="0.0" stroke="#d8282c" stroke-width="9"/><line x2="53.6" y2="31.0" stroke="#d8282c" stroke-width="9"/><line x2="31.0" y2="53.6" stroke="#d8282c" stroke-width="9"/><line x2="0.0" y2="61.9" stroke="#d8282c" stroke-width="9"/><line x2="-31.0" y2="53.6" stroke="#d8282c" stroke-width="9"/><line x2="-53.6" y2="31.0" stroke="#d8282c" stroke-width="9"/><line x2="-61.9" y2="0.0" stroke="#d8282c" stroke-width="9"/><line x2="-53.6" y2="-31.0" stroke="#d8282c" stroke-width="9"/><line x2="-31.0" y2="-53.6" stroke="#d8282c" stroke-width="9"/><line x2="-0.0" y2="-61.9" stroke="#d8282c" stroke-width="9"/><line x2="31.0" y2="-53.6" stroke="#d8282c" stroke-width="9"/><line x2="53.6" y2="-31.0" stroke="#d8282c" stroke-width="9"/><circle r="21" fill="#ffd21f" stroke="#1b1420" stroke-width="5"/><circle cx="46" r="11" fill="#ffd21f" stroke="#1b1420" stroke-width="4"/></g></g>
+          <g transform="translate(594 602)"><g class="wheel big"><circle r="86" fill="#d8282c" stroke="#1b1420" stroke-width="6"/><circle r="64" fill="#fff3c9" stroke="#1b1420" stroke-width="5"/><line x2="61.9" y2="0.0" stroke="#d8282c" stroke-width="9"/><line x2="53.6" y2="31.0" stroke="#d8282c" stroke-width="9"/><line x2="31.0" y2="53.6" stroke="#d8282c" stroke-width="9"/><line x2="0.0" y2="61.9" stroke="#d8282c" stroke-width="9"/><line x2="-31.0" y2="53.6" stroke="#d8282c" stroke-width="9"/><line x2="-53.6" y2="31.0" stroke="#d8282c" stroke-width="9"/><line x2="-61.9" y2="0.0" stroke="#d8282c" stroke-width="9"/><line x2="-53.6" y2="-31.0" stroke="#d8282c" stroke-width="9"/><line x2="-31.0" y2="-53.6" stroke="#d8282c" stroke-width="9"/><line x2="-0.0" y2="-61.9" stroke="#d8282c" stroke-width="9"/><line x2="31.0" y2="-53.6" stroke="#d8282c" stroke-width="9"/><line x2="53.6" y2="-31.0" stroke="#d8282c" stroke-width="9"/><circle r="21" fill="#ffd21f" stroke="#1b1420" stroke-width="5"/><circle cx="46" r="11" fill="#ffd21f" stroke="#1b1420" stroke-width="4"/></g></g>
+          <g transform="translate(788 602)"><g class="wheel big"><circle r="86" fill="#d8282c" stroke="#1b1420" stroke-width="6"/><circle r="64" fill="#fff3c9" stroke="#1b1420" stroke-width="5"/><line x2="61.9" y2="0.0" stroke="#d8282c" stroke-width="9"/><line x2="53.6" y2="31.0" stroke="#d8282c" stroke-width="9"/><line x2="31.0" y2="53.6" stroke="#d8282c" stroke-width="9"/><line x2="0.0" y2="61.9" stroke="#d8282c" stroke-width="9"/><line x2="-31.0" y2="53.6" stroke="#d8282c" stroke-width="9"/><line x2="-53.6" y2="31.0" stroke="#d8282c" stroke-width="9"/><line x2="-61.9" y2="0.0" stroke="#d8282c" stroke-width="9"/><line x2="-53.6" y2="-31.0" stroke="#d8282c" stroke-width="9"/><line x2="-31.0" y2="-53.6" stroke="#d8282c" stroke-width="9"/><line x2="-0.0" y2="-61.9" stroke="#d8282c" stroke-width="9"/><line x2="31.0" y2="-53.6" stroke="#d8282c" stroke-width="9"/><line x2="53.6" y2="-31.0" stroke="#d8282c" stroke-width="9"/><circle r="21" fill="#ffd21f" stroke="#1b1420" stroke-width="5"/><circle cx="46" r="11" fill="#ffd21f" stroke="#1b1420" stroke-width="4"/></g></g>
+          <!-- the rod that joins the big wheels: it circles with them but stays level -->
+          <g transform="translate(400 602)"><g class="wheel big"><g transform="translate(46 0)"><g class="wheel big level">
+            <rect x="-16" y="-13" width="420" height="26" rx="13" fill="#c8b7da"/>
+            <g fill="#ffd21f" stroke-width="4"><circle r="8"/><circle cx="194" r="8"/><circle cx="388" r="8"/></g>
+          </g></g></g></g>
+          </g>
+          <text x="1650" y="92" class="toot-word" aria-hidden="true">Toot toot!</text>
+        </svg>
+      </div>
+      <button type="button" class="whistle-btn" id="whistle-btn">Whistle</button>
+  </section>
+</main>
+
+<footer class="site-foot ruled">
+  <img class="foot-mark" src="assets/img/joodlebug-mark.webp" alt="Joodlebug Ink." width="600" height="393" />
+  <section class="foot-about" aria-label="About">
+    <p>Judetopia is created by Jude Evangeline in Baltimore, MD.<br />A home for the sacred grotesque.</p>
+    <p><a href="https://www.instagram.com/thirdeyecharmer/" rel="me noopener" target="_blank">Follow them on Instagram @thirdeyecharmer</a></p>
+  </section>
+  <ul class="foot-links">
+    <li><a href="zines.html">Joodlebug Ink</a></li>
+    <li><a href="artifacts.html">Wares</a></li>
+    <li><a href="bug.html">BOTW</a></li>
+    <li><a href="tarot.html">Tarot</a></li>
+    <li><a href="tuba.html">Tuba's Corner</a></li>
+    <li><a href="gravy.html">Gravy Train</a></li>
+  </ul>
+</footer>
+
+<script>
+  // The Gravy Train: rolls across on a loop and whistles almost halfway across, every lap.
+  (() => {
+    const valley = document.getElementById('valley');
+    const train = document.getElementById('train');
+    const btn = document.getElementById('whistle-btn');
+    const KEY = 'judetopia.gravyTrain.whistle';
+    let on = true;
+    try { on = localStorage.getItem(KEY) !== 'off'; } catch {}
+
+    // keep one ground speed at every screen size, and let the wheels roll without slipping
+    const UNITS_PER_SECOND = 300; // in the drawing's own units (it is 690 tall)
+    // each lap starts 13% of a train-length early, so the headlamp beam slides into view too
+    const LEAD_IN = 0.13 * 2120 + 28; // how far off screen the engine's nose starts, in drawing units
+    const WHISTLE_AT = 0.45; // the whistle blows when the nose is this far across the screen
+    const whistleDelay = () => {
+      const across = valley.clientWidth * WHISTLE_AT / (train.offsetHeight / 690);
+      return (LEAD_IN + across) / UNITS_PER_SECOND * 1000;
+    };
+    const fit = () => {
+      const scale = train.offsetHeight / 690;
+      train.style.setProperty('--lap', `${((valley.clientWidth + train.offsetWidth * 1.13) / (UNITS_PER_SECOND * scale)).toFixed(2)}s`);
+      train.style.setProperty('--roll', `${(2 * Math.PI * 86 / UNITS_PER_SECOND).toFixed(2)}s`);
+    };
+    fit();
+    addEventListener('resize', fit);
+
+    // ---- the whistle, made from scratch: a steamy chord, one long toot and one short ----
+    const AC = window.AudioContext || window.webkitAudioContext;
+    let ac = null;
+    try { ac = AC ? new AC() : null; } catch {}
+    const ready = () => !!ac && ac.state === 'running';
+    let hissBuffer;
+
+    const blast = (t, length) => {
+      const out = ac.createGain();
+      out.gain.setValueAtTime(0.0001, t);
+      out.gain.exponentialRampToValueAtTime(0.16, t + 0.07);
+      out.gain.setValueAtTime(0.16, t + length - 0.12);
+      out.gain.exponentialRampToValueAtTime(0.0001, t + length + 0.14);
+      const soft = ac.createBiquadFilter();
+      soft.type = 'lowpass';
+      soft.frequency.value = 2600;
+      out.connect(soft).connect(ac.destination);
+      [311, 370, 466, 554, 622].forEach((f, i) => {
+        const o = ac.createOscillator();
+        const g = ac.createGain();
+        o.type = i % 2 ? 'triangle' : 'sawtooth';
+        o.frequency.setValueAtTime(f * 0.93, t);
+        o.frequency.exponentialRampToValueAtTime(f, t + 0.11);
+        o.frequency.setValueAtTime(f, t + length - 0.08);
+        o.frequency.exponentialRampToValueAtTime(f * 0.95, t + length + 0.14);
+        g.gain.value = i % 2 ? 0.26 : 0.13;
+        o.connect(g).connect(out);
+        o.start(t);
+        o.stop(t + length + 0.2);
+      });
+      if (!hissBuffer) {
+        hissBuffer = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+        const d = hissBuffer.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      const n = ac.createBufferSource();
+      const band = ac.createBiquadFilter();
+      const ng = ac.createGain();
+      n.buffer = hissBuffer;
+      band.type = 'bandpass';
+      band.frequency.value = 1900;
+      band.Q.value = 0.7;
+      ng.gain.value = 0.3;
+      n.connect(band).connect(ng).connect(out);
+      n.start(t);
+      n.stop(t + length + 0.2);
+    };
+
+    let quietUntil = 0;
+    const toot = () => {
+      if (performance.now() < quietUntil) return; // one whistle at a time
+      quietUntil = performance.now() + 1900;
+      train.classList.remove('tooting');
+      void train.offsetWidth;
+      train.classList.add('tooting');
+      if (on && ready()) {
+        const t = ac.currentTime + 0.03;
+        blast(t, 0.85);
+        blast(t + 1.12, 0.42);
+      }
+    };
+
+    const label = () => {
+      btn.textContent = !on ? 'Whistle: off' : ready() ? 'Whistle: on' : 'Tap to hear the whistle';
+      btn.setAttribute('aria-pressed', String(on && ready()));
+    };
+    // browsers keep a page silent until you tap or press a key, so wake the sound on the first one
+    const wake = async () => {
+      if (!ac || ready()) return;
+      try { await ac.resume(); } catch {}
+      label();
+    };
+    ac?.addEventListener?.('statechange', label);
+    ['pointerup', 'keydown'].forEach(type => addEventListener(type, e => { if (!btn.contains(e.target)) wake(); }));
+
+    btn.addEventListener('click', async () => {
+      if (on && !ready()) {
+        await wake();
+        toot();
+      } else {
+        on = !on;
+        try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch {}
+        if (on) { await wake(); toot(); }
+      }
+      label();
+    });
+    label();
+
+    // each lap brings Gravy in from the left; he whistles when the engine is almost halfway across
+    let due;
+    const arrive = e => {
+      if (e.target !== train || e.animationName !== 'ride') return;
+      clearTimeout(due);
+      due = setTimeout(() => { if (!document.hidden) toot(); }, whistleDelay());
+    };
+    train.addEventListener('animationstart', arrive);
+    train.addEventListener('animationiteration', arrive);
+    // tapping the train toots too
+    train.addEventListener('click', async () => { await wake(); toot(); });
+  })();
+</script>
+<script src="assets/buttons.js"></script>
+</body>
+</html>

@@ -33,6 +33,7 @@
   --peach-light: #fce1cd; /* the peach mixed half and half with white: the Tarot button and Jazzy's tag */
   --salmon: #f9c9bc;
   --butter: #eceda0;
+  --gravy: #e6b06c; /* the Gravy Train button */
   --olive: #b2b19a;
   --bone: #ebe8ef;
   --eye-green: #4dd27f; /* sampled from the homepage eye */
@@ -193,6 +194,7 @@ main { flex: 1; overflow-x: clip; }
 .nav-link[href="bug.html"] { --chip: var(--sky); }
 .nav-link[href="artifacts.html"] { --chip: var(--butter); }
 .nav-link[href="tarot.html"] { --chip: var(--peach-light); }
+.nav-link[href="gravy.html"] { --chip: var(--gravy); }
 
 /* ---------- paper ---------- */
 .paper {
@@ -272,16 +274,21 @@ main { flex: 1; overflow-x: clip; }
 @keyframes blink { 0%, 92%, 100% { scale: 1 1; } 95% { scale: 1 .1; } }
 @keyframes pop-in { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
 
-/* below about 940px the logo and the menu no longer fit on one row, so both centre */
-@media (max-width: 939px) {
+/* below about 1100px the logo and the menu no longer fit on one row, so both centre */
+@media (max-width: 1099px) {
   .site-head { justify-content: center; text-align: center; }
   .site-nav { justify-content: center; }
 }
+/* small tablets: slightly smaller buttons, so all six stay on one row */
+@media (max-width: 919px) {
+  .nav-link { font-size: .88rem; letter-spacing: .02em; padding-inline: .6rem; }
+  .site-nav { gap: .45rem; }
+}
 @media (max-width: 700px) {
-  /* all four menu buttons stay on one row: the text scales with the screen */
-  .site-head { padding-inline: 10px; }
-  .site-nav { gap: .32rem; flex-wrap: nowrap; }
-  .nav-link { font-size: min(.85rem, 2.75vw); letter-spacing: 0; padding: .5em .48em .44em; border-width: 2px; }
+  /* all six menu buttons stay on one row: the text takes whatever room the borders and gaps leave */
+  .site-head { padding-inline: 6px; }
+  .site-nav { gap: 4px; flex-wrap: nowrap; }
+  .nav-link { font-size: min(.85rem, calc((100vw - 70px) / 31.4)); letter-spacing: 0; padding: .72em .34em .64em; border-width: 1.5px; }
   :where(.nav-link) { outline-width: 1px; }
 }
 @media (prefers-reduced-motion: reduce) {
