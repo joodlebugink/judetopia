@@ -118,7 +118,9 @@
     /* ---------- the Gallery: one drawing at a time, floating in space ---------- */
     .sky {
       position: relative;
-      width: min(100%, 760px);
+      /* exactly the size of a zine viewer: one page on phones and tablets, an open spread on wide screens */
+      width: min(100%, 420px);
+      container-type: inline-size;
       margin-inline: auto;
       overflow: hidden;
       border: 4px solid var(--hot); /* the same two-tone frame as the zine pages */
@@ -133,10 +135,15 @@
     .sky .pages, .reader.is-book .sky .pages {
       position: relative;
       width: 100%;
-      height: min(680px, 118vw, max(430px, 100svh - 130px));
+      /* a zine page is 640 x 828 inside an 8px frame; 100cqw is the inside of the sky's 4px border */
+      height: calc((100cqw - 8px) * 828 / 640 + 8px);
       padding: 0;
       perspective: none;
       outline-offset: -12px;
+    }
+    @media (min-width: 900px) {
+      .sky { width: min(100%, 752px); }
+      .sky .pages, .reader.is-book .sky .pages { height: calc((50cqw - 8px) * 828 / 640 + 8px); }
     }
     .sky .pages li { height: 100%; padding: clamp(14px, 4%, 30px) clamp(12px, 4%, 34px); }
     .reader.is-book .sky .pages { grid-template-rows: 100%; }
