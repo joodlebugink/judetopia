@@ -154,6 +154,8 @@
 }
 .reply-text strong { display: block; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--magenta); margin-bottom: .2rem; }
 .more-wrap { text-align: center; margin-top: .4rem; }
+/* the notes sit closer to the footer line than on other pages */
+.site-foot { margin-top: 2rem; }
 
 @media (max-width: 560px) {
   .fields { grid-template-columns: 1fr; }
