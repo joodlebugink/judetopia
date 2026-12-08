@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Archive — Judetopia</title>
-  <meta name="description" content="Business cards, logos and drawings by Jude Evangeline." />
+  <meta name="description" content="Business cards, logos, handmade art and drawings by Jude Evangeline." />
   <link rel="icon" href="assets/img/favicon.png" type="image/png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -197,7 +197,29 @@
     @keyframes drift-fwd { from { opacity: 0; transform: translateX(70px) rotate(5deg) scale(.88); } }
     @keyframes drift-back { from { opacity: 0; transform: translateX(-70px) rotate(-5deg) scale(.88); } }
 
-    /* Portfolio and Drawings sit a step below the ARCHIVE title */
+    /* ---------- Handmade Art: the same viewer, on a square framed stage instead of the starry sky ---------- */
+    .reader.is-book .stage {
+      position: relative;
+      width: min(100%, 560px);
+      margin-inline: auto;
+      overflow: hidden;
+      border: 4px solid var(--hot);
+      border-radius: 18px;
+      background: radial-gradient(circle at 50% 42%, #2b1a3c, #0b0610 75%);
+      box-shadow: inset 0 0 0 4px var(--electric), 0 26px 50px -20px rgba(0,0,0,.85);
+    }
+    .reader.is-book .stage::after { content: ''; position: absolute; inset: 0; border: 4px solid var(--electric); border-radius: 14px; pointer-events: none; }
+    .reader.is-book .stage .pages { width: 100%; aspect-ratio: 1; grid-template-rows: 100%; padding: 0; perspective: none; outline-offset: -12px; }
+    .reader.is-book .stage .pages li { grid-column: 1; min-width: 0; height: 100%; padding: clamp(16px, 5%, 30px); }
+    .reader.is-book .stage .pages img {
+      width: 100%; height: 100%; object-fit: contain;
+      padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+      filter: drop-shadow(0 12px 18px rgba(0,0,0,.6));
+    }
+    .stage .pages li[data-dir="fwd"] { animation: drift-fwd .6s cubic-bezier(.2, .8, .3, 1) both; }
+    .stage .pages li[data-dir="back"] { animation: drift-back .6s cubic-bezier(.2, .8, .3, 1) both; }
+
+    /* Portfolio, Handmade Art and Drawings sit a step below the ARCHIVE title */
     .portfolio > h2, .gallery > h2 { font-size: calc(var(--title-size) * .72); }
     .portfolio { margin-top: 1.4rem; }
   </style>
@@ -253,21 +275,55 @@
       <ul class="tiles">
         <li><a class="tile paper" style="--stock: var(--butter)" href="assets/img/portfolio/logo-third-eye-charms.webp" target="_blank" rel="noopener"><figure>
           <div class="mat"><img src="assets/img/portfolio/logo-third-eye-charms.webp" alt="Third Eye Charms logo: a big eye in green, pink and black, with THIRD EYE arched above and CHARMS below." width="686" height="812" loading="lazy" /></div>
-          <figcaption><b>Third Eye Charms</b>The main logo</figcaption>
+          <figcaption><b>Third Eye Charms</b></figcaption>
         </figure></a></li>
         <li><a class="tile paper" style="--stock: var(--mint)" href="assets/img/portfolio/logo-joodlebug-ink.webp" target="_blank" rel="noopener"><figure>
           <div class="mat"><img src="assets/img/portfolio/logo-joodlebug-ink.webp" alt="The Joodlebug mark: a smiling grub with glasses and antennae, drawn in black ink above the word Joodlebug in looping script." width="846" height="568" loading="lazy" /></div>
-          <figcaption><b>Joodlebug Ink</b>Hand-drawn mark</figcaption>
+          <figcaption><b>Joodlebug Ink</b></figcaption>
         </figure></a></li>
         <li><a class="tile paper" style="--stock: var(--lilac)" href="assets/img/portfolio/logo-emerald-city-beacon.webp" target="_blank" rel="noopener"><figure>
           <div class="mat"><img src="assets/img/portfolio/logo-emerald-city-beacon.webp" alt="Emerald City Beacon logo: a green and pink beacon, like a keyhole lit from inside, beside the name in green." width="914" height="285" loading="lazy" /></div>
-          <figcaption><b>Emerald City Beacon</b>Nonprofit logo</figcaption>
+          <figcaption><b>Emerald City Beacon</b></figcaption>
         </figure></a></li>
         <li><a class="tile paper" style="--stock: var(--sky)" href="assets/img/portfolio/logo-3rd-interval.webp" target="_blank" rel="noopener"><figure>
           <div class="mat"><img src="assets/img/portfolio/logo-3rd-interval.webp" alt="3rd Interval logo: the name in gold italic script beside a small gold music note, on near-black." width="390" height="86" loading="lazy" /></div>
-          <figcaption><b>3rd Interval</b>Wordmark</figcaption>
+          <figcaption><b>3rd Interval</b></figcaption>
         </figure></a></li>
       </ul>
+    </div>
+  </section>
+
+  <section class="gallery" id="handmade-art" aria-labelledby="handmade-art-title" style="--accent: var(--hot); --accent-stock: var(--butter)">
+    <h2 id="handmade-art-title" class="yolk-title">Handmade Art</h2>
+    <p class="lede">Button eye art from Third Eye Charms. Swipe, tap or use the arrows.</p>
+
+    <div class="reader" aria-label="Handmade art viewer" data-gallery data-label="Handmade art">
+      <div class="stage">
+        <ol class="pages" tabindex="0">
+        <li><img src="assets/img/portfolio/button-art-frame-rainbow-gradient.webp" width="1265" height="1600" loading="lazy" alt="Button eyes in a rainbow gradient, green and yellow at the top running to red, pink and violet below." /></li>
+        <li><img src="assets/img/portfolio/button-art-frame-square-rainbow.webp" width="1600" height="1600" loading="lazy" alt="A square black shadow box of button eyes in lime, pink, yellow and violet, set in tidy rows." /></li>
+        <li><img src="assets/img/portfolio/button-art-frame-pastel-scatter.webp" width="1600" height="1600" loading="lazy" alt="Pastel button eyes, pink, mint and lilac, scattered loosely across black in a deep frame." /></li>
+        <li><img src="assets/img/portfolio/button-art-bolos-row.webp" width="1600" height="1218" loading="lazy" alt="Two rows of button-eye bolo ties hanging on black, with strands of rainbow beads beneath." /></li>
+        <li><img src="assets/img/portfolio/button-art-panels-persimmon.webp" width="1600" height="1200" loading="lazy" alt="Two black panels of button eyes, one green and one pink, on a sunny blue table beside a persimmon." /></li>
+        <li><img src="assets/img/portfolio/button-art-frame-pastel-crowd.webp" width="1200" height="1600" loading="lazy" alt="Pastel button eyes of all sizes crowded edge to edge in a black frame." /></li>
+        <li><img src="assets/img/portfolio/button-art-frame-pastel-tall.webp" width="1200" height="1600" loading="lazy" alt="A tall frame of button eyes in pinks, yellows and greens, packed close." /></li>
+        <li><img src="assets/img/portfolio/button-art-bolos-white.webp" width="1600" height="1600" loading="lazy" alt="Five bolo ties on white: big button eyes in purple, pink, red and black and white, on braided cords." /></li>
+        <li><img src="assets/img/portfolio/button-art-constellation-wide.webp" width="1600" height="888" loading="lazy" alt="A wide white-framed constellation: orange and yellow button eyes joined by thread among small blue ones." /></li>
+        <li><img src="assets/img/portfolio/button-art-constellation-cup.webp" width="1600" height="1340" loading="lazy" alt="A constellation in button eyes, orange and pink stars linked by thread on black." /></li>
+        <li><img src="assets/img/portfolio/button-art-constellation-tall.webp" width="1296" height="1600" loading="lazy" alt="A tall constellation of yellow-green button eyes strung together among scattered blue ones." /></li>
+        <li><img src="assets/img/portfolio/button-art-frame-red-white.webp" width="1540" height="1600" loading="lazy" alt="Red and white button eyes on black around a big red one in the middle." /></li>
+        <li><img src="assets/img/portfolio/button-art-frame-violet-blue.webp" width="1600" height="1555" loading="lazy" alt="Violet, blue and white button eyes in a grid around a pale lilac center." /></li>
+        <li><img src="assets/img/portfolio/button-art-frame-christmas.webp" width="1600" height="1531" loading="lazy" alt="Rows of red, green, yellow and blue button eyes filling a square frame." /></li>
+        <li><img src="assets/img/portfolio/button-art-frame-orange-burst.webp" width="1591" height="1600" loading="lazy" alt="Orange and red button eyes bursting outward from the center in eight arms." /></li>
+        <li><img src="assets/img/portfolio/button-art-sculpture-rooftop.webp" width="1600" height="1242" loading="lazy" alt="A clear standing sculpture of button eyes radiating like a starburst, outdoors on a rooftop." /></li>
+        <li><img src="assets/img/portfolio/button-art-sculpture-xylophone.webp" width="1600" height="1364" loading="lazy" alt="The same kind of starburst sculpture indoors, beside a rainbow toy xylophone." /></li>
+        </ol>
+      </div>
+      <div class="reader-ui" hidden>
+        <button class="turn prev" type="button" aria-label="Previous piece">&larr;</button>
+        <p class="count" aria-live="polite"></p>
+        <button class="turn next" type="button" aria-label="Next piece">&rarr;</button>
+      </div>
     </div>
   </section>
 
@@ -404,7 +460,7 @@
 
     reader.classList.add('is-book');
     ui.hidden = false;
-    list.setAttribute('aria-label', gallery ? 'Drawings. Use the left and right arrow keys to move between them.' : 'Pages. Use the left and right arrow keys to turn.');
+    list.setAttribute('aria-label', gallery ? `${reader.dataset.label || 'Drawings'}. Use the left and right arrow keys to move between them.` : 'Pages. Use the left and right arrow keys to turn.');
     wide.addEventListener('change', build);
     build();
   });
