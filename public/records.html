@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hall of Records — Judetopia</title>
+  <meta name="description" content="The official file on Jude Evangeline: their work with Third Eye Charms, 3rd Interval, Emerald City Beacon and WHEEL." />
+  <link rel="icon" href="assets/img/favicon.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&family=Bungee&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/site.css" />
+  <style>
+    .page-head { padding: 1.6rem 0 .2rem; text-align: center; }
+    .page-head h1 { font-size: var(--title-size); }
+    .lede { max-width: 36rem; margin: 1.1rem auto 0; font-size: 1rem; line-height: 1.6; color: var(--on-desk); }
+
+    /* ---------- the jobs: one column of framed cards, as wide as the zine viewers ---------- */
+    .records {
+      list-style: none;
+      display: grid;
+      gap: 2rem;
+      width: min(100%, 760px);
+      margin: 1.2rem auto 2.6rem;
+    }
+    .when {
+      margin-bottom: .1rem;
+      font-family: var(--f-thin); font-size: .72rem; font-weight: 500;
+      letter-spacing: .14em; text-transform: uppercase;
+      color: var(--magenta);
+    }
+    .record {
+      padding: 1.2rem 1.3rem 1.2rem;
+      overflow: hidden;
+      border-radius: var(--round);
+      /* the same two-tone frame as Bug of the Week: logo pink outside, electric purple inside */
+      --frame: calc(clamp(4px, .9vw, 8px) / 2);
+      border: var(--frame) solid var(--hot);
+      box-shadow: inset 0 0 0 var(--frame) var(--electric), 0 22px 50px -18px rgba(0,0,0,.65);
+      transition: translate .2s;
+    }
+    .record:hover { translate: 0 -3px; }
+    .r-photo {
+      display: grid; place-items: center;
+      aspect-ratio: 3 / 2;
+      margin: -1.2rem -1.3rem 1rem;
+      background: rgba(255,255,255,.35);
+      border-bottom: var(--line) solid var(--edge);
+    }
+    .r-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .r-name { font-family: var(--f-pop); font-weight: 400; letter-spacing: .01em; font-size: clamp(1.35rem, 3vw, 1.75rem); line-height: 1.1; margin: .15rem 0 .2rem; }
+    .r-role { font-style: italic; font-size: .95rem; color: var(--navy); margin-bottom: .7rem; }
+    .r-desc { font-size: .92rem; line-height: 1.6; }
+    .r-high { margin: .7rem 0 0 1.1rem; font-size: .88rem; line-height: 1.55; }
+    .r-high li::marker { color: var(--magenta); }
+    .r-link { margin-top: .9rem; font-weight: 600; font-size: .9rem; }
+    .r-link a { color: var(--violet); text-underline-offset: 3px; text-decoration-color: var(--magenta); }
+
+    /* a portrait photo sits beside the text on wider screens, on top on phones */
+    .record.side { display: flex; gap: 0; padding: 0; }
+    .record.side .r-photo {
+      flex: 0 0 38%;
+      aspect-ratio: auto; margin: 0;
+      border-bottom: 0; border-right: var(--line) solid var(--edge);
+    }
+    .record.side .r-photo img { object-position: 50% 45%; }
+    .record.side .r-body { flex: 1; min-width: 0; padding: 1.2rem 1.3rem; }
+    @media (max-width: 599px) {
+      .record.side { display: block; }
+      .record.side .r-photo { aspect-ratio: 4 / 5; border-right: 0; border-bottom: var(--line) solid var(--edge); }
+      .record.side .r-photo img { aspect-ratio: 4 / 5; height: auto; }
+      .record.side .r-photo.whole, .record.side .r-photo.whole img { aspect-ratio: auto; } /* a tall photo shows top to toe */
+    }
+
+    /* website screenshots in a row, all the same height; tap one to see it full size */
+    .r-shots {
+      display: flex; align-items: flex-start; gap: clamp(.6rem, 2vw, 1rem);
+      margin: -1.2rem -1.3rem 1rem; padding: 1.2rem 1.1rem 1rem;
+      background: var(--desk-2);
+      border-bottom: var(--line) solid var(--edge);
+    }
+    .r-shots a { flex: var(--a) 1 0; min-width: 0; color: var(--on-desk); text-decoration: none; transition: translate .2s; }
+    .r-shots a:hover, .r-shots a:focus-visible { translate: 0 -3px; }
+    .r-shots img { display: block; width: 100%; height: auto; border-radius: 6px; border: 2px solid var(--electric); box-shadow: 0 10px 22px -10px rgba(0,0,0,.8); }
+    .r-shots figcaption { margin-top: .45rem; font-size: .74rem; line-height: 1.3; text-align: center; }
+    .r-shots figcaption b { display: block; font-family: var(--f-pop); font-weight: 400; font-size: .92rem; letter-spacing: .02em; }
+    @media (max-width: 599px) {
+      /* the wide one gets its own row on top, the two tall ones sit side by side under it */
+      .r-shots { flex-wrap: wrap; }
+      .r-shots a.wide { flex-basis: 100%; order: -1; }
+    }
+
+    /* a website screenshot in a dark panel, in place of a photo */
+    .record.side .r-video { flex-basis: 46%; display: grid; place-items: center; align-content: center; gap: .6rem; padding: 1rem .8rem; background: var(--desk-2); }
+    .r-video a { display: block; width: 100%; transition: translate .2s; }
+    .r-video a:hover, .r-video a:focus-visible { translate: 0 -3px; }
+    .record.side .r-video img { display: block; width: 100%; height: auto; aspect-ratio: auto; object-fit: contain; border-radius: 8px; border: 2px solid var(--electric); box-shadow: 0 14px 30px -12px rgba(0,0,0,.9); }
+    @media (max-width: 599px) { .record.side .r-video { aspect-ratio: auto; } }
+
+    /* three zine covers standing straight in a row, like a little shelf */
+    .r-covers {
+      display: flex; justify-content: center; gap: clamp(.6rem, 2.5vw, 1.2rem);
+      margin: -1.2rem -1.3rem 1rem; padding: 1.2rem 1rem;
+      background: var(--desk-2);
+      border-bottom: var(--line) solid var(--edge);
+    }
+    .r-covers { align-items: center; }
+    .r-covers a { flex: 0 1 30%; max-width: 170px; transition: translate .2s; }
+    .r-covers a:hover, .r-covers a:focus-visible { translate: 0 -4px; }
+    .r-covers img { display: block; width: 100%; height: auto; border-radius: 4px; box-shadow: 0 10px 22px -10px rgba(0,0,0,.8); }
+
+    /* ---------- portfolio: framed tiles that open the full-size piece ---------- */
+    .portfolio { width: min(100%, 760px); margin: 0 auto 2.6rem; }
+    .portfolio > h2 { text-align: center; font-size: var(--title-size); }
+    .portfolio > h2 + .p-group { margin-top: 1.1rem; }
+    .p-group { margin-top: 1.8rem; }
+    .p-group h3 {
+      margin-bottom: .8rem;
+      font-family: var(--f-thin); font-size: .8rem; font-weight: 600;
+      letter-spacing: .16em; text-transform: uppercase; text-align: center;
+      color: var(--yolk);
+    }
+    /* two across; each mat is only as tall as the tallest piece in its row, so there's no empty band above and below */
+    .tiles { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; --cap: 230px; }
+    .tile {
+      display: flex; flex-direction: column; height: 100%;
+      overflow: hidden; color: var(--ink); text-decoration: none;
+      border-radius: var(--round);
+      --frame: calc(clamp(4px, .9vw, 8px) / 2);
+      border: var(--frame) solid var(--hot);
+      box-shadow: inset 0 0 0 var(--frame) var(--electric), 0 18px 40px -18px rgba(0,0,0,.65);
+      transition: translate .2s;
+    }
+    .tile:hover, .tile:focus-visible { translate: 0 -3px; }
+    .tile figure { display: flex; flex-direction: column; flex: 1; }
+    .tile .mat { flex: 1; display: flex; align-items: center; justify-content: center; padding: clamp(12px, 4.5%, 20px); border-bottom: var(--line) solid var(--edge); }
+    .tile .mat img { display: block; max-width: 100%; max-height: var(--cap); width: auto; height: auto; filter: drop-shadow(0 5px 9px rgba(0,0,0,.35)); }
+    .tile figcaption { padding: .6rem .8rem .7rem; font-size: .85rem; line-height: 1.35; }
+    .tile figcaption b { display: block; font-family: var(--f-pop); font-weight: 400; font-size: 1.02rem; letter-spacing: .01em; }
+    /* business cards: both sides in one tile, tap to flip */
+    .flip { position: relative; display: block; width: min(100%, calc(var(--cap) * var(--ratio))); aspect-ratio: var(--ratio); padding: 0; border: 0; background: none; cursor: pointer; perspective: 1400px; }
+    .flip .card { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3,.7,.3,1); }
+    .flip[aria-pressed="true"] .card { transform: rotateY(180deg); }
+    .flip .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 4px; overflow: hidden; box-shadow: 0 8px 18px -8px rgba(0,0,0,.7); }
+    .flip .face.back { transform: rotateY(180deg); }
+    .tile .flip img { width: 100%; height: 100%; max-height: none; object-fit: cover; filter: none; }
+    .flip:focus-visible { outline: 3px solid var(--electric); outline-offset: 4px; }
+    .flip-hint { display: inline-flex; align-items: center; gap: .3em; }
+    .flip-hint svg { width: 1em; height: 1em; }
+    @media (prefers-reduced-motion: reduce) { .flip .card { transition: none; } }
+    @media (max-width: 599px) {
+      .tiles { gap: .9rem; --cap: 200px; }
+      .tiles.wide { grid-template-columns: minmax(0, 1fr); }
+      .tile figcaption { font-size: .8rem; }
+    }
+
+    /* ---------- the Gallery (moved here from the zines page): one drawing at a time, floating in space ---------- */
+    .gallery { width: min(100%, 760px); margin: 0 auto 2.8rem; scroll-margin-top: 1rem; }
+    .gallery > h2 { text-align: center; font-size: var(--title-size); }
+    .gallery > .lede { margin-bottom: 1.6rem; text-align: center; }
+    /* ---------- the reader ---------- */
+    .reader { min-width: 0; }
+    /* without JS: a swipeable strip of pages */
+    .pages {
+      list-style: none;
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 10px;
+    }
+    .pages li { flex: 0 0 min(72%, 300px); scroll-snap-align: start; }
+    .pages { --page-line: 8px; }
+    .pages img { width: 100%; /* two-tone frame: logo pink outside, electric purple inside, half and half */ border: calc(var(--page-line) / 2) solid var(--hot); padding: calc(var(--page-line) / 2); background: var(--electric); border-radius: 14px; box-shadow: 0 18px 36px -14px rgba(0,0,0,.7); }
+
+    .reader.is-book .pages {
+      display: grid;
+      grid-template-columns: 1fr;
+      width: min(100%, 420px);
+      margin-inline: auto;
+      overflow: visible;
+      padding: 0;
+      gap: 0;
+      perspective: 1600px;
+      touch-action: pan-y;
+      outline-offset: 10px;
+    }
+    .reader.is-book.is-spread .pages { grid-template-columns: 1fr 1fr; width: min(100%, 760px); }
+    .reader.is-book .pages li { display: none; grid-row: 1; position: relative; cursor: var(--eye-cursor-go); }
+    .reader.is-book .pages li.on { display: block; }
+    .reader.is-book .pages li.left { grid-column: 1; transform-origin: right center; }
+    .reader.is-book .pages li.right { grid-column: 2; transform-origin: left center; }
+    /* closed booklet: cover or back cover sits alone in the middle */
+    .reader.is-spread .pages li.solo { grid-column: 1 / -1; justify-self: center; width: 50%; }
+    .pages img { -webkit-user-drag: none; user-select: none; }
+    /* the fold in the middle of an open booklet */
+    .reader.is-spread .pages li.left::after,
+    .reader.is-spread .pages li.right::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .reader.is-spread .pages li.left::after { background: linear-gradient(to left, rgba(0,0,0,.28), transparent 9%); }
+    .reader.is-spread .pages li.right::after { background: linear-gradient(to right, rgba(0,0,0,.28), transparent 9%); }
+    .reader.is-book .pages img { box-shadow: 0 26px 50px -20px rgba(0,0,0,.85); }
+    /* an open spread shares one line down the fold instead of two */
+    .reader.is-spread .pages li.left img { border-right-width: 0; /* the spine is the two black insides meeting */ border-radius: 14px 0 0 14px; }
+    .reader.is-spread .pages li.right img { border-left-width: 0; border-radius: 0 14px 14px 0; }
+    /* trim each spread page by that half border so it draws exactly as big as the covers */
+    .reader.is-spread .pages li:is(.left, .right) img { width: calc(100% - var(--page-line) / 2); }
+    .reader.is-spread .pages li.left img { margin-left: auto; }
+    .pages li[data-dir="fwd"] { animation: turn-fwd .45s cubic-bezier(.2, .8, .3, 1) both; }
+    .pages li[data-dir="back"] { animation: turn-back .45s cubic-bezier(.2, .8, .3, 1) both; }
+    @keyframes turn-fwd { from { opacity: 0; transform: rotateY(-28deg) translateX(18px); } }
+    @keyframes turn-back { from { opacity: 0; transform: rotateY(28deg) translateX(-18px); } }
+
+
+    .reader-ui {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.2rem;
+      margin-top: 1.4rem;
+    }
+    .reader-ui[hidden] { display: none; }
+    .turn {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--accent-stock);
+      border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%;
+      border: var(--line) solid var(--edge);
+      box-shadow: 3px 3px 0 var(--electric);
+      transition: translate .15s, box-shadow .15s, opacity .2s;
+    }
+    .turn:hover:not(:disabled) { translate: -2px -2px; box-shadow: 5px 5px 0 var(--accent); }
+    .turn:disabled { opacity: .25; cursor: default; }
+    .count { min-width: 11ch; text-align: center; font-weight: 700; color: var(--on-desk-soft); font-size: .9rem; }
+    /* ---------- the Gallery: one drawing at a time, floating in space ---------- */
+    .sky {
+      position: relative;
+      /* exactly the size of a zine viewer: one page on phones and tablets, an open spread on wide screens */
+      width: min(100%, 420px);
+      container-type: inline-size;
+      margin-inline: auto;
+      overflow: hidden;
+      border: 4px solid var(--hot); /* the same two-tone frame as the zine pages */
+      border-radius: 18px;
+      background: #000 url(assets/img/gallery/stars.svg) center / 840px 760px;
+      box-shadow: inset 0 0 0 4px var(--electric), 0 26px 50px -20px rgba(0,0,0,.85);
+    }
+    .twinkles { position: absolute; left: 50%; top: 50%; max-width: none; translate: -50% -50%; pointer-events: none; }
+    .twinkles path { transform-box: fill-box; transform-origin: center; animation: twinkle var(--t) ease-in-out var(--d) infinite alternate; }
+    @keyframes twinkle { from { opacity: .25; transform: scale(.6); } }
+    .sky::after { content: ''; position: absolute; inset: 0; border: 4px solid var(--electric); border-radius: 14px; pointer-events: none; }
+    .sky .pages, .reader.is-book .sky .pages {
+      position: relative;
+      width: 100%;
+      /* a zine page is 640 x 828 inside an 8px frame; 100cqw is the inside of the sky's 4px border */
+      height: calc((100cqw - 8px) * 828 / 640 + 8px);
+      padding: 0;
+      perspective: none;
+      outline-offset: -12px;
+    }
+    @media (min-width: 900px) {
+      .sky { width: min(100%, 752px); }
+      .sky .pages, .reader.is-book .sky .pages { height: calc((50cqw - 8px) * 828 / 640 + 8px); }
+    }
+    .sky .pages li { height: 100%; padding: clamp(14px, 4%, 30px) clamp(12px, 4%, 34px); }
+    .reader.is-book .sky .pages { grid-template-rows: 100%; }
+    .reader.is-book .sky .pages li { grid-column: 1; min-width: 0; }
+    .sky .pages img, .reader.is-book .sky .pages img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      /* each picture has a thin rim of glow built in, so black outlines still show against black space */
+      animation: float 7s ease-in-out infinite alternate;
+    }
+    @keyframes float { from { transform: translateY(6px) rotate(-.8deg); } to { transform: translateY(-6px) rotate(.8deg); } }
+    .sky .pages li[data-dir="fwd"] { animation: drift-fwd .7s cubic-bezier(.2, .8, .3, 1) both; }
+    .sky .pages li[data-dir="back"] { animation: drift-back .7s cubic-bezier(.2, .8, .3, 1) both; }
+    @keyframes drift-fwd { from { opacity: 0; transform: translateX(70px) rotate(5deg) scale(.88); } }
+    @keyframes drift-back { from { opacity: 0; transform: translateX(-70px) rotate(-5deg) scale(.88); } }
+
+    /* ---------- the closing card ---------- */
+    .contact {
+      max-width: 34rem;
+      margin: 0 auto 1rem;
+      padding: 1.3rem 1.5rem;
+      text-align: center;
+      --frame: calc(clamp(4px, .9vw, 8px) / 2);
+      border: var(--frame) solid var(--hot);
+      border-radius: var(--round);
+      box-shadow: inset 0 0 0 var(--frame) var(--electric), 0 22px 50px -18px rgba(0,0,0,.65);
+    }
+    .contact h2 { font-family: var(--f-pop); font-weight: 400; font-size: 1.4rem; margin-bottom: .5rem; }
+    .contact p { font-size: .95rem; line-height: 1.6; }
+    .contact a { color: var(--violet); font-weight: 600; text-underline-offset: 3px; text-decoration-color: var(--magenta); }
+
+  </style>
+</head>
+<body data-page="records">
+
+<header class="site-head">
+  <a class="logo" href="index.html" aria-label="Judetopia, home"><img src="assets/img/eye-mandala-sm.webp" alt="" width="128" height="128" />JUDETOPIA</a>
+  <nav class="menu" aria-label="Main">
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-list"><svg class="menu-eye" viewBox="0 0 34 24" aria-hidden="true"><g class="lashes"><path d="M5 15.5 2.6 18.6M11 18.6 9.8 22M17 19.6V23M23 18.6 24.2 22M29 15.5 31.4 18.6"/></g><path class="lid" d="M3 13Q17 25 31 13"/><g class="awake"><path class="white" d="M3 12Q17-3 31 12Q17 27 3 12Z"/><g class="look"><circle class="iris" cx="17" cy="12" r="5.6"/><circle class="pupil" cx="17" cy="12" r="2.6"/><circle class="glint" cx="19" cy="10" r="1.2"/></g></g></svg>Menu</button>
+    <ul class="site-nav" id="menu-list">
+      <li><a class="nav-link" href="records.html" aria-current="page">Hall of Records</a></li>
+      <li><a class="nav-link" href="zines.html">Zines</a></li>
+      <li><a class="nav-link" href="tuba.html">Tuba's Corner</a></li>
+      <li><a class="nav-link" href="gravy.html">Gravy Train</a></li>
+      <li><a class="nav-link" href="bug.html">Bug of the Week</a></li>
+      <li><a class="nav-link" href="tarot.html">Tarot</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="wrap">
+  <header class="page-head">
+    <h1 class="yolk-title">Hall of Records</h1>
+    <p class="lede">The official file on Jude Evangeline: artist, maker, organizer and nonprofit co-founder, now based in Baltimore, MD.</p>
+  </header>
+
+  <ol class="records">
+    <li class="entry">
+      <article class="record paper side" style="--stock: var(--pink)" aria-labelledby="r1">
+        <div class="r-photo"><img src="assets/img/charms/jude-eye-frame.webp" alt="Jude on a couch at home, holding up a black shadow-box frame packed with dozens of colorful button eyes." width="900" height="1117" loading="lazy" /></div>
+        <div class="r-body">
+          <h2 class="r-name" id="r1">Third Eye Charms</h2>
+          <p class="r-role">Owner, maker &amp; market vendor</p>
+          <p class="r-desc">My own small business: handmade art, bolo ties and charms covered in button eyes, sold face to face at local markets and art walks. Every piece is made by me, and every one of them is looking at you.</p>
+          <ul class="r-high">
+            <li>Sells at markets and art walks, chatting with customers, answering questions and closing sales</li>
+            <li>Designs and sets up the booth, and handles pricing and payments</li>
+            <li>Runs the Etsy shop, from listing to packing and shipping orders</li>
+            <li>Designed the whole look myself, from the eye logo to the business cards (see the Portfolio below)</li>
+          </ul>
+          <p class="r-link"><a href="https://www.etsy.com/shop/ThirdEyeCharmsMD" rel="noopener" target="_blank">Visit the Etsy shop</a></p>
+        </div>
+      </article>
+    </li>
+    <li class="entry">
+      <article class="record paper" style="--stock: var(--peach)" aria-labelledby="r5">
+        <div class="r-covers">
+          <a href="zines.html#alien-mode"><img src="assets/img/zines/alien-mode/p1.webp" alt="Alien Mode, vol. 1" width="640" height="774" loading="lazy" /></a>
+          <a href="zines.html#emergence"><img src="assets/img/zines/emergence/p1.webp" alt="Emergence, vol. 1" width="640" height="911" loading="lazy" /></a>
+          <a href="zines.html#emergence-2"><img src="assets/img/zines/emergence-2/p1.webp" alt="Emergence, vol. 2" width="640" height="828" loading="lazy" /></a>
+        </div>
+        <h2 class="r-name" id="r5">Joodlebug Ink</h2>
+        <p class="r-role">Artist, writer &amp; designer</p>
+        <p class="r-desc">My ink-and-paper studio, named after the little bug I sign my work with. Everything starts as a drawing by hand: scribbly creatures, aliens, cats and eyes, lots of eyes. From there it becomes a zine page, a piece in the Gallery, a flyer or a logo.</p>
+        <ul class="r-high">
+          <li>Writes, draws and lays out zines page by page: three so far, <i>Alien Mode</i>, <i>Emergence</i> and <i>Emergence vol. 2</i>, with a black-and-white version you can print at home</li>
+          <li>Draws illustrations of creatures, critters and friends, from a seahorse to a portrait of Jaycee</li>
+          <li>Designs flyers, logos and business cards, for my own projects and the causes I work with</li>
+        </ul>
+        <p class="r-link"><a href="zines.html#zines">Read the zines</a> &middot; <a href="#gallery">See the Gallery</a></p>
+      </article>
+    </li>
+    <li class="entry">
+      <article class="record paper" style="--stock: var(--butter)" aria-labelledby="r4">
+        <div class="r-shots">
+          <a href="assets/img/portfolio/site-3rd-interval.webp" target="_blank" rel="noopener" style="--a: 0.847"><figure>
+            <img src="assets/img/portfolio/site-3rd-interval.webp" alt="The 3rd Interval website on a phone: the name in gold script over a close-up photo of old metal printing type, with the heading Software Craftsmanship." width="900" height="1063" loading="lazy" />
+            <figcaption><b>3rd Interval</b>Our own site</figcaption>
+          </figure></a>
+          <a href="assets/img/portfolio/site-splasteen.webp" target="_blank" rel="noopener" style="--a: 0.696"><figure>
+            <img src="assets/img/portfolio/site-splasteen.webp" alt="Splasteen, a client site for a live modular-synth performer: a hot-pink logo, a Live Sound Work panel, and photos labeled Fig. 1: Operator and Fig. 2: The Machine." width="900" height="1294" loading="lazy" />
+            <figcaption><b>Splasteen</b>Client site</figcaption>
+          </figure></a>
+          <a class="wide" href="assets/img/portfolio/site-lllreptile.webp" target="_blank" rel="noopener" style="--a: 1.902"><figure>
+            <img src="assets/img/portfolio/site-lllreptile.webp" alt="LLLReptile, a client site for a reptile shop: a green header, a big leopard gecko licking its lips behind the heading Reptiles for sale, and a Holiday gifts banner." width="1400" height="736" loading="lazy" />
+            <figcaption><b>LLLReptile</b>Client site</figcaption>
+          </figure></a>
+        </div>
+        <h2 class="r-name" id="r4">3rd Interval</h2>
+        <p class="r-role">Outreach Coordinator</p>
+        <p class="r-desc">A small Baltimore tech consultancy with two people: one who builds and one who talks. Jaycee handles the technical work, from website rebuilds, security and accessibility to automation and OpenClaw, our AI assistant. I handle everything on the client side, from the first email through delivery.</p>
+        <ul class="r-high">
+          <li>Review the leads our system finds and grades, and check its work instead of trusting it, like catching that it scored sites that block bots as broken</li>
+          <li>Build a research dossier for each promising lead: whether it&rsquo;s a fit, what&rsquo;s verified, the real problem we could solve, an honest way in and one clear next step</li>
+          <li>Set the standards for who gets pitched, and send a warm note with no ask when there&rsquo;s no honest pitch to make</li>
+          <li>Write all our outreach, warm and peer to peer with one low-pressure ask, and handle the calls, follow-ups and relationships that turn cold leads into clients</li>
+          <li>Built a pipeline of Baltimore nonprofits, where my shelter and nonprofit work let me pitch as a peer, then widened it to owner-run niche shops and small businesses</li>
+        </ul>
+        <p class="r-link"><a href="https://3rdinterval.dev" rel="noopener" target="_blank">Visit 3rdinterval.dev</a></p>
+      </article>
+    </li>
+    <li class="entry">
+      <article class="record paper side" style="--stock: var(--leaf)" aria-labelledby="r2">
+        <div class="r-photo r-video">
+<a href="assets/img/portfolio/site-emerald-city-beacon.webp" target="_blank" rel="noopener"><img src="assets/img/portfolio/site-emerald-city-beacon.webp" alt="The Emerald City Beacon website on a phone: the beacon logo and name, a line about the nonprofit, and the heading Community-vetted, hyperlocal resources, with a See how it works button." width="900" height="1070" loading="lazy" /></a>
+        </div>
+        <div class="r-body">
+        <p class="when">Oct 2024 &ndash; May 2026 &middot; Seattle, WA</p>
+        <h2 class="r-name" id="r2">Emerald City Beacon</h2>
+        <p class="r-role">Co-founder &amp; Executive Director</p>
+        <p class="r-desc">A nonprofit I co-founded that uses AI-powered tools to connect people with the social services they need, with technology built to be trauma-informed and community-centered.</p>
+        <ul class="r-high">
+          <li>Led strategy, fundraising and operations, including staff supervision, board relations and program development</li>
+          <li>Built partnerships with government agencies, service providers and the media to grow our reach and funding</li>
+          <li>Served as the public spokesperson in civic, philanthropic and policy settings</li>
+          <li>Planned board meetings, fundraisers and partner convenings from agenda to follow-up</li>
+          <li>Did all of our graphic design: the beacon logo, business cards and volunteer flyers (see the Portfolio below)</li>
+        </ul>
+        <p class="r-link"><a href="https://emeraldcitybeacon.org" rel="noopener" target="_blank">Visit the legacy site, emeraldcitybeacon.org</a></p>
+        </div>
+      </article>
+    </li>
+    <li class="entry">
+      <article class="record paper side" style="--stock: var(--sky)" aria-labelledby="r3">
+        <div class="r-photo whole"><img src="assets/img/charms/jude-wheel.webp" alt="Jude in glasses, a cow-print top and a red skirt, arm in arm with a smiling friend in a sparkly tiara, in a hallway with a big painted butterfly on the window behind them." width="640" height="1040" loading="lazy" /></div>
+        <div class="r-body">
+        <p class="when">Jan 2024 &ndash; Feb 2025 &middot; Seattle, WA</p>
+        <h2 class="r-name" id="r3">WHEEL</h2>
+        <p class="r-role">Organizer</p>
+        <p class="r-desc">Organizing at a shelter for women experiencing homelessness in Seattle. I did this work with WHEEL Women&rsquo;s Empowerment Center, an arts-based day center and shelter where art and self-expression are part of the day. I kept the place running, so everyone else could get on with making things.</p>
+        <ul class="r-high">
+          <li>Ran daily logistics: scheduling, supply orders, donations, deliveries and restocking</li>
+          <li>Supported trauma-informed, harm-reduction programming and coordinated volunteers</li>
+          <li>Connected participants with housing, healthcare, legal aid and other services</li>
+          <li>Planned and ran community events and gatherings, from setup to cleanup</li>
+        </ul>
+        </div>
+      </article>
+    </li>
+  </ol>
+
+  <section class="portfolio" aria-labelledby="portfolio-title">
+    <h2 id="portfolio-title" class="yolk-title">Portfolio</h2>
+
+    <div class="p-group">
+      <h3>Business cards</h3>
+      <ul class="tiles wide">
+        <li><figure class="tile paper" style="--stock: var(--lilac)">
+          <div class="mat"><button class="flip" type="button" aria-pressed="false" aria-label="Third Eye Charms business card. Flip it over" style="--ratio: 900 / 747"><span class="card">
+            <span class="face front"><img src="assets/img/portfolio/card-third-eye-charms-front.webp" alt="Front: on black, the eye logo with the website and Instagram handle along the bottom." loading="lazy" /></span>
+            <span class="face back"><img src="assets/img/portfolio/card-third-eye-charms-back.webp" alt="Back: a grid of sixteen eyes in different color rings on black." loading="lazy" /></span>
+          </span></button></div>
+          <figcaption><b>Third Eye Charms</b><span class="flip-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>Tap to flip</span></figcaption>
+        </figure></li>
+        <li><figure class="tile paper" style="--stock: var(--leaf)">
+          <div class="mat"><button class="flip" type="button" aria-pressed="false" aria-label="Emerald City Beacon business card. Flip it over" style="--ratio: 900 / 541"><span class="card">
+            <span class="face front"><img src="assets/img/portfolio/card-emerald-city-beacon-front.webp" alt="Front: Jude Evangeline, they/them, Executive Director, beside the beacon logo." loading="lazy" /></span>
+            <span class="face back"><img src="assets/img/portfolio/card-emerald-city-beacon-back.webp" alt="Back: on black, the name in green, Bringing Resources into the Light in pink, a QR code and the web address." loading="lazy" /></span>
+          </span></button></div>
+          <figcaption><b>Emerald City Beacon</b><span class="flip-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>Tap to flip</span></figcaption>
+        </figure></li>
+      </ul>
+    </div>
+
+    <div class="p-group">
+      <h3>Logos</h3>
+      <ul class="tiles">
+        <li><a class="tile paper" style="--stock: var(--butter)" href="assets/img/portfolio/logo-third-eye-charms.webp" target="_blank" rel="noopener"><figure>
+          <div class="mat"><img src="assets/img/portfolio/logo-third-eye-charms.webp" alt="Third Eye Charms logo: a big eye in green, pink and black, with THIRD EYE arched above and CHARMS below." width="686" height="812" loading="lazy" /></div>
+          <figcaption><b>Third Eye Charms</b>The main logo</figcaption>
+        </figure></a></li>
+        <li><a class="tile paper" style="--stock: var(--mint)" href="assets/img/portfolio/logo-joodlebug-ink.webp" target="_blank" rel="noopener"><figure>
+          <div class="mat"><img src="assets/img/portfolio/logo-joodlebug-ink.webp" alt="The Joodlebug mark: a smiling grub with glasses and antennae, drawn in black ink above the word Joodlebug in looping script." width="846" height="568" loading="lazy" /></div>
+          <figcaption><b>Joodlebug Ink</b>Hand-drawn mark</figcaption>
+        </figure></a></li>
+        <li><a class="tile paper" style="--stock: var(--lilac)" href="assets/img/portfolio/logo-emerald-city-beacon.webp" target="_blank" rel="noopener"><figure>
+          <div class="mat"><img src="assets/img/portfolio/logo-emerald-city-beacon.webp" alt="Emerald City Beacon logo: a green and pink beacon, like a keyhole lit from inside, beside the name in green." width="914" height="285" loading="lazy" /></div>
+          <figcaption><b>Emerald City Beacon</b>Nonprofit logo</figcaption>
+        </figure></a></li>
+        <li><a class="tile paper" style="--stock: var(--sky)" href="assets/img/portfolio/logo-3rd-interval.webp" target="_blank" rel="noopener"><figure>
+          <div class="mat"><img src="assets/img/portfolio/logo-3rd-interval.webp" alt="3rd Interval logo: the name in gold italic script beside a small gold music note, on near-black." width="390" height="86" loading="lazy" /></div>
+          <figcaption><b>3rd Interval</b>Wordmark</figcaption>
+        </figure></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="gallery" id="gallery" aria-labelledby="gallery-title" style="--accent: var(--hot); --accent-stock: var(--mint)">
+    <h2 id="gallery-title" class="yolk-title">Gallery</h2>
+    <p class="lede">Drawings from Joodlebug Ink. Swipe, tap or use the arrows.</p>
+
+    <div class="reader" aria-label="Gallery viewer" data-gallery>
+      <div class="sky">
+        <svg class="twinkles" viewBox="0 0 840 760" width="840" height="760" aria-hidden="true"><path d="M715.5 444.1L713.6 438.3L708.6 437.8L712.5 434.6L711.2 429.4L715.7 432.1L720.6 429L718.8 434.7L723.6 438.4L717.8 438.8Z" fill="#ff3b3f" style="--t:2.8s;--d:-1.3s"/><path d="M9.6 32.5L10.9 39.1L17.5 40.4L10.9 41.8L9.6 48.4L8.2 41.8L1.7 40.4L8.2 39.1Z" fill="#ff8a1f" style="--t:4.3s;--d:-3.6s"/><path d="M608.6 237.4L609.9 243.9L616.3 245.2L609.9 246.5L608.6 252.9L607.2 246.5L600.8 245.2L607.2 243.9Z" fill="#f8e3ec" style="--t:4.1s;--d:-4.6s"/><path d="M713.1 369.9L708.9 374L710 380.3L704.5 376.5L698.8 380.2L700.6 373.8L696.3 369.7L702.3 369.2L704.8 363.7L707.3 369Z" fill="#ff4fae" style="--t:4.2s;--d:-1s"/><path d="M674.9 663L677 673.3L687.3 675.4L677 677.5L674.9 687.8L672.8 677.5L662.5 675.4L672.8 673.3Z" fill="#ffd21f" style="--t:3.8s;--d:-3.5s"/><path d="M675.8 222.9L677.7 231.9L686.7 233.7L677.7 235.5L675.8 244.5L674 235.5L665 233.7L674 231.9Z" fill="#b8f53d" style="--t:5.3s;--d:-4.5s"/><path d="M501.7 722.5L499.3 718.3L493.6 718.6L497.5 714.6L495.6 709.4L500.6 711.5L505.2 708.1L504.1 713.9L508.5 716.9L503.3 717.9Z" fill="#e0258f" style="--t:3.6s;--d:-3.5s"/><path d="M313 390.4L314.2 396.6L320.4 397.8L314.2 399.1L313 405.3L311.7 399.1L305.5 397.8L311.7 396.6Z" fill="#8b2cff" style="--t:5.2s;--d:-5s"/><path d="M29.2 118.8L31.5 129.9L42.6 132.2L31.5 134.5L29.2 145.6L27 134.5L15.9 132.2L27 129.9Z" fill="#e0258f" style="--t:5.2s;--d:-3.7s"/><path d="M525.8 484.2L528.8 482.6L529.3 478.8L531.9 481.7L535.8 480.9L533.9 484.3L535.7 487.7L531.8 486.6L529.2 489.9L528.8 485.9Z" fill="#f8e3ec" style="--t:4.3s;--d:-0.4s"/><path d="M458 171.5L459.8 180.4L468.7 182.2L459.8 184L458 192.9L456.2 184L447.3 182.2L456.2 180.4Z" fill="#4dd27f" style="--t:5.2s;--d:-0.5s"/><path d="M168.7 539.2L170.3 547.1L178.2 548.7L170.3 550.3L168.7 558.2L167.1 550.3L159.2 548.7L167.1 547.1Z" fill="#4dd27f" style="--t:3.3s;--d:-3.5s"/><path d="M589.8 736.8L591.7 742.1L596.6 742.7L593.1 746L593.7 750.6L589.6 748.5L584.6 751.4L586.1 745.9L582.6 742.4L587.6 741.9Z" fill="#2fe0d0" style="--t:2.8s;--d:-1.7s"/><path d="M394.5 388.3L396.9 399.8L408.4 402.2L396.9 404.5L394.5 416.1L392.2 404.5L380.6 402.2L392.2 399.8Z" fill="#a6d5f3" style="--t:5.2s;--d:-3.6s"/><path d="M593 326.1L595.1 336.5L605.5 338.6L595.1 340.8L593 351.2L590.9 340.8L580.5 338.6L590.9 336.5Z" fill="#38b6ff" style="--t:3.6s;--d:-4.4s"/><path d="M533.1 351.3L527.7 351.1L524.3 356.2L522.9 350.3L517.4 348.5L522.3 345.4L522.2 339.4L526.7 343.6L531.8 341.9L530 346.9Z" fill="#8b2cff" style="--t:2.8s;--d:-1.4s"/><path d="M606.2 176.8L607.4 182.6L613.3 183.8L607.4 185L606.2 190.9L605 185L599.1 183.8L605 182.6Z" fill="#e0258f" style="--t:4.3s;--d:-3.3s"/><path d="M359.5 617.6L361.1 625.3L368.8 626.9L361.1 628.5L359.5 636.2L358 628.5L350.3 626.9L358 625.3Z" fill="#8b2cff" style="--t:4s;--d:-4.7s"/><path d="M248.6 614.1L248.8 619.6L254.3 621.7L248.9 623.6L248.3 628.6L245 624.7L239.6 626.2L242.3 621.5L239.7 616.8L245 618Z" fill="#e0258f" style="--t:4s;--d:-2.2s"/><path d="M392.4 492.2L394.2 501.1L403.1 503L394.2 504.8L392.4 513.7L390.6 504.8L381.6 503L390.6 501.1Z" fill="#4a6bff" style="--t:4.8s;--d:-1.3s"/><path d="M230.1 321.1L231.6 328.6L239.2 330.2L231.6 331.7L230.1 339.3L228.5 331.7L220.9 330.2L228.5 328.6Z" fill="#e0258f" style="--t:3.3s;--d:-1.4s"/><path d="M624.7 85.9L621 80L614 81.1L618.4 75.7L615.6 69.5L622 72L627 67.1L626.6 74.1L632.7 77.4L625.9 79Z" fill="#e0258f" style="--t:4.3s;--d:-2.9s"/><path d="M596.7 399.6L598.2 406.7L605.3 408.2L598.2 409.6L596.7 416.7L595.3 409.6L588.2 408.2L595.3 406.7Z" fill="#e0258f" style="--t:3.7s;--d:-3.1s"/><path d="M82.8 249.4L84.2 256.3L91 257.7L84.2 259.1L82.8 265.9L81.4 259.1L74.5 257.7L81.4 256.3Z" fill="#c86bff" style="--t:3.2s;--d:-0.2s"/><path d="M346 185.3L351.1 186.1L354 182.8L354.9 187.1L359.9 188.7L355 190.9L355.1 196L351.5 192.8L346.4 194.3L349 189.5Z" fill="#a6d5f3" style="--t:5.4s;--d:-4.7s"/><path d="M232.7 389.5L234.2 396.9L241.6 398.5L234.2 400L232.7 407.4L231.2 400L223.7 398.5L231.2 396.9Z" fill="#ff3b3f" style="--t:5.1s;--d:-2.4s"/><path d="M311.8 79.3L313.8 89L323.6 91L313.8 93L311.8 102.8L309.8 93L300.1 91L309.8 89Z" fill="#a6d5f3" style="--t:3.5s;--d:-0.5s"/><path d="M373.1 287.5L367.7 284.8L363.4 288.9L364 283.2L359 280.2L364.6 278.9L366.1 273.9L369 278.2L374.6 277.9L370.6 282.1Z" fill="#4dd27f" style="--t:3.6s;--d:-0.8s"/><path d="M9 643.3L10.8 652.1L19.6 653.8L10.8 655.6L9 664.4L7.2 655.6L-1.5 653.8L7.2 652.1Z" fill="#4dd27f" style="--t:5s;--d:-1.9s"/><path d="M764.9 390.6L766.3 397.5L773.3 398.9L766.3 400.4L764.9 407.3L763.5 400.4L756.5 398.9L763.5 397.5Z" fill="#e0258f" style="--t:4.7s;--d:-1.5s"/><path d="M723.1 70.2L722 66.8L717.8 65.9L721.7 63.7L721.4 60.1L724.3 62.4L727.7 60.9L726.5 64.4L729.4 67.5L725.2 67.2Z" fill="#a6d5f3" style="--t:4.2s;--d:-0.1s"/><path d="M819.4 460.7L820.9 467.9L828.1 469.4L820.9 470.8L819.4 478.1L818 470.8L810.7 469.4L818 467.9Z" fill="#ff8a1f" style="--t:3.4s;--d:-4.4s"/><path d="M745.9 142.2L747.5 149.9L755.3 151.5L747.5 153.1L745.9 160.8L744.4 153.1L736.6 151.5L744.4 149.9Z" fill="#4dd27f" style="--t:5.2s;--d:-0.9s"/><path d="M158.3 373.1L152.1 370.9L147.8 375.2L148.1 369L143.1 366.4L148.2 364.5L149.2 358.7L152.9 363L158.7 362.5L155 367.4Z" fill="#8b2cff" style="--t:4.5s;--d:-1.6s"/><path d="M831.6 357.2L832.9 363.4L839.1 364.7L832.9 366L831.6 372.2L830.3 366L824.1 364.7L830.3 363.4Z" fill="#f8e3ec" style="--t:3.2s;--d:-4.7s"/><path d="M497.8 611L500.1 622.3L511.4 624.6L500.1 626.9L497.8 638.2L495.4 626.9L484.2 624.6L495.4 622.3Z" fill="#ffd21f" style="--t:5.1s;--d:-0.6s"/><path d="M742.2 704.9L746.2 702.2L745.8 697.2L749.7 700.4L754.3 698.3L752.5 703L755.8 706.8L750.9 706.7L748.4 710.4L747 706Z" fill="#4dd27f" style="--t:5s;--d:-0.8s"/><path d="M153.9 665.6L155.6 673.8L163.8 675.5L155.6 677.2L153.9 685.4L152.2 677.2L144 675.5L152.2 673.8Z" fill="#e0258f" style="--t:4.4s;--d:-1.1s"/><path d="M26.5 478.8L27.9 485.6L34.7 487L27.9 488.4L26.5 495.2L25.1 488.4L18.3 487L25.1 485.6Z" fill="#b8f53d" style="--t:4.5s;--d:-1.5s"/><path d="M803.7 239.9L800.9 245.2L803.5 249.6L798.3 249L794.9 253.1L793.8 248L788.7 245.9L793.8 243.4L794 238L797.9 241.8Z" fill="#2fe0d0" style="--t:2.9s;--d:-2.8s"/><path d="M541.7 162.7L543.8 172.8L553.9 174.9L543.8 177L541.7 187.1L539.6 177L529.4 174.9L539.6 172.8Z" fill="#e0258f" style="--t:3.9s;--d:-3.5s"/><path d="M475.9 92.1L477.8 101.5L487.2 103.4L477.8 105.3L475.9 114.7L473.9 105.3L464.5 103.4L473.9 101.5Z" fill="#38b6ff" style="--t:2.8s;--d:-3.8s"/><path d="M353.1 685.9L361.5 684.2L362.8 677.1L366.9 682.9L373.5 682.5L369.4 687.9L373 695L365.8 692.3L360.2 697.1L360.2 689.9Z" fill="#ff4fae" style="--t:5.2s;--d:-1.3s"/><path d="M78.2 371.9L79.3 377.7L85.2 378.9L79.3 380.1L78.2 385.9L77 380.1L71.1 378.9L77 377.7Z" fill="#a866ff" style="--t:4.4s;--d:-2.5s"/><path d="M400.8 120L402.8 129.8L412.6 131.8L402.8 133.8L400.8 143.6L398.8 133.8L388.9 131.8L398.8 129.8Z" fill="#e0258f" style="--t:4.6s;--d:-0.3s"/><path d="M74.7 15.7L79.9 11.7L79.8 5.1L85.2 9.1L92.1 6.1L89.7 13L95 19.1L86.7 18L83.1 24.2L81.2 17.4Z" fill="#e0258f" style="--t:4.8s;--d:-1.1s"/></svg>
+        <ol class="pages" tabindex="0">
+          <li><img src="assets/img/gallery/jellyfish.webp" width="1042" height="1302" loading="lazy" alt="A pink jellyfish with two huge swirling purple eyes, a scribbled blue outline and seven jagged tentacles." /></li>
+          <li><img src="assets/img/gallery/seahorse.webp" width="796" height="1302" loading="lazy" alt="A seahorse inked in black scribbles with touches of yellow, green and lilac, its tail in a tight curl." /></li>
+          <li><img src="assets/img/gallery/lynx-cat.webp" width="1294" height="1061" loading="lazy" alt="A lounging cat with tufted ears and round dark eyes, drawn in rainbow scribbles." /></li>
+          <li><img src="assets/img/gallery/flower-robot.webp" width="884" height="930" loading="lazy" alt="A purple robot creature with big black eyes and jointed legs, carrying a garden of bright flowers on its back." /></li>
+          <li><img src="assets/img/gallery/green-alien.webp" width="739" height="1127" loading="lazy" alt="A green alien outlined in magenta and orange, with eyes on two stalks and a flower inside its one big eye." /></li>
+          <li><img src="assets/img/gallery/tentacles.webp" width="841" height="1302" loading="lazy" alt="A long pink and purple creature with a small, quiet face and curling tentacles." /></li>
+          <li><img src="assets/img/gallery/lovebirds.webp" width="1294" height="704" loading="lazy" alt="A big fluffy cat and a smaller cat, both outlined in hot pink, leaning together under a heart." /></li>
+          <li><img src="assets/img/gallery/gold-alien.webp" width="1018" height="1194" loading="lazy" alt="A gold and purple alien with one big black eye and two gold-tipped stalks." /></li>
+          <li><img src="assets/img/gallery/paw-cat.webp" width="795" height="1302" loading="lazy" alt="A white cat with one paw out, big blue and pink eyes, tiny fangs and fur drawn in flicks of color." /></li>
+          <li><img src="assets/img/gallery/sprout-robot.webp" width="732" height="1302" loading="lazy" alt="A smiling blue robot with big purple eyes and two flowers and a leaf sprouting from its head." /></li>
+          <li><img src="assets/img/gallery/green-snake.webp" width="1219" height="975" loading="lazy" alt="A long green snake arching across the page, with round dark eyes and a forked purple tongue." /></li>
+          <li><img src="assets/img/gallery/jaycee.webp" width="836" height="1302" loading="lazy" alt="A portrait of Jaycee: wild spiky hair in pink, purple, blue and green, green eyes and a long glittery beard in brown and purple." /></li>
+        </ol>
+      </div>
+      <div class="reader-ui" hidden>
+        <button class="turn prev" type="button" aria-label="Previous drawing">&larr;</button>
+        <p class="count" aria-live="polite"></p>
+        <button class="turn next" type="button" aria-label="Next drawing">&rarr;</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact paper" style="--stock: var(--lilac)" aria-labelledby="contact-title">
+    <h2 id="contact-title">Let&rsquo;s make something</h2>
+    <p>For work, commissions or collaborations, find Jude on Instagram at <a href="https://www.instagram.com/thirdeyecharmer/" rel="me noopener" target="_blank">@thirdeyecharmer</a>.</p>
+  </section>
+</main>
+
+<footer class="site-foot ruled">
+  <img class="foot-mark" src="assets/img/joodlebug-mark.webp" alt="Joodlebug Ink." width="600" height="393" />
+  <section class="foot-about" aria-label="About">
+    <p>Judetopia is created by Jude Evangeline in Baltimore, MD.<br />A home for the sacred grotesque.</p>
+    <p><a href="https://www.instagram.com/thirdeyecharmer/" rel="me noopener" target="_blank">Follow them on Instagram @thirdeyecharmer</a></p>
+  </section>
+  <ul class="foot-links">
+    <li><a href="records.html">Hall of Records</a></li>
+    <li><a href="zines.html">Zines</a></li>
+    <li><a href="tuba.html">Tuba's Corner</a></li>
+    <li><a href="gravy.html">Gravy Train</a></li>
+    <li><a href="bug.html">Bug of the Week</a></li>
+    <li><a href="tarot.html">Tarot</a></li>
+  </ul>
+</footer>
+
+<script>
+  // ---------- the Gallery viewer (the same reader the zines use) ----------
+  const wide = matchMedia('(min-width: 900px)');
+
+  document.querySelectorAll('.reader').forEach(reader => {
+    const list = reader.querySelector('.pages');
+    const pages = [...list.children];
+    const ui = reader.querySelector('.reader-ui');
+    const prev = ui.querySelector('.prev');
+    const next = ui.querySelector('.next');
+    const count = ui.querySelector('.count');
+    const n = pages.length;
+    let views = [];
+    let v = 0;
+
+    // a booklet opens cover-alone, then in pairs; a back cover (data-back-cover) closes it alone
+    const backCover = reader.hasAttribute('data-back-cover');
+    // the Gallery always shows one drawing at a time
+    const gallery = reader.hasAttribute('data-gallery');
+    const spread = () => wide.matches && !gallery;
+    const build = () => {
+      const showing = views.length ? views[v].find(i => i !== null) : 0;
+      const inner = [];
+      for (let i = 1; i < (backCover ? n - 1 : n); i += 2) inner.push(i + 1 < (backCover ? n - 1 : n) ? [i, i + 1] : [i, null]);
+      views = spread()
+        ? [[null, 0], ...inner, ...(backCover ? [[n - 1, null]] : [])]
+        : pages.map((_, i) => [i]);
+      v = Math.max(0, views.findIndex(view => view.includes(showing)));
+      render(0);
+    };
+
+    const render = dir => {
+      const view = views[v];
+      reader.classList.toggle('is-spread', spread());
+      pages.forEach((li, i) => {
+        const slot = view.indexOf(i);
+        li.classList.toggle('on', slot !== -1);
+        const solo = view.includes(null);
+        li.classList.toggle('solo', spread() && slot !== -1 && solo);
+        li.classList.toggle('left', spread() && slot === 0 && !solo);
+        li.classList.toggle('right', spread() && slot === 1 && !solo);
+        li.removeAttribute('data-dir');
+        if (slot !== -1 && dir) { void li.offsetWidth; li.dataset.dir = dir > 0 ? 'fwd' : 'back'; }
+      });
+      [v - 1, v + 1].forEach(k => views[k]?.forEach(i => { if (i !== null) pages[i].querySelector('img').loading = 'eager'; }));
+      prev.disabled = v === 0;
+      next.disabled = v === views.length - 1;
+      const nums = view.filter(i => i !== null).map(i => i + 1);
+      count.textContent = gallery ? `${nums[0]} of ${n}`
+        : nums[0] === 1 ? 'cover'
+        : nums[0] === n && backCover ? 'back cover'
+        : nums.length > 1 ? `pages ${nums[0]}–${nums[1]} of ${n}`
+        : `page ${nums[0]} of ${n}`;
+    };
+
+    const go = d => {
+      if (!views[v + d]) return;
+      v += d;
+      render(d);
+    };
+
+    prev.addEventListener('click', () => go(-1));
+    next.addEventListener('click', () => go(1));
+    list.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { go(1); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { go(-1); e.preventDefault(); }
+    });
+    // swipe to turn; a tap on a page also turns (left page goes back)
+    let startX = 0;
+    let swiped = false;
+    list.addEventListener('dragstart', e => e.preventDefault());
+    list.addEventListener('pointerdown', e => { startX = e.clientX; swiped = false; });
+    list.addEventListener('pointerup', e => {
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 45) { swiped = true; go(dx < 0 ? 1 : -1); }
+    });
+    list.addEventListener('click', e => {
+      if (swiped) return;
+      const li = e.target.closest('li');
+      if (li) go(li.classList.contains('left') ? -1 : 1);
+    });
+
+    reader.classList.add('is-book');
+    ui.hidden = false;
+    list.setAttribute('aria-label', gallery ? 'Drawings. Use the left and right arrow keys to move between them.' : 'Pages. Use the left and right arrow keys to turn.');
+    wide.addEventListener('change', build);
+    build();
+  });
+
+  // business cards flip over on tap; the label says which side is showing
+  document.querySelectorAll('.flip').forEach(b => b.addEventListener('click', () => {
+    const back = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', back);
+    b.setAttribute('aria-label', b.getAttribute('aria-label').replace(/Flip it (over|back)/, back ? 'Flip it back' : 'Flip it over'));
+  }));
+</script>
+<script src="assets/menu.js"></script>
+<script src="assets/buttons.js"></script>
+</body>
+</html>
