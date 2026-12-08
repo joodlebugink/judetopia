@@ -1,14 +1,13 @@
 // Button eyes: a side quest. They're scattered across every page; click one to collect it.
 (() => {
   // One photo per button (assets/img/buttons/eye-01…27.webp are in play); return null to draw a stand-in instead.
-  const COUNT = 23; // how many are dealt out round-robin; the Gravy Train's four are added after these
   const art = i => `assets/img/buttons/eye-${String(i + 1).padStart(2, '0')}.webp`;
 
   // listed in the panel in menu order
   const PAGES = {
     home: { name: 'Home', href: 'index.html' },
     records: { name: 'Hall of Records', href: 'records.html' },
-    archive: { name: 'Archive', href: 'archive.html' },
+    gallery: { name: 'Gallery', href: 'gallery.html' },
     zines: { name: 'Zines', href: 'zines.html' },
     tuba: { name: "Tuba's Corner", href: 'tuba.html' },
     gravy: { name: 'Gravy Train', href: 'gravy.html' },
@@ -16,59 +15,45 @@
     tarot: { name: 'Tarot', href: 'tarot.html' },
   };
 
-  // [selector, nth match, x, y] — x/y are fractions of that element's box
-  const SPOTS = {
-    zines: [
-      // the first four are in play: one at the top, one in each zine (the Gallery moved to the Hall of Records)
-      ['.page-head h1', 0, -.25, .5], ['#alien-mode', 0, .92, .1], ['#emergence .pages', 0, .95, .06], ['#emergence-2 .blurb h2', 0, 1.06, .6],
-      ['#alien-mode .blurb h2', 0, -.06, .35],
-      ['#alien-mode .reader-ui', 0, .9, .5], ['#emergence .blurb h2', 0, 1.06, .6], ['.shelf li', 2, 1.2, .5], ['.site-foot', 0, .14, .55],
-      ['#alien-mode .pages', 0, .04, .96], ['#emergence .reader-ui', 0, .1, .5], ['.foot-mark', 0, 1.05, .1], ['#alien-mode .blurb p', 0, 1.04, .5],
-      ['.site-foot', 0, .86, .3], ['.logo', 0, 1.06, .3],
-    ],
-    // the Wares page is gone; its four buttons live here now, in the same deal slots, so saved finds still count
-    // a fifth item moves a spot to another page in the same deal slot, so saved finds keep counting:
-    // two of these four went with the Portfolio and drawings to the Archive page
-    records: [
-      ['.page-head h1', 0, 1.06, .35], ['.r-covers', 0, .96, .12], ['.portfolio > h2', 0, -.1, .5, 'archive'], ['.p-group h3', 1, .66, .5, 'archive'],
-      ['.site-foot', 0, .8, .45], ['.logo', 0, 1.06, .3],
-    ],
-    tuba: [
-      ['.hell-title', 0, .96, .25], ['.inferno', 0, .07, .55], ['.bubble', 0, .92, .04], ['.inferno', 0, .05, .3],
-      ['.inferno', 0, .22, .93], ['.inferno', 0, .93, .42], ['.halo', 0, .5, .5], ['.inferno', 0, .64, .16],
-      ['.inferno', 0, .76, .95], ['.inferno', 0, .5, .985], ['.site-foot', 0, .8, .5],
-    ],
-    bug: [
-      ['.page-head h1', 0, .99, .12], ['.feature', 0, .03, .05], ['.scrap', 0, .9, .15], ['.fact', 0, .96, .88],
-      ['.beetle', 0, .86, .22], ['.scrap', 2, .9, .62], ['.feature', 0, .97, .95], ['.archive-label', 0, .35, .5],
-      ['.scrap', 1, .92, .58], ['.scrap', 3, .9, .2], ['.feature', 0, .5, -.05], ['.site-foot', 0, .2, .6],
-    ],
-    tarot: [
-      ['.page-head h1', 0, 1.08, .4], ['.card', 0, 1.14, .82], ['.jazzy', 0, .12, .18], ['.meaning', 0, .04, .72],
-      ['.credit-line', 0, .92, -.9], ['.site-foot', 0, .15, .45], ['.logo', 0, 1.06, .3],
-    ],
-    home: [
-      ['.stage', 0, .12, .2], ['.stage', 0, .87, .3], ['.stage', 0, .06, .95], ['.stage', 0, .94, .95],
-    ],
-    // the sun's bullseye, the sky, the track and the footer: all clear of Gravy's window as he rolls by
-    gravy: [
-      ['.land', 0, .603, .358], ['.valley', 0, .09, .2], ['.valley', 0, .24, .955], ['.site-foot', 0, .86, .35],
-    ],
-  };
-
-  // deal spots round-robin so every page gets its share
-  const order = [];
-  const queues = ['zines', 'records', 'bug', 'tarot', 'tuba', 'home'].map(p => SPOTS[p].map(([sel, nth, x, y, on]) => [on || p, sel, nth, x, y]));
-  while (queues.some(q => q.length)) queues.forEach(q => q.length && order.push(q.shift()));
-  // added at the end, so the first 23 keep their ids and nobody's saved finds move
-  const added = SPOTS.gravy.map(s => ['gravy', ...s]);
-  const buttons = [...order.slice(0, COUNT), ...added].map(([page, sel, nth, x, y], i) => ({ id: 'b' + i, i, page, sel, nth, x, y }));
+  // One line per button eye: [page, selector, nth match, x, y]; x/y are fractions of that element's box.
+  // A button's id is its line number (b0, b1, …) and saved finds are stored by id,
+  // so to move a button, change its line; to add one, put it at the end. Never reorder or delete lines.
+  const SPOTS = [
+    ['zines', '.page-head h1', 0, -.25, .5],           // b0
+    ['records', '.page-head h1', 0, 1.06, .35],        // b1
+    ['bug', '.page-head h1', 0, .99, .12],             // b2
+    ['tarot', '.page-head h1', 0, 1.08, .4],           // b3
+    ['tuba', '.hell-title', 0, .96, .25],              // b4
+    ['home', '.stage', 0, .12, .2],                    // b5
+    ['zines', '#alien-mode', 0, .92, .1],              // b6
+    ['records', '.r-covers', 0, .96, .12],             // b7  Third Eye Charms
+    ['bug', '.feature', 0, .03, .05],                  // b8
+    ['tarot', '.card', 0, 1.14, .82],                  // b9
+    ['tuba', '.inferno', 0, .07, .55],                 // b10
+    ['home', '.stage', 0, .87, .3],                    // b11
+    ['zines', '#emergence .pages', 0, .95, .06],       // b12
+    ['gallery', '.portfolio > h2', 0, -.1, .5],        // b13 Portfolio
+    ['bug', '.scrap', 0, .9, .15],                     // b14
+    ['tarot', '.jazzy', 0, .12, .18],                  // b15
+    ['tuba', '.bubble', 0, .92, .04],                  // b16
+    ['home', '.stage', 0, .06, .95],                   // b17
+    ['records', '.r-shots', 0, .97, .1],               // b18 3rd Interval (was on Zines)
+    ['gallery', '.p-group h3', 1, .66, .5],            // b19 Logos
+    ['bug', '.fact', 0, .96, .88],                     // b20
+    ['gallery', '#handmade-art .reader-ui', 0, .84, .5], // b21 Handmade Art (was on Tarot)
+    ['records', '.contact', 0, .96, .14],              // b22 contact box (was on Tuba)
+    ['gravy', '.land', 0, .603, .358],                 // b23 the sun's bullseye
+    ['gravy', '.valley', 0, .09, .2],                  // b24 the sky
+    ['gravy', '.valley', 0, .24, .955],                // b25 the track
+    ['gallery', '#drawings .sky', 0, .05, .95],        // b26 among the stars (was on Gravy)
+  ];
+  const buttons = SPOTS.map(([page, sel, nth, x, y], i) => ({ id: 'b' + i, i, page, sel, nth, x, y }));
 
   const KEY = 'judetopia.buttonEyes.v1';
   const MUTE = 'judetopia.buttonEyes.muted';
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-  // forget saved finds for buttons that are no longer in play (e.g. after COUNT shrinks)
+  // forget saved finds for buttons that are no longer in play
   const got = new Set(read(KEY, []).filter(id => buttons.some(b => b.id === id)));
   write(KEY, [...got]);
   let muted = read(MUTE, false);

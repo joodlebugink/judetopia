@@ -17,7 +17,7 @@ Plain static HTML in `public/`, one shared stylesheet. No build step. Hosted on 
 | `index.html` | Quiet homepage: one eye in the dark, "are you there?", three nav links. The Emergence figure is hidden around the eye and shows where a light follows the pointer (drifts on its own when idle). |
 | `zines.html` | "Joodlebug Ink" in the nav. Alien Mode vol. 1 (7 pages, no back cover) and Emergence vol. 1 (8 pages) as page-flip readers, with jump links at the top. |
 | `records.html` | "Hall of Records" in the nav: the résumé page. Framed cards for Third Eye Charms, Joodlebug Ink, 3rd Interval (with site screenshots), Emerald City Beacon (with a screenshot of its site) and WHEEL. Replaced the old Wares page; `public/_redirects` sends `artifacts.html` here. |
-| `archive.html` | "Archive" in the nav: a Portfolio of business cards (tap to flip) and logos, then Handmade Art (17 photos, `button-art-*.webp`, in the same one-at-a-time viewer, on a square stage), then the Drawings viewer (the old Gallery from the zine page; `zines.html#gallery` forwards here). Two of the Hall of Records' button eyes sit here, moved with a fifth "page" item in their `SPOTS` entries so saved finds still count. |
+| `gallery.html` | "Gallery" in the nav (was "Archive"; `archive.html` and `/archive` 301 here via `_redirects`): a Portfolio of business cards (tap to flip) and logos, then Handmade Art (17 photos, `button-art-*.webp`, in the same one-at-a-time viewer, on a square stage), then the Drawings viewer (the old Gallery from the zine page; `zines.html#gallery` forwards here). Four button eyes sit here. |
 | `tuba.html` | Tuba's Corner: silly hell (flames, embers, pitchfork wallpaper, flaming halo, dangling eyeball) + Job 38:4 thought bubble. |
 | `bug.html` | Featured Bug (page heading still says "Bug of the Week"). Dogbane Beetle + archive scraps, incl. the Jade Faced Buffalo Beetle from Alien Mode. |
 | `art.html` | Redirect to `zines.html` so old links work. |
@@ -30,10 +30,11 @@ Plain static HTML in `public/`, one shared stylesheet. No build step. Hosted on 
 ## Open items
 
 ### Button-eye game (done)
-The 42 photos from the Drive folder "Eyes" are in `public/assets/img/buttons/eye-01…42.webp` (trimmed, 160px, transparent). Eye 22 had a fake checkerboard background baked in and was cut out with an ellipse mask. Only the first 23 are in play (`COUNT = 23` in `public/assets/buttons.js`); eye-24…42 are spare art for swapping in. `cursor.png` (32px, from eye 07) is the prize cursor shown after collecting them all; the drawn SVG stays as a fallback. To add or swap a button, replace or add a webp and update `COUNT` in `public/assets/buttons.js` (there are 49 spots, so up to 49 buttons fit without adding spots).
+The 42 photos from the Drive folder "Eyes" are in `public/assets/img/buttons/eye-01…42.webp` (trimmed, 160px, transparent). Eye 22 had a fake checkerboard background baked in and was cut out with an ellipse mask. 27 are in play, one per line of `SPOTS` in `public/assets/buttons.js`; eye-28…42 are spare art for swapping in. `cursor.png` (32px, from eye 07) is the prize cursor shown after collecting them all; the drawn SVG stays as a fallback. To swap a button's art, replace its webp; to add a button, add a webp and a line at the end of `SPOTS`.
 
 How the game works:
-- `SPOTS` lists where buttons sit on each page as `[selector, nth, x, y]`, with x and y as fractions of that element's box. Spots are dealt round-robin across pages, and button *i* gets the *i*-th spot.
+- `SPOTS` is one line per button: `[page, selector, nth, x, y]`, with x and y as fractions of that element's box. Button *i* (id `b`*i*) is line *i*, and saved finds are stored by id, so move a button by editing its line and never reorder or delete lines.
+- Current split (27): Home 3, Hall of Records 4, Gallery 4, Zines 3, Tuba's Corner 3, Gravy Train 3, Bug of the Week 4, Tarot 3. The tin's per-page list is built from `SPOTS`, so it follows automatically.
 - If page markup changes, check that those selectors still match.
 - Progress is saved per visitor in `localStorage` (`judetopia.buttonEyes.v1`).
 - A pentatonic "pop" plays per find and a fanfare plays at the end. Collecting everything turns the cursor into a button eye.
