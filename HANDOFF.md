@@ -18,7 +18,7 @@ Plain static HTML in `public/`, one shared stylesheet. No build step. Hosted on 
 | `zines.html` | "Joodlebug Ink" in the nav. Alien Mode vol. 1 (7 pages, no back cover) and Emergence vol. 1 (8 pages) as page-flip readers, with jump links at the top. |
 | `records.html` | "Hall of Records" in the nav: the résumé page. Framed cards for Third Eye Charms, Joodlebug Ink, 3rd Interval (with site screenshots), Emerald City Beacon (with a screenshot of its site) and WHEEL. Replaced the old Wares page; `public/_redirects` sends `artifacts.html` here. |
 | `gallery.html` | "Gallery" in the nav (was "Archive"; `archive.html` and `/archive` 301 here via `_redirects`): Handmade Art first (Buttons: 15 photos, `button-art-*.webp`, in a one-at-a-time viewer on a square stage, with the Etsy link; then the Drawings viewer, the old Gallery from the zine page; `zines.html#gallery` forwards here). The Portfolio (business cards and logos) was removed. Three button eyes sit here. |
-| `tuba.html` | Tuba's Corner: silly hell (flames, embers, pitchfork wallpaper, flaming halo, dangling eyeball) + Job 38:4 thought bubble. |
+| `tuba.html` | Tuba's Corner: silly hell (flames, embers, pitchfork wallpaper, flaming halo, dangling eyeball) + Job 38:4 thought bubble. A little jukebox under the title plays "Fire" by Sister Irene O'Connor (`assets/audio/`, loads only when played; without JS the browser's own player shows). |
 | `bug.html` | Featured Bug (page heading still says "Bug of the Week"). Dogbane Beetle + archive scraps, incl. the Jade Faced Buffalo Beetle from Alien Mode. |
 | `guestbook.html` | Guestbook, last in the menu: visitors leave a name, an optional place, a note and an optional doodle. Notes wait until Jude shows them; Jude can reply under any note; replies show Jude's face (`assets/img/jude-avatar.webp`) in a little circle beside them. |
 | `admin/index.html` | `/admin/`, not linked anywhere (noindex): Jude signs in with the admin password to show, hide, reply to or delete notes. The old `guestbook-admin.html` address 301s here. |
@@ -36,7 +36,7 @@ The 42 photos from the Drive folder "Eyes" are in `public/assets/img/buttons/eye
 
 How the game works:
 - `SPOTS` is one line per button: `[page, selector, nth, x, y]`, with x and y as fractions of that element's box. Button *i* (id `b`*i*) is line *i*, and saved finds are stored by id, so move a button by editing its line and never reorder or delete lines.
-- Current split (27): Home 3, Hall of Records 4, Gallery 3, Zines 3, Tuba's Corner 3, Gravy Train 3, Tarot 3, Bug of the Week 3, Guestbook 2. The tin's per-page list is built from `SPOTS`, so it follows automatically.
+- Current split (37): Home 4, Hall of Records 5, Gallery 4, Zines 4, Tuba's Corner 4, Gravy Train 4, Tarot 4, Bug of the Week 4, Guestbook 4. Photos `eye-01…37.webp` are in play; `eye-38…42` are spares. The tin's per-page list is built from `SPOTS`, so it follows automatically.
 - If page markup changes, check that those selectors still match.
 - Progress is saved per visitor in `localStorage` (`judetopia.buttonEyes.v1`).
 - A pentatonic "pop" plays per find and a fanfare plays at the end. Collecting everything turns the cursor into a button eye.

@@ -1,6 +1,6 @@
 // Button eyes: a side quest. They're scattered across every page; click one to collect it.
 (() => {
-  // One photo per button (assets/img/buttons/eye-01…27.webp are in play); return null to draw a stand-in instead.
+  // One photo per button (assets/img/buttons/eye-01…37.webp are in play; 38–42 are spares); return null to draw a stand-in instead.
   const art = i => `assets/img/buttons/eye-${String(i + 1).padStart(2, '0')}.webp`;
 
   // listed in the panel in menu order
@@ -47,6 +47,17 @@
     ['gravy', '.valley', 0, .09, .2],                  // b24 the sky
     ['gravy', '.valley', 0, .24, .955],                // b25 the track
     ['gallery', '#drawings .sky', 0, .05, .95],        // b26 among the stars (was on Gravy)
+    // the next ten: one more on every page, and a second one more on the Guestbook
+    ['home', '.stage', 0, .93, .45],                   // b27
+    ['records', '[aria-labelledby="r3"] .r-photo', 0, .05, .97], // b28 the WHEEL collage
+    ['gallery', '#drawings h3', 0, .66, .5],           // b29 beside the Drawings heading
+    ['zines', '#emergence-2 .pages', 0, .05, .94],     // b30
+    ['tuba', '.tuba-spot', 0, .1, .9],                 // b31 down in the flames
+    ['gravy', '.whistle-btn', 0, 1.3, .5],             // b32 beside the whistle button
+    ['tarot', '.reading', 0, .96, .1],                 // b33
+    ['bug', '.archive-label', 0, .8, .5],              // b34
+    ['guestbook', '.pad', 0, .97, .08],                // b35 the doodle pad
+    ['guestbook', '.foot-mark', 0, 1.25, .55],         // b36 beside the Joodlebug in the footer
   ];
   const buttons = SPOTS.map(([page, sel, nth, x, y], i) => ({ id: 'b' + i, i, page, sel, nth, x, y }));
 

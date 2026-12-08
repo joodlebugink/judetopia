@@ -23,7 +23,7 @@
       position: relative;
       overflow: hidden;
       isolation: isolate;
-      min-height: max(496px, calc(100svh - 234px)); /* trimmed to cut the empty red band above the bubble */
+      min-height: max(496px, calc(100svh - 341px)); /* trimmed to cut the empty red band above the bubble, and by the jukebox's height so the flames still end at the bottom of the screen */
       padding: 2rem 16px 0;
       display: flex;
       flex-direction: column;
@@ -49,6 +49,62 @@
 
     .page-head { padding: 1.6rem 16px 1.2rem; text-align: center; } /* the title sits on the purple, above the hellscape */
     .page-head h1 { font-size: var(--title-size); }
+
+    /* ---- the jukebox: Sister Irene O'Connor's "Fire", under the title ---- */
+    .jukebox {
+      --frame: calc(clamp(4px, .9vw, 8px) / 2);
+      --pad: 6px; /* the same on top, bottom and left, so the play button sits snug in the pill's round end */
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      width: min(100%, 380px);
+      margin: 2.4rem auto 0; /* breathing room under the title */
+      padding: var(--pad) 1.375rem var(--pad) var(--pad); /* a bit more on the right so the time clears the pill's rounded end */
+      text-align: left;
+      color: var(--on-desk);
+      background: var(--pit);
+      border: var(--frame) solid var(--hot);
+      border-radius: 999px;
+      box-shadow: inset 0 0 0 var(--frame) var(--electric), 0 0 26px -6px var(--ember);
+    }
+    .jukebox audio { display: none; } /* the buttons below drive it; without JS the native player shows instead */
+    .jukebox.bare audio { display: block; width: 100%; }
+    .jukebox.bare .jb-play, .jukebox.bare .jb-body { display: none; }
+    .jb-play {
+      flex: none;
+      width: 40px;
+      height: 40px;
+      margin: var(--frame); /* clear the purple inner ring */
+      display: grid;
+      place-items: center;
+      color: var(--pit);
+      background: radial-gradient(circle at 50% 70%, var(--yolk), var(--ember));
+      border: 0;
+      border-radius: 50%;
+      box-shadow: 0 0 12px 1px var(--ember);
+      transition: scale .15s;
+    }
+    .jb-play:hover { scale: 1.06; }
+    .jb-play svg { width: 15px; height: 15px; fill: currentColor; }
+    .jb-play .pause, .jb-play[aria-pressed="true"] .play { display: none; }
+    .jb-play[aria-pressed="true"] .pause { display: block; }
+    .jb-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+    .jukebox .jb-title { margin: 0; max-width: none; font-family: var(--f-pop); font-size: 1.05rem; line-height: 1; color: var(--yolk); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .jb-title span { font-family: var(--f-type); font-size: .8rem; color: var(--on-desk-soft); }
+    .jb-track { display: flex; align-items: center; gap: .55rem; height: 12px; }
+    .jb-seek {
+      flex: 1;
+      min-width: 0;
+      height: 4px;
+      margin: 0;
+      appearance: none;
+      background: linear-gradient(to right, var(--ember) var(--p, 0%), rgba(255,255,255,.18) var(--p, 0%));
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .jb-seek::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; border-radius: 50%; background: var(--yolk); box-shadow: 0 0 6px var(--ember); }
+    .jb-seek::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--yolk); box-shadow: 0 0 6px var(--ember); }
+    .jb-time { flex: none; font-size: .74rem; line-height: 1; font-variant-numeric: tabular-nums; color: var(--on-desk-soft); }
 
     /* ---- the scene ---- */
     .scene {
@@ -210,6 +266,20 @@
 <main>
   <header class="page-head">
     <h1 class="yolk-title hell-title">Tuba's Corner</h1>
+    <div class="jukebox bare" role="group" aria-label="Music player">
+      <audio src="assets/audio/sister-irene-oconnor-fire.mp3" preload="none" controls></audio>
+      <button type="button" class="jb-play" aria-pressed="false" aria-label="Play Fire by Sister Irene O'Connor">
+        <svg class="play" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.5z"/></svg>
+        <svg class="pause" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 2.5h4v13h-4zM10.5 2.5h4v13h-4z"/></svg>
+      </button>
+      <div class="jb-body">
+        <p class="jb-title">Fire <span>&middot; Sister Irene O&rsquo;Connor</span></p>
+        <div class="jb-track">
+          <input class="jb-seek" type="range" min="0" max="224" step="1" value="0" aria-label="Seek" />
+          <span class="jb-time">0:00 / 3:44</span>
+        </div>
+      </div>
+    </div>
   </header>
   <section class="inferno">
     <div class="scene">
@@ -265,6 +335,37 @@
   </ul>
 </footer>
 
+<script>
+  // the jukebox: one song, play/pause, a scrubber and the time
+  (() => {
+    const box = document.querySelector('.jukebox');
+    const audio = box.querySelector('audio');
+    const play = box.querySelector('.jb-play');
+    const seek = box.querySelector('.jb-seek');
+    const time = box.querySelector('.jb-time');
+    const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    box.classList.remove('bare');
+    audio.removeAttribute('controls');
+    const paint = () => {
+      const d = audio.duration || +seek.max;
+      seek.max = Math.round(d);
+      if (!seek.matches(':active')) seek.value = audio.currentTime;
+      seek.style.setProperty('--p', `${(audio.currentTime / d) * 100}%`);
+      seek.setAttribute('aria-valuetext', `${clock(audio.currentTime)} of ${clock(d)}`);
+      time.textContent = `${clock(audio.currentTime)} / ${clock(d)}`;
+    };
+    const sync = () => {
+      const on = !audio.paused;
+      play.setAttribute('aria-pressed', on);
+      play.setAttribute('aria-label', `${on ? 'Pause' : 'Play'} Fire by Sister Irene O'Connor`);
+    };
+    play.addEventListener('click', () => (audio.paused ? audio.play() : audio.pause()));
+    seek.addEventListener('input', () => { audio.currentTime = +seek.value; paint(); });
+    ['play', 'pause', 'ended'].forEach(e => audio.addEventListener(e, sync));
+    ['timeupdate', 'loadedmetadata', 'seeked'].forEach(e => audio.addEventListener(e, paint));
+    audio.addEventListener('ended', () => { audio.currentTime = 0; paint(); });
+  })();
+</script>
 <script src="assets/menu.js"></script>
 <script src="assets/buttons.js"></script>
 </body>
