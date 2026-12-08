@@ -37,7 +37,7 @@
     ['guestbook', '.sign', 0, .97, .06],               // b14 the signing card (was on Bug)
     ['tarot', '.jazzy', 0, .12, .18],                  // b15
     ['tuba', '.bubble', 0, .92, .04],                  // b16
-    ['home', '.stage', 0, .06, .95],                   // b17
+    ['home', '.stage', 0, .06, .84],                   // b17 (above the tagline and Instagram line)
     ['records', '.r-shots', 0, .97, .1],               // b18 3rd Interval (was on Zines)
     ['gallery', '.p-group h3', 3, .66, .5],            // b19 Logos
     ['bug', '.fact', 0, .96, .88],                     // b20
