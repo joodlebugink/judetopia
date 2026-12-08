@@ -8,6 +8,7 @@
   const PAGES = {
     home: { name: 'Home', href: 'index.html' },
     records: { name: 'Hall of Records', href: 'records.html' },
+    archive: { name: 'Archive', href: 'archive.html' },
     zines: { name: 'Zines', href: 'zines.html' },
     tuba: { name: "Tuba's Corner", href: 'tuba.html' },
     gravy: { name: 'Gravy Train', href: 'gravy.html' },
@@ -26,8 +27,10 @@
       ['.site-foot', 0, .86, .3], ['.logo', 0, 1.06, .3],
     ],
     // the Wares page is gone; its four buttons live here now, in the same deal slots, so saved finds still count
+    // a fifth item moves a spot to another page in the same deal slot, so saved finds keep counting:
+    // two of these four went with the Portfolio and drawings to the Archive page
     records: [
-      ['.page-head h1', 0, 1.06, .35], ['.r-covers', 0, .96, .12], ['.portfolio > h2', 0, -.1, .5], ['.contact', 0, .96, .88],
+      ['.page-head h1', 0, 1.06, .35], ['.r-covers', 0, .96, .12], ['.portfolio > h2', 0, -.1, .5, 'archive'], ['.p-group h3', 1, .66, .5, 'archive'],
       ['.site-foot', 0, .8, .45], ['.logo', 0, 1.06, .3],
     ],
     tuba: [
@@ -55,7 +58,7 @@
 
   // deal spots round-robin so every page gets its share
   const order = [];
-  const queues = ['zines', 'records', 'bug', 'tarot', 'tuba', 'home'].map(p => SPOTS[p].map(s => [p, ...s]));
+  const queues = ['zines', 'records', 'bug', 'tarot', 'tuba', 'home'].map(p => SPOTS[p].map(([sel, nth, x, y, on]) => [on || p, sel, nth, x, y]));
   while (queues.some(q => q.length)) queues.forEach(q => q.length && order.push(q.shift()));
   // added at the end, so the first 23 keep their ids and nobody's saved finds move
   const added = SPOTS.gravy.map(s => ['gravy', ...s]);
