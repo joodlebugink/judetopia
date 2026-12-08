@@ -39,7 +39,7 @@
     ['tuba', '.bubble', 0, .92, .04],                  // b16
     ['home', '.stage', 0, .06, .84],                   // b17 (above the tagline and Instagram line)
     ['records', '.r-shots', 0, .97, .1],               // b18 3rd Interval (was on Zines)
-    ['gallery', '.p-group h3', 3, .66, .5],            // b19 Logos
+    ['gallery', '#buttons h3', 0, .66, .5],            // b19 the Buttons heading (was on Logos)
     ['bug', '.fact', 0, .96, .88],                     // b20
     ['gallery', '#handmade-art .reader-ui', 0, .84, .5], // b21 Handmade Art (was on Tarot)
     ['records', '.contact', 0, .96, .14],              // b22 contact box (was on Tuba)
