@@ -92,6 +92,7 @@
 
     /* a website screenshot in a dark panel, in place of a photo */
     .record.side .r-video { flex-basis: 46%; display: grid; place-items: center; align-content: center; gap: .6rem; padding: 1rem .8rem; background: var(--desk-2); }
+    .record.side .r-video.landscape { flex-basis: 56%; } /* a wide collage gets more of the card */
     .r-video a { display: block; width: 100%; transition: translate .2s; }
     .r-video a:hover, .r-video a:focus-visible { translate: 0 -3px; }
     .record.side .r-video img { display: block; width: 100%; height: auto; aspect-ratio: auto; object-fit: contain; border-radius: 8px; border: 2px solid var(--electric); box-shadow: 0 14px 30px -12px rgba(0,0,0,.9); }
@@ -156,7 +157,9 @@
   <ol class="records">
     <li class="entry">
       <article class="record paper side" style="--stock: var(--pink)" aria-labelledby="r1">
-        <div class="r-photo whole"><img src="assets/img/charms/jude-eye-frame-couch.webp" alt="Jude on a couch at home, holding up a black shadow-box frame packed with dozens of colorful button eyes." width="1084" height="1100" loading="lazy" /></div>
+        <div class="r-photo r-video landscape">
+<a href="assets/img/portfolio/third-eye-charms-collage.webp" target="_blank" rel="noopener"><img src="assets/img/portfolio/third-eye-charms-collage.webp" alt="Third Eye Charms: Jude holding a black shadow-box frame packed with colorful button eyes, the round eye logo in the middle, a market booth of framed eyes and bolo ties, and close-ups of button eyes on blue and on denim." width="1200" height="767" loading="lazy" /></a>
+        </div>
         <div class="r-body">
           <h2 class="r-name" id="r1">Third Eye Charms</h2>
           <p class="r-desc">My small business handmaking art, bolo ties and charms covered in button eyes, sold at local markets and art walks as well as online. Every piece is made by me, and is endowed with magick.</p>
@@ -215,8 +218,8 @@
     </li>
     <li class="entry">
       <article class="record paper side" style="--stock: var(--leaf)" aria-labelledby="r2">
-        <div class="r-photo r-video">
-<a href="assets/img/portfolio/site-emerald-city-beacon.webp" target="_blank" rel="noopener"><img src="assets/img/portfolio/site-emerald-city-beacon.webp" alt="The Emerald City Beacon website on a phone: the beacon logo and name, a line about the nonprofit, and the heading Community-vetted, hyperlocal resources, with a See how it works button." width="900" height="1070" loading="lazy" /></a>
+        <div class="r-photo r-video landscape">
+<a href="assets/img/portfolio/emerald-city-beacon-collage.webp" target="_blank" rel="noopener"><img src="assets/img/portfolio/emerald-city-beacon-collage.webp" alt="Emerald City Beacon work: the website with the beacon logo and the heading Community-vetted, hyperlocal resources; Jude's business card as Executive Director; and the resource finder app, with buttons for Food, Shelter, Hygiene, Work and Crisis." width="1200" height="925" loading="lazy" /></a>
         </div>
         <div class="r-body">
         <p class="when">Oct 2024 &ndash; May 2026 &middot; Seattle, WA</p>
