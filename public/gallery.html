@@ -14,7 +14,7 @@
     .page-head { padding: 1.6rem 0 .2rem; text-align: center; }
     .page-head h1 { font-size: var(--title-size); }
     .lede { max-width: 36rem; margin: 1.1rem auto 0; font-size: 1rem; line-height: 1.6; color: var(--on-desk); }
-    /* ---------- portfolio: framed tiles that open the full-size piece ---------- */
+    /* ---------- portfolio: business cards and logos, each on its own paper card, one at a time ---------- */
     .portfolio { width: min(100%, 760px); margin: 0 auto 2.6rem; }
     .portfolio > h2 { text-align: center; font-size: var(--title-size); }
     .portfolio > h2 + .p-group, .gallery > h2 + .p-group { margin-top: 1.1rem; }
@@ -26,8 +26,6 @@
       letter-spacing: .16em; text-transform: uppercase; text-align: center;
       color: var(--yolk);
     }
-    /* two across; each mat is only as tall as the tallest piece in its row, so there's no empty band above and below */
-    .tiles { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; --cap: 230px; }
     .tile {
       display: flex; flex-direction: column; height: 100%;
       overflow: hidden; color: var(--ink); text-decoration: none;
@@ -43,25 +41,11 @@
     .tile .mat img { display: block; max-width: 100%; max-height: var(--cap); width: auto; height: auto; filter: drop-shadow(0 5px 9px rgba(0,0,0,.35)); }
     .tile figcaption { padding: .6rem .8rem .7rem; font-size: .85rem; line-height: 1.35; }
     .tile figcaption b { display: block; font-family: var(--f-pop); font-weight: 400; font-size: 1.02rem; letter-spacing: .01em; }
-    /* business cards: both sides in one tile, tap to flip */
-    .flip { position: relative; display: block; width: min(100%, calc(var(--cap) * var(--ratio))); aspect-ratio: var(--ratio); padding: 0; border: 0; background: none; cursor: pointer; perspective: 1400px; }
-    .flip .card { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3,.7,.3,1); }
-    .flip[aria-pressed="true"] .card { transform: rotateY(180deg); }
-    .flip .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 4px; overflow: hidden; box-shadow: 0 8px 18px -8px rgba(0,0,0,.7); }
-    .flip .face.back { transform: rotateY(180deg); }
-    .tile .flip img { width: 100%; height: 100%; max-height: none; object-fit: cover; filter: none; }
-    .flip:focus-visible { outline: 3px solid var(--electric); outline-offset: 4px; }
-    .flip-hint { display: inline-flex; align-items: center; gap: .3em; }
-    .flip-hint svg { width: 1em; height: 1em; }
-    @media (prefers-reduced-motion: reduce) { .flip .card { transition: none; } }
-    @media (max-width: 599px) {
-      .tiles { gap: .9rem; --cap: 200px; }
-      .tiles.wide { grid-template-columns: minmax(0, 1fr); }
-      .tile figcaption { font-size: .8rem; }
-    }
+    .tile .mat img.card-img { border-radius: 6px; }
+    @media (max-width: 599px) { .tile figcaption { font-size: .8rem; } }
 
     /* ---------- the Gallery (moved here from the zines page): one drawing at a time, floating in space ---------- */
-    .gallery { width: min(100%, 760px); margin: 0 auto 2.8rem; scroll-margin-top: 1rem; }
+    .gallery { width: min(100%, 760px); margin: 0 auto; scroll-margin-top: 1rem; }
     .gallery > h2 { text-align: center; font-size: var(--title-size); }
     .gallery > .lede { margin-bottom: 1.6rem; text-align: center; }
     /* ---------- the reader ---------- */
@@ -201,7 +185,9 @@
     /* ---------- Handmade Art: the same viewer, on a square framed stage instead of the starry sky ---------- */
     .reader.is-book .stage {
       position: relative;
-      width: min(100%, 560px);
+      /* the same box as the Drawings sky: one page wide on phones and tablets, a spread wide on big screens */
+      width: min(100%, 420px);
+      container-type: inline-size;
       margin-inline: auto;
       overflow: hidden;
       border: 4px solid var(--hot);
@@ -210,7 +196,11 @@
       box-shadow: inset 0 0 0 4px var(--electric), 0 26px 50px -20px rgba(0,0,0,.85);
     }
     .reader.is-book .stage::after { content: ''; position: absolute; inset: 0; border: 4px solid var(--electric); border-radius: 14px; pointer-events: none; }
-    .reader.is-book .stage .pages { width: 100%; aspect-ratio: 1; grid-template-rows: 100%; padding: 0; perspective: none; outline-offset: -12px; }
+    .reader.is-book .stage .pages { width: 100%; height: calc((100cqw - 8px) * 828 / 640 + 8px); grid-template-rows: 100%; padding: 0; perspective: none; outline-offset: -12px; }
+    @media (min-width: 900px) {
+      .reader.is-book .stage { width: min(100%, 752px); }
+      .reader.is-book .stage .pages { height: calc((50cqw - 8px) * 828 / 640 + 8px); }
+    }
     .reader.is-book .stage .pages li { grid-column: 1; min-width: 0; height: 100%; padding: clamp(16px, 5%, 30px); }
     .reader.is-book .stage .pages img {
       width: 100%; height: 100%; object-fit: contain;
@@ -219,6 +209,18 @@
     }
     .stage .pages li[data-dir="fwd"] { animation: drift-fwd .6s cubic-bezier(.2, .8, .3, 1) both; }
     .stage .pages li[data-dir="back"] { animation: drift-back .6s cubic-bezier(.2, .8, .3, 1) both; }
+
+    /* ---------- business cards and logos: the same reader, one paper card at a time ---------- */
+    .reader.deck { --cap: 300px; }
+    .reader.is-book.deck .pages { width: min(100%, 420px); perspective: none; outline-offset: 6px; }
+    @media (min-width: 900px) { .reader.is-book.deck .pages { width: min(100%, 752px); } .reader.deck { --cap: 340px; } }
+    /* every card sits in the same cell, so the viewer is as tall as the tallest one and the arrows never jump */
+    .reader.is-book.deck .pages li { display: block; visibility: hidden; grid-area: 1 / 1; min-width: 0; }
+    .reader.is-book.deck .pages li.on { visibility: visible; }
+    .reader.deck .pages img, .reader.is-book.deck .pages img { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+    .deck .pages li[data-dir="fwd"] { animation: drift-fwd .6s cubic-bezier(.2, .8, .3, 1) both; }
+    .deck .pages li[data-dir="back"] { animation: drift-back .6s cubic-bezier(.2, .8, .3, 1) both; }
+    @media (max-width: 599px) { .reader.deck { --cap: 210px; } }
 
     /* Portfolio and Handmade Art sit a step below the GALLERY title */
     .portfolio > h2, .gallery > h2 { font-size: calc(var(--title-size) * .72); }
@@ -251,46 +253,62 @@
   <section class="portfolio" aria-labelledby="portfolio-title">
     <h2 id="portfolio-title" class="yolk-title">Portfolio</h2>
 
-    <div class="p-group">
+    <div class="p-group" style="--accent: var(--hot); --accent-stock: var(--lilac)">
       <h3>Business cards</h3>
-      <ul class="tiles wide">
-        <li><figure class="tile paper" style="--stock: var(--lilac)">
-          <div class="mat"><button class="flip" type="button" aria-pressed="false" aria-label="Third Eye Charms business card. Flip it over" style="--ratio: 900 / 747"><span class="card">
-            <span class="face front"><img src="assets/img/portfolio/card-third-eye-charms-front.webp" alt="Front: on black, the eye logo with the website and Instagram handle along the bottom." loading="lazy" /></span>
-            <span class="face back"><img src="assets/img/portfolio/card-third-eye-charms-back.webp" alt="Back: a grid of sixteen eyes in different color rings on black." loading="lazy" /></span>
-          </span></button></div>
-          <figcaption><b>Third Eye Charms</b><span class="flip-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>Tap to flip</span></figcaption>
+      <div class="reader deck" aria-label="Business cards viewer" data-gallery data-label="Business cards">
+        <ol class="pages" tabindex="0">
+        <li><figure class="tile paper" style="--stock: var(--sky)">
+          <div class="mat"><img class="card-img" src="assets/img/portfolio/card-emerald-city-beacon-front.webp" alt="Emerald City Beacon business card, front: Jude Evangeline, they/them, Executive Director, beside the beacon logo." width="900" height="541" loading="lazy" /></div>
+          <figcaption><b>Emerald City Beacon</b>Front</figcaption>
         </figure></li>
-        <li><figure class="tile paper" style="--stock: var(--leaf)">
-          <div class="mat"><button class="flip" type="button" aria-pressed="false" aria-label="Emerald City Beacon business card. Flip it over" style="--ratio: 900 / 541"><span class="card">
-            <span class="face front"><img src="assets/img/portfolio/card-emerald-city-beacon-front.webp" alt="Front: Jude Evangeline, they/them, Executive Director, beside the beacon logo." loading="lazy" /></span>
-            <span class="face back"><img src="assets/img/portfolio/card-emerald-city-beacon-back.webp" alt="Back: on black, the name in green, Bringing Resources into the Light in pink, a QR code and the web address." loading="lazy" /></span>
-          </span></button></div>
-          <figcaption><b>Emerald City Beacon</b><span class="flip-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>Tap to flip</span></figcaption>
+        <li><figure class="tile paper" style="--stock: var(--sky)">
+          <div class="mat"><img class="card-img" src="assets/img/portfolio/card-emerald-city-beacon-back.webp" alt="Emerald City Beacon business card, back: on black, the name in green, Bringing Resources into the Light in pink, a QR code and the web address." width="900" height="538" loading="lazy" /></div>
+          <figcaption><b>Emerald City Beacon</b>Back</figcaption>
         </figure></li>
-      </ul>
+        <li><figure class="tile paper" style="--stock: var(--butter)">
+          <div class="mat"><img class="card-img" src="assets/img/portfolio/card-third-eye-charms-front.webp" alt="Third Eye Charms business card, front: on black, the eye logo with the website and Instagram handle along the bottom." width="900" height="747" loading="lazy" /></div>
+          <figcaption><b>Third Eye Charms</b>Front</figcaption>
+        </figure></li>
+        <li><figure class="tile paper" style="--stock: var(--butter)">
+          <div class="mat"><img class="card-img" src="assets/img/portfolio/card-third-eye-charms-back.webp" alt="Third Eye Charms business card, back: a grid of sixteen eyes in different color rings on black." width="900" height="749" loading="lazy" /></div>
+          <figcaption><b>Third Eye Charms</b>Back</figcaption>
+        </figure></li>
+        </ol>
+        <div class="reader-ui" hidden>
+          <button class="turn prev" type="button" aria-label="Previous card">&larr;</button>
+          <p class="count" aria-live="polite"></p>
+          <button class="turn next" type="button" aria-label="Next card">&rarr;</button>
+        </div>
+      </div>
     </div>
 
-    <div class="p-group">
+    <div class="p-group" style="--accent: var(--hot); --accent-stock: var(--butter)">
       <h3>Logos</h3>
-      <ul class="tiles">
-        <li><a class="tile paper" style="--stock: var(--butter)" href="assets/img/portfolio/logo-third-eye-charms.webp" target="_blank" rel="noopener"><figure>
+      <div class="reader deck" aria-label="Logos viewer" data-gallery data-label="Logos">
+        <ol class="pages" tabindex="0">
+        <li><figure class="tile paper" style="--stock: var(--peach)">
           <div class="mat"><img src="assets/img/portfolio/logo-third-eye-charms.webp" alt="Third Eye Charms logo: a big eye in green, pink and black, with THIRD EYE arched above and CHARMS below." width="686" height="812" loading="lazy" /></div>
           <figcaption><b>Third Eye Charms</b></figcaption>
-        </figure></a></li>
-        <li><a class="tile paper" style="--stock: var(--mint)" href="assets/img/portfolio/logo-joodlebug-ink.webp" target="_blank" rel="noopener"><figure>
+        </figure></li>
+        <li><figure class="tile paper" style="--stock: var(--mint)">
           <div class="mat"><img src="assets/img/portfolio/logo-joodlebug-ink.webp" alt="The Joodlebug mark: a smiling grub with glasses and antennae, drawn in black ink above the word Joodlebug in looping script." width="846" height="568" loading="lazy" /></div>
           <figcaption><b>Joodlebug Ink</b></figcaption>
-        </figure></a></li>
-        <li><a class="tile paper" style="--stock: var(--lilac)" href="assets/img/portfolio/logo-emerald-city-beacon.webp" target="_blank" rel="noopener"><figure>
+        </figure></li>
+        <li><figure class="tile paper" style="--stock: var(--sky)">
           <div class="mat"><img src="assets/img/portfolio/logo-emerald-city-beacon.webp" alt="Emerald City Beacon logo: a green and pink beacon, like a keyhole lit from inside, beside the name in green." width="914" height="285" loading="lazy" /></div>
           <figcaption><b>Emerald City Beacon</b></figcaption>
-        </figure></a></li>
-        <li><a class="tile paper" style="--stock: var(--sky)" href="assets/img/portfolio/logo-3rd-interval.webp" target="_blank" rel="noopener"><figure>
-          <div class="mat"><img src="assets/img/portfolio/logo-3rd-interval.webp" alt="3rd Interval logo: the name in gold italic script beside a small gold music note, on near-black." width="390" height="86" loading="lazy" /></div>
+        </figure></li>
+        <li><figure class="tile paper" style="--stock: var(--lilac)">
+          <div class="mat"><img src="assets/img/portfolio/logo-3rd-interval.webp" alt="3rd Interval logo: the name in gold italic script beside a small gold music note, on near-black." width="1200" height="289" loading="lazy" /></div>
           <figcaption><b>3rd Interval</b></figcaption>
-        </figure></a></li>
-      </ul>
+        </figure></li>
+        </ol>
+        <div class="reader-ui" hidden>
+          <button class="turn prev" type="button" aria-label="Previous logo">&larr;</button>
+          <p class="count" aria-live="polite"></p>
+          <button class="turn next" type="button" aria-label="Next logo">&rarr;</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -305,12 +323,10 @@
           <li><img src="assets/img/portfolio/button-art-frame-rainbow-gradient.webp" width="1265" height="1600" loading="lazy" alt="Button eyes in a rainbow gradient, green and yellow at the top running to red, pink and violet below." /></li>
           <li><img src="assets/img/portfolio/button-art-frame-square-rainbow.webp" width="1600" height="1600" loading="lazy" alt="A square black shadow box of button eyes in lime, pink, yellow and violet, set in tidy rows." /></li>
           <li><img src="assets/img/portfolio/button-art-frame-pastel-scatter.webp" width="1600" height="1600" loading="lazy" alt="Pastel button eyes, pink, mint and lilac, scattered loosely across black in a deep frame." /></li>
-          <li><img src="assets/img/portfolio/button-art-bolos-row.webp" width="1600" height="1218" loading="lazy" alt="Two rows of button-eye bolo ties hanging on black, with strands of rainbow beads beneath." /></li>
           <li><img src="assets/img/portfolio/button-art-panels-persimmon.webp" width="1600" height="1200" loading="lazy" alt="Two black panels of button eyes, one green and one pink, on a sunny blue table beside a persimmon." /></li>
           <li><img src="assets/img/portfolio/button-art-frame-pastel-crowd.webp" width="1200" height="1600" loading="lazy" alt="Pastel button eyes of all sizes crowded edge to edge in a black frame." /></li>
           <li><img src="assets/img/portfolio/button-art-frame-pastel-tall.webp" width="1200" height="1600" loading="lazy" alt="A tall frame of button eyes in pinks, yellows and greens, packed close." /></li>
           <li><img src="assets/img/portfolio/button-art-bolos-white.webp" width="1600" height="1600" loading="lazy" alt="Five bolo ties on white: big button eyes in purple, pink, red and black and white, on braided cords." /></li>
-          <li><img src="assets/img/portfolio/button-art-constellation-wide.webp" width="1600" height="888" loading="lazy" alt="A wide white-framed constellation: orange and yellow button eyes joined by thread among small blue ones." /></li>
           <li><img src="assets/img/portfolio/button-art-constellation-cup.webp" width="1600" height="1340" loading="lazy" alt="A constellation in button eyes, orange and pink stars linked by thread on black." /></li>
           <li><img src="assets/img/portfolio/button-art-constellation-tall.webp" width="1296" height="1600" loading="lazy" alt="A tall constellation of yellow-green button eyes strung together among scattered blue ones." /></li>
           <li><img src="assets/img/portfolio/button-art-frame-red-white.webp" width="1540" height="1600" loading="lazy" alt="Red and white button eyes on black around a big red one in the middle." /></li>
@@ -378,7 +394,7 @@
 </footer>
 
 <script>
-  // ---------- the Gallery viewer (the same reader the zines use) ----------
+  // ---------- the viewers: business cards, logos, buttons and drawings (the same reader the zines use) ----------
   const wide = matchMedia('(min-width: 900px)');
 
   document.querySelectorAll('.reader').forEach(reader => {
@@ -466,12 +482,6 @@
     build();
   });
 
-  // business cards flip over on tap; the label says which side is showing
-  document.querySelectorAll('.flip').forEach(b => b.addEventListener('click', () => {
-    const back = b.getAttribute('aria-pressed') !== 'true';
-    b.setAttribute('aria-pressed', back);
-    b.setAttribute('aria-label', b.getAttribute('aria-label').replace(/Flip it (over|back)/, back ? 'Flip it back' : 'Flip it over'));
-  }));
 </script>
 <script src="assets/menu.js"></script>
 <script src="assets/buttons.js"></script>
