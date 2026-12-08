@@ -1,9 +1,11 @@
 // judetopia.com's only server code: the Guestbook.
 // Everything else on the site is a static file in public/, served before this Worker runs.
-// The Worker only sees requests that don't match a file: /api/guestbook… and real 404s.
+// The Worker only sees requests that don't match a file: the API routes below, and real 404s.
+//   /api/guestbook          visitors: GET shown notes, POST a new note
+//   /admin/api/notes[/:id]  Jude, with the password: GET every note, POST an action on one
 //
 // Notes are kept in a D1 database (env.GUESTBOOK_DB). New notes wait as "pending" until
-// Jude approves them on guestbook-admin.html, which signs in with the GUESTBOOK_PASSWORD secret.
+// Jude approves them on /admin/ (public/admin/index.html), which signs in with the GUESTBOOK_PASSWORD secret.
 
 const MAX_NAME = 40;
 const MAX_FROM = 40;
@@ -53,20 +55,17 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '');
-    if (!path.startsWith('/api/guestbook')) return new Response('Not found', { status: 404 });
+    const isPublic = path === '/api/guestbook';
+    const isAdmin = path === '/admin/api/notes' || path.startsWith('/admin/api/notes/');
+    if (!isPublic && !isAdmin) return new Response('Not found', { status: 404 });
     if (!env.GUESTBOOK_DB) return oops('The guestbook isn’t set up yet.', 503);
 
     try {
       await setup(env.GUESTBOOK_DB);
-      if (path === '/api/guestbook') {
-        if (request.method === 'GET') return await listApproved(env, url);
-        if (request.method === 'POST') return await addNote(request, env);
-        return oops('Method not allowed', 405);
-      }
-      if (path === '/api/guestbook/admin' || path.startsWith('/api/guestbook/admin/')) {
-        return await admin(request, env, path);
-      }
-      return oops('Not found', 404);
+      if (isAdmin) return await admin(request, env, path);
+      if (request.method === 'GET') return await listApproved(env, url);
+      if (request.method === 'POST') return await addNote(request, env);
+      return oops('Method not allowed', 405);
     } catch (err) {
       console.error(err);
       return oops('Something went wrong. Please try again in a bit.', 500);
@@ -161,7 +160,7 @@ async function admin(request, env, path) {
   }
   if (miss) await db.prepare('DELETE FROM sign_in_misses WHERE visitor = ?1').bind(visitor).run();
 
-  if (path === '/api/guestbook/admin' && request.method === 'GET') {
+  if (path === '/admin/api/notes' && request.method === 'GET') {
     const { results } = await db.prepare(
       `SELECT id, name, place, message, doodle, created_at, status, reply, replied_at FROM notes
        ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, id DESC LIMIT 500`
@@ -169,7 +168,7 @@ async function admin(request, env, path) {
     return json({ notes: results.map(n => ({ ...publicNote(n), status: n.status })) });
   }
 
-  const match = path.match(/^\/api\/guestbook\/admin\/(\d+)$/);
+  const match = path.match(/^\/admin\/api\/notes\/(\d+)$/);
   if (!match || request.method !== 'POST') return oops('Not found', 404);
   const id = Number(match[1]);
   const body = await readJson(request, 8 * 1024);

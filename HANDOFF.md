@@ -21,7 +21,7 @@ Plain static HTML in `public/`, one shared stylesheet. No build step. Hosted on 
 | `tuba.html` | Tuba's Corner: silly hell (flames, embers, pitchfork wallpaper, flaming halo, dangling eyeball) + Job 38:4 thought bubble. |
 | `bug.html` | Featured Bug (page heading still says "Bug of the Week"). Dogbane Beetle + archive scraps, incl. the Jade Faced Buffalo Beetle from Alien Mode. |
 | `guestbook.html` | Guestbook, last in the menu: visitors leave a name, an optional place, a note and an optional doodle. Notes wait until Jude shows them; Jude can reply under any note. |
-| `guestbook-admin.html` | Not linked anywhere (noindex): Jude signs in with the guestbook password to show, hide, reply to or delete notes. |
+| `admin/index.html` | `/admin/`, not linked anywhere (noindex): Jude signs in with the guestbook password to show, hide, reply to or delete notes. The old `guestbook-admin.html` address 301s here. |
 | `art.html` | Redirect to `zines.html` so old links work. |
 
 - `public/assets/site.css`: palette (sampled from the zine paper colors), fonts (Courier Prime, Luckiest Guy, Josefin Sans), nav links, paper/sticker styles, footer, button-eye game styles.
@@ -43,7 +43,7 @@ How the game works:
 - The tin in the bottom-right corner shows the count, progress per page, a sound toggle, and a two-tap "start over".
 
 ### Guestbook
-- `src/worker.js` answers `/api/guestbook` (GET shown notes, 24 at a time; POST a new note) and `/api/guestbook/admin…` (needs the password). The site's pages stay static files.
+- `src/worker.js` answers `/api/guestbook` (GET shown notes, 24 at a time; POST a new note) and `/admin/api/notes` (needs the password; the page that uses it is `/admin/`). The site's pages stay static files.
 - Notes live in a D1 database bound as `GUESTBOOK_DB` (`cloudflare.config.ts`, database `judetopia-guestbook`). The Worker creates its tables itself on first use, so there are no migrations to run.
 - The admin password is the secret `GUESTBOOK_PASSWORD`, set on the `judetopia` Worker in the Cloudflare dashboard (Settings → Variables and Secrets). Until it's set, the admin page says so and notes just wait.
 - Spam guards: a hidden field bots fill in, at most 3 notes an hour per visitor, at most 300 waiting notes, no more than one link per note, posts only from the site itself. Visitors are told apart by a hash of their IP address and the date; no addresses are stored. 8 wrong passwords lock the admin out for 15 minutes.
