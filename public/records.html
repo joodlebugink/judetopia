@@ -102,10 +102,16 @@
     .r-covers {
       display: flex; justify-content: center; gap: clamp(.6rem, 2.5vw, 1.2rem);
       margin: -1.2rem -1.3rem 1rem; padding: 1.2rem 1rem;
-      background: var(--desk-2);
+      /* Joodlebug Ink: Jude's marker swirl behind the covers on the left, the sprout robot sketch on the right */
+      background:
+        url(assets/img/gallery/sprout-robot.webp) right 1.5% bottom 9% / auto 66% no-repeat,
+        url(assets/img/joodlebug-swirl.webp) left -3% center / auto 128% no-repeat,
+        var(--desk-2);
       border-bottom: var(--line) solid var(--edge);
     }
     .r-covers { align-items: center; }
+    /* on phones the covers fill the band, so the sketch would only peek out as a sliver: just the swirl */
+    @media (max-width: 599px) { .r-covers { background: url(assets/img/joodlebug-swirl.webp) left -8% center / auto 128% no-repeat, var(--desk-2); } }
     .r-covers a { flex: 0 1 30%; max-width: 170px; transition: translate .2s; }
     .r-covers a:hover, .r-covers a:focus-visible { translate: 0 -4px; }
     .r-covers img { display: block; width: 100%; height: auto; border-radius: 4px; box-shadow: 0 10px 22px -10px rgba(0,0,0,.8); }
