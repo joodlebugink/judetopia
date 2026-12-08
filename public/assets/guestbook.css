@@ -123,9 +123,26 @@
   border: 2.5px solid var(--edge);
   border-radius: 10px;
 }
+/* Jude's face in a little circle beside the reply bubble */
 .reply {
-  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: .55rem;
   margin-top: .9rem;
+}
+.reply-face {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--bone);
+  border: 2.5px solid var(--edge);
+}
+.reply-text {
+  position: relative;
+  flex: 1;
+  min-width: 0;
   padding: .6rem .8rem;
   font-size: .9rem;
   line-height: 1.5;
@@ -135,7 +152,7 @@
   border: 2.5px solid var(--edge);
   border-radius: 14px;
 }
-.reply strong { display: block; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--magenta); margin-bottom: .2rem; }
+.reply-text strong { display: block; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--magenta); margin-bottom: .2rem; }
 .more-wrap { text-align: center; margin-top: .4rem; }
 
 @media (max-width: 560px) {

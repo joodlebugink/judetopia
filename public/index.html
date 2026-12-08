@@ -26,7 +26,7 @@
     /* A shape in the dark. Only the eye is lit; the rest shows where the light falls. */
     .presence {
       --x: 50%;
-      --y: 34%;
+      --y: 43.3%; /* the swirl's center, where the eye sits */
       --r: clamp(120px, 24vmin, 250px);
       position: relative;
       width: min(calc(60svh * .866), 100%, 500px);
@@ -41,29 +41,40 @@
       background: radial-gradient(circle var(--r) at calc(18.75% + var(--x) * .625) calc(18.75% + var(--y) * .625), rgba(200, 183, 218, .09), transparent);
       pointer-events: none;
     }
+    /* Jude's colored-pencil swirl, cut to a circle: 1.4 times the figure's width, centered on the eye.
+       Its rings curl around a point a little above the innermost loop, so it sits --drop (6% of its size) lower.
+       --x and --y are fractions of the figure's box, so the light is remapped onto the swirl's own box. */
     .shape {
+      --k: 1.4;
+      --drop: 6%;
+      --lx: calc(50% + (var(--x) - 50%) / var(--k));
+      --ly: calc(50% - var(--drop) + (var(--y) - 43.3%) * 1.155 / var(--k)); /* 1.155: the figure's height over its width */
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      left: 50%;
+      top: 43.3%;
+      width: calc(100% * var(--k));
+      max-width: none; /* wider than its box on purpose */
+      height: auto;
+      aspect-ratio: 1;
+      translate: -50% calc(var(--drop) - 50%);
       opacity: .85;
-      /* the light, intersected with a soft vignette so the scan's edges never show */
+      /* the light, intersected with a soft round edge */
       -webkit-mask-image:
-        radial-gradient(circle var(--r) at var(--x) var(--y), #000, rgba(0, 0, 0, .4) 45%, rgba(0, 0, 0, .03)),
-        radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%);
+        radial-gradient(circle var(--r) at var(--lx) var(--ly), #000, rgba(0, 0, 0, .4) 45%, rgba(0, 0, 0, .03)),
+        radial-gradient(circle closest-side, #000 84%, transparent 100%);
       -webkit-mask-composite: source-in;
       mask-image:
-        radial-gradient(circle var(--r) at var(--x) var(--y), #000, rgba(0, 0, 0, .4) 45%, rgba(0, 0, 0, .03)),
-        radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%);
+        radial-gradient(circle var(--r) at var(--lx) var(--ly), #000, rgba(0, 0, 0, .4) 45%, rgba(0, 0, 0, .03)),
+        radial-gradient(circle closest-side, #000 84%, transparent 100%);
       mask-composite: intersect;
       user-select: none;
       -webkit-user-drag: none;
     }
-    /* centered over the name (the figure's own chest eye sits a touch to the right, under it) */
+    /* centered on the swirl, over the name */
     .eye {
       position: absolute;
       left: 50%;
-      top: 33.5%;
+      top: 43.3%; /* on the center of the swirl */
       width: 46%;
       translate: -50% -50%;
       filter: drop-shadow(0 0 22px rgba(224, 37, 143, .35));
@@ -126,7 +137,7 @@
 
 <main class="stage">
   <div class="presence" aria-hidden="true">
-    <img class="shape" src="assets/img/doodle-figure.webp" alt="" width="800" height="924" />
+    <img class="shape" src="assets/img/swirl.webp" alt="" width="1000" height="1000" />
     <div class="eye">
       <img class="eye-base" src="assets/img/eye-base.webp" alt="" width="640" height="639" />
       <img class="eye-pupil" src="assets/img/eye-pupil.webp" alt="" width="120" height="120" />
@@ -157,13 +168,13 @@
 </main>
 
 <script>
-  // The light follows the pointer; left alone, it wanders over the figure.
+  // The light follows the pointer; left alone, it wanders over the swirl.
   // The eye watches: its pupil darts after the cursor, holds, dilates as you get close, and twitches.
   const presence = document.querySelector('.presence');
   const eye = presence.querySelector('.eye');
   const pupil = eye.querySelector('.eye-pupil');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const home = { x: .5, y: .335 };
+  const home = { x: .5, y: .433 };
   let target = { ...home };
   let light = { ...home };
   let lastMove = -Infinity;
@@ -232,7 +243,7 @@
 
   const frame = t => {
     if (t - lastMove > 2600) {
-      target = { x: .52 + .3 * Math.sin(t / 3400), y: .46 + .34 * Math.sin(t / 4700 - .33) };
+      target = { x: .5 + .3 * Math.sin(t / 3400), y: .433 + .3 * Math.sin(t / 4700 - .33) };
     }
     light.x += (target.x - light.x) * .07;
     light.y += (target.y - light.y) * .07;

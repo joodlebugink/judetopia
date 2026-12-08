@@ -55,7 +55,9 @@
       el('p', { className: 'note-msg', textContent: n.message }),
     );
     if (n.doodle) card.append(doodleSvg(n.doodle, `A doodle by ${n.name}.`));
-    if (n.reply) card.append(el('div', { className: 'reply' }, el('strong', { textContent: 'Jude says' }), n.reply));
+    if (n.reply) card.append(el('div', { className: 'reply' },
+      el('img', { className: 'reply-face', src: '/assets/img/jude-avatar.webp', alt: '', width: 44, height: 44, loading: 'lazy' }),
+      el('div', { className: 'reply-text' }, el('strong', { textContent: 'Jude says' }), n.reply)));
     return card;
   }
 
