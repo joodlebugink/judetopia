@@ -15,11 +15,11 @@ export default defineConfig({
       notFoundHandling: "none",
     },
     env: {
-      // The site's database, shared by every feature (tables are prefixed: guestbook_…, admin_…).
-      // With no id, it's created on the first deploy.
+      // The site's database, judetopia-db, shared by every feature (tables are prefixed: guestbook_…, admin_…).
+      // It was made in the Cloudflare dashboard, so it's pinned by id rather than created on deploy.
       // The /admin/ password is a secret, ADMIN_PASSWORD (shared by any future admin tools), set in the Cloudflare dashboard
       // (locally, in .dev.vars).
-      DB: bindings.d1({ name: "judetopia-db" }),
+      DB: bindings.d1({ id: "fafdb1d4-09ec-43ef-9895-2e063029a20b" }),
     },
     observability: {
       enabled: true,
