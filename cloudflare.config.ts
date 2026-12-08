@@ -15,10 +15,11 @@ export default defineConfig({
       notFoundHandling: "none",
     },
     env: {
-      // Guestbook notes. With no id, the database is created on the first deploy.
-      // The admin password is a secret, GUESTBOOK_PASSWORD, set in the Cloudflare dashboard
+      // The site's database, shared by every feature (tables are prefixed: guestbook_…, admin_…).
+      // With no id, it's created on the first deploy.
+      // The /admin/ password is a secret, ADMIN_PASSWORD (shared by any future admin tools), set in the Cloudflare dashboard
       // (locally, in .dev.vars).
-      GUESTBOOK_DB: bindings.d1({ name: "judetopia-guestbook" }),
+      DB: bindings.d1({ name: "judetopia-db" }),
     },
     observability: {
       enabled: true,
