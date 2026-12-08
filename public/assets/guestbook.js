@@ -258,7 +258,7 @@
 
   // ---------- Jude's page ----------
   function admin() {
-    const KEY = 'judetopia.guestbook.admin';
+    const KEY = 'judetopia.admin';
     const gate = $('.gate');
     const desk = $('.desk');
     const list = $('.admin-notes');

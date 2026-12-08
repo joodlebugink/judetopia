@@ -4,8 +4,10 @@
 //   /api/guestbook          visitors: GET shown notes, POST a new note
 //   /admin/api/notes[/:id]  Jude, with the password: GET every note, POST an action on one
 //
-// Notes are kept in a D1 database (env.GUESTBOOK_DB). New notes wait as "pending" until
-// Jude approves them on /admin/ (public/admin/index.html), which signs in with the GUESTBOOK_PASSWORD secret.
+// Notes are kept in the site's D1 database, judetopia-db (env.DB). It's meant to be shared by
+// future features, so every table is prefixed with what owns it: guestbook_…, admin_….
+// Notes New notes wait as "pending" until
+// Jude approves them on /admin/ (public/admin/index.html), which signs in with the ADMIN_PASSWORD secret.
 
 const MAX_NAME = 40;
 const MAX_FROM = 40;
@@ -26,7 +28,7 @@ const MAX_POINTS = 6000;
 let ready = null;
 function setup(db) {
   ready ??= db.batch([
-    db.prepare(`CREATE TABLE IF NOT EXISTS notes (
+    db.prepare(`CREATE TABLE IF NOT EXISTS guestbook_notes (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
       place TEXT,
@@ -38,9 +40,9 @@ function setup(db) {
       replied_at INTEGER,
       visitor TEXT
     )`),
-    db.prepare('CREATE INDEX IF NOT EXISTS notes_by_status ON notes (status, id)'),
-    db.prepare('CREATE INDEX IF NOT EXISTS notes_by_visitor ON notes (visitor, created_at)'),
-    db.prepare('CREATE TABLE IF NOT EXISTS sign_in_misses (visitor TEXT PRIMARY KEY, misses INTEGER NOT NULL, since INTEGER NOT NULL)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS guestbook_notes_by_status ON guestbook_notes (status, id)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS guestbook_notes_by_visitor ON guestbook_notes (visitor, created_at)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS admin_sign_in_misses (visitor TEXT PRIMARY KEY, misses INTEGER NOT NULL, since INTEGER NOT NULL)'),
   ]).catch(err => { ready = null; throw err; });
   return ready;
 }
@@ -58,10 +60,10 @@ export default {
     const isPublic = path === '/api/guestbook';
     const isAdmin = path === '/admin/api/notes' || path.startsWith('/admin/api/notes/');
     if (!isPublic && !isAdmin) return new Response('Not found', { status: 404 });
-    if (!env.GUESTBOOK_DB) return oops('The guestbook isn’t set up yet.', 503);
+    if (!env.DB) return oops('The guestbook isn’t set up yet.', 503);
 
     try {
-      await setup(env.GUESTBOOK_DB);
+      await setup(env.DB);
       if (isAdmin) return await admin(request, env, path);
       if (request.method === 'GET') return await listApproved(env, url);
       if (request.method === 'POST') return await addNote(request, env);
@@ -77,8 +79,8 @@ export default {
 
 async function listApproved(env, url) {
   const before = Number.parseInt(url.searchParams.get('before') ?? '', 10);
-  const { results } = await env.GUESTBOOK_DB.prepare(
-    `SELECT id, name, place, message, doodle, created_at, reply, replied_at FROM notes
+  const { results } = await env.DB.prepare(
+    `SELECT id, name, place, message, doodle, created_at, reply, replied_at FROM guestbook_notes
      WHERE status = 'approved' AND id < ?1 ORDER BY id DESC LIMIT ?2`
   ).bind(Number.isFinite(before) ? before : Number.MAX_SAFE_INTEGER, PAGE_SIZE + 1).all();
   const more = results.length > PAGE_SIZE;
@@ -121,16 +123,16 @@ async function addNote(request, env) {
 
   const now = Date.now();
   const visitor = await visitorId(request);
-  const db = env.GUESTBOOK_DB;
+  const db = env.DB;
   const [{ recent }, { waiting }] = await Promise.all([
-    db.prepare('SELECT COUNT(*) AS recent FROM notes WHERE visitor = ?1 AND created_at > ?2').bind(visitor, now - 3600e3).first(),
-    db.prepare("SELECT COUNT(*) AS waiting FROM notes WHERE status = 'pending'").first(),
+    db.prepare('SELECT COUNT(*) AS recent FROM guestbook_notes WHERE visitor = ?1 AND created_at > ?2').bind(visitor, now - 3600e3).first(),
+    db.prepare("SELECT COUNT(*) AS waiting FROM guestbook_notes WHERE status = 'pending'").first(),
   ]);
   if (recent >= NOTES_PER_HOUR) return oops('Thank you for all the notes! Please wait a little while before leaving another.', 429);
   if (waiting >= MAX_PENDING) return oops('The guestbook is very full right now. Please try again in a few days.', 503);
 
   await db.prepare(
-    'INSERT INTO notes (name, place, message, doodle, created_at, visitor) VALUES (?1, ?2, ?3, ?4, ?5, ?6)'
+    'INSERT INTO guestbook_notes (name, place, message, doodle, created_at, visitor) VALUES (?1, ?2, ?3, ?4, ?5, ?6)'
   ).bind(name, place || null, message, doodle ? JSON.stringify(doodle) : null, now, visitor).run();
   return json({ ok: true }, 201);
 }
@@ -138,31 +140,31 @@ async function addNote(request, env) {
 // ---------- Jude's side ----------
 
 async function admin(request, env, path) {
-  if (!env.GUESTBOOK_PASSWORD) return oops('The admin password hasn’t been set yet.', 503);
+  if (!env.ADMIN_PASSWORD) return oops('The admin password hasn’t been set yet.', 503);
   if (request.method !== 'GET' && !sameSite(request)) return oops('Forbidden', 403);
 
-  const db = env.GUESTBOOK_DB;
+  const db = env.DB;
   const visitor = await visitorId(request);
   const now = Date.now();
-  const miss = await db.prepare('SELECT misses, since FROM sign_in_misses WHERE visitor = ?1').bind(visitor).first();
+  const miss = await db.prepare('SELECT misses, since FROM admin_sign_in_misses WHERE visitor = ?1').bind(visitor).first();
   const recentMisses = miss && now - miss.since < 15 * 60e3 ? miss.misses : 0;
   if (recentMisses >= 8) return oops('Too many wrong passwords. Try again in 15 minutes.', 429);
 
   const given = (request.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
-  if (!(await samePassword(given, env.GUESTBOOK_PASSWORD))) {
+  if (!(await samePassword(given, env.ADMIN_PASSWORD))) {
     await db.prepare(
-      `INSERT INTO sign_in_misses (visitor, misses, since) VALUES (?1, 1, ?2)
+      `INSERT INTO admin_sign_in_misses (visitor, misses, since) VALUES (?1, 1, ?2)
        ON CONFLICT (visitor) DO UPDATE SET
          misses = CASE WHEN ?2 - since < 900000 THEN misses + 1 ELSE 1 END,
          since = CASE WHEN ?2 - since < 900000 THEN since ELSE ?2 END`
     ).bind(visitor, now).run();
     return oops('Wrong password.', 401);
   }
-  if (miss) await db.prepare('DELETE FROM sign_in_misses WHERE visitor = ?1').bind(visitor).run();
+  if (miss) await db.prepare('DELETE FROM admin_sign_in_misses WHERE visitor = ?1').bind(visitor).run();
 
   if (path === '/admin/api/notes' && request.method === 'GET') {
     const { results } = await db.prepare(
-      `SELECT id, name, place, message, doodle, created_at, status, reply, replied_at FROM notes
+      `SELECT id, name, place, message, doodle, created_at, status, reply, replied_at FROM guestbook_notes
        ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, id DESC LIMIT 500`
     ).all();
     return json({ notes: results.map(n => ({ ...publicNote(n), status: n.status })) });
@@ -177,19 +179,19 @@ async function admin(request, env, path) {
   let result;
   switch (body.action) {
     case 'approve':
-      result = await db.prepare("UPDATE notes SET status = 'approved' WHERE id = ?1").bind(id).run();
+      result = await db.prepare("UPDATE guestbook_notes SET status = 'approved' WHERE id = ?1").bind(id).run();
       break;
     case 'hide':
-      result = await db.prepare("UPDATE notes SET status = 'hidden' WHERE id = ?1").bind(id).run();
+      result = await db.prepare("UPDATE guestbook_notes SET status = 'hidden' WHERE id = ?1").bind(id).run();
       break;
     case 'reply': {
       const reply = clean(body.reply, MAX_REPLY);
-      result = await db.prepare('UPDATE notes SET reply = ?2, replied_at = ?3 WHERE id = ?1')
+      result = await db.prepare('UPDATE guestbook_notes SET reply = ?2, replied_at = ?3 WHERE id = ?1')
         .bind(id, reply || null, reply ? now : null).run();
       break;
     }
     case 'delete':
-      result = await db.prepare('DELETE FROM notes WHERE id = ?1').bind(id).run();
+      result = await db.prepare('DELETE FROM guestbook_notes WHERE id = ?1').bind(id).run();
       break;
     default:
       return oops('Unknown action', 400);
