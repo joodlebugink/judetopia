@@ -1,7 +1,8 @@
-// The Guestbook: signing it and reading it (guestbook.html), and Jude's page for new notes (guestbook-admin.html).
-// Notes are stored by the site's Worker (src/worker.js) at /api/guestbook.
+// The Guestbook: signing it and reading it (guestbook.html), and Jude's page for new notes (/admin/).
+// Notes are stored by the site's Worker (src/worker.js): /api/guestbook for visitors, /admin/api/notes for Jude.
 (() => {
   const API = '/api/guestbook';
+  const ADMIN_API = '/admin/api/notes';
   // the doodle pad is a 320 by 200 grid; the Worker checks these same inks and pen sizes
   const PAD_W = 320, PAD_H = 200;
   const INKS = [
@@ -58,13 +59,13 @@
     return card;
   }
 
-  async function call(path, { method = 'GET', body, password } = {}) {
+  async function call(url, { method = 'GET', body, password } = {}) {
     const headers = {};
     if (body) headers['content-type'] = 'application/json';
     if (password) headers.authorization = `Bearer ${password}`;
     let res, data = {};
     try {
-      res = await fetch(API + path, { method, headers, body: body && JSON.stringify(body) });
+      res = await fetch(url, { method, headers, body: body && JSON.stringify(body) });
       data = await res.json();
     } catch {
       throw Object.assign(new Error('The guestbook couldn’t be reached. Check your connection and try again.'), { status: 0 });
@@ -75,7 +76,7 @@
 
   const page = document.body.dataset.page;
   if (page === 'guestbook') { signing(); reading(); }
-  if (page === 'guestbook-admin') admin();
+  if (page === 'admin') admin();
 
   // ---------- the doodle pad ----------
   function doodlePad(fieldset) {
@@ -213,7 +214,7 @@
       submit.disabled = true;
       say('Sending…', '');
       try {
-        await call('', {
+        await call(API, {
           method: 'POST',
           body: { name, place: form.elements.place.value.trim(), message: text, doodle: pad.value(), website: form.elements.website.value },
         });
@@ -238,7 +239,7 @@
     const load = async () => {
       more.disabled = true;
       try {
-        const { notes, more: hasMore } = await call(oldest ? `?before=${oldest}` : '');
+        const { notes, more: hasMore } = await call(oldest ? `${API}?before=${oldest}` : API);
         list.append(...notes.map(n => noteCard(n)));
         if (notes.length) oldest = notes[notes.length - 1].id;
         empty.hidden = list.children.length > 0;
@@ -293,7 +294,7 @@
     const act = async (n, body, button) => {
       button.disabled = true;
       try {
-        await call(`/admin/${n.id}`, { method: 'POST', body, password });
+        await call(`${ADMIN_API}/${n.id}`, { method: 'POST', body, password });
         if (body.action === 'delete') notes = notes.filter(x => x !== n);
         if (body.action === 'approve') n.status = 'approved';
         if (body.action === 'hide') n.status = 'hidden';
@@ -339,7 +340,7 @@
 
     const open = async () => {
       try {
-        ({ notes } = await call('/admin', { password }));
+        ({ notes } = await call(ADMIN_API, { password }));
         sessionStorage.setItem(KEY, password);
         gate.hidden = true;
         desk.hidden = false;
