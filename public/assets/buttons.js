@@ -7,26 +7,28 @@
   // listed in the panel in menu order
   const PAGES = {
     home: { name: 'Home', href: 'index.html' },
-    zines: { name: 'Joodlebug Ink', href: 'zines.html' },
-    artifacts: { name: 'Wares', href: 'artifacts.html' },
-    bug: { name: 'Bug of the Week', href: 'bug.html' },
-    tarot: { name: 'Tarot', href: 'tarot.html' },
+    records: { name: 'Hall of Records', href: 'records.html' },
+    zines: { name: 'Zines', href: 'zines.html' },
     tuba: { name: "Tuba's Corner", href: 'tuba.html' },
     gravy: { name: 'Gravy Train', href: 'gravy.html' },
+    bug: { name: 'Bug of the Week', href: 'bug.html' },
+    tarot: { name: 'Tarot', href: 'tarot.html' },
   };
 
   // [selector, nth match, x, y] — x/y are fractions of that element's box
   const SPOTS = {
     zines: [
-      ['.page-head h1', 0, -.25, .5], ['#alien-mode .blurb h2', 0, -.06, .35], ['#alien-mode', 0, .92, .1], ['#emergence .pages', 0, .95, .06],
+      // the first four are in play: one at the top, one in each zine (the Gallery moved to the Hall of Records)
+      ['.page-head h1', 0, -.25, .5], ['#alien-mode', 0, .92, .1], ['#emergence .pages', 0, .95, .06], ['#emergence-2 .blurb h2', 0, 1.06, .6],
+      ['#alien-mode .blurb h2', 0, -.06, .35],
       ['#alien-mode .reader-ui', 0, .9, .5], ['#emergence .blurb h2', 0, 1.06, .6], ['.shelf li', 2, 1.2, .5], ['.site-foot', 0, .14, .55],
       ['#alien-mode .pages', 0, .04, .96], ['#emergence .reader-ui', 0, .1, .5], ['.foot-mark', 0, 1.05, .1], ['#alien-mode .blurb p', 0, 1.04, .5],
       ['.site-foot', 0, .86, .3], ['.logo', 0, 1.06, .3],
     ],
-    artifacts: [
-      ['.charms-logo', 0, .95, .12], ['.product', 0, .82, .9], ['.charms-logo', 0, .08, .86], ['.product', 2, .9, .07],
-      ['.etsy', 0, 1.12, .5], ['.market-photos img', 0, .92, .96], ['.market-photos img', 1, .9, -.04], ['.product', 1, .78, .1],
-      ['.product', 3, .15, .5], ['.site-foot', 0, .8, .45], ['.logo', 0, 1.06, .3],
+    // the Wares page is gone; its four buttons live here now, in the same deal slots, so saved finds still count
+    records: [
+      ['.page-head h1', 0, 1.06, .35], ['.r-covers', 0, .96, .12], ['.portfolio > h2', 0, -.1, .5], ['.contact', 0, .96, .88],
+      ['.site-foot', 0, .8, .45], ['.logo', 0, 1.06, .3],
     ],
     tuba: [
       ['.hell-title', 0, .96, .25], ['.inferno', 0, .07, .55], ['.bubble', 0, .92, .04], ['.inferno', 0, .05, .3],
@@ -53,7 +55,7 @@
 
   // deal spots round-robin so every page gets its share
   const order = [];
-  const queues = ['zines', 'artifacts', 'bug', 'tarot', 'tuba', 'home'].map(p => SPOTS[p].map(s => [p, ...s]));
+  const queues = ['zines', 'records', 'bug', 'tarot', 'tuba', 'home'].map(p => SPOTS[p].map(s => [p, ...s]));
   while (queues.some(q => q.length)) queues.forEach(q => q.length && order.push(q.shift()));
   // added at the end, so the first 23 keep their ids and nobody's saved finds move
   const added = SPOTS.gravy.map(s => ['gravy', ...s]);

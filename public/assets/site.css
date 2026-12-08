@@ -280,9 +280,9 @@ main { flex: 1; overflow-x: clip; }
 .nav-link[href="zines.html"] { --chip: var(--pink); }
 .nav-link[href="tuba.html"] { --chip: var(--mint); }
 .nav-link[href="bug.html"] { --chip: var(--sky); }
-.nav-link[href="artifacts.html"] { --chip: var(--butter); }
 .nav-link[href="tarot.html"] { --chip: var(--peach-light); }
 .nav-link[href="gravy.html"] { --chip: var(--gravy); }
+.nav-link[href="records.html"] { --chip: var(--lilac); }
 
 /* ---------- paper ---------- */
 .paper {
