@@ -283,6 +283,7 @@ main { flex: 1; overflow-x: clip; }
 .nav-link[href="tarot.html"] { --chip: var(--peach-light); }
 .nav-link[href="gravy.html"] { --chip: var(--gravy); }
 .nav-link[href="records.html"] { --chip: var(--lilac); }
+.nav-link[href="archive.html"] { --chip: var(--butter); }
 
 /* ---------- paper ---------- */
 .paper {

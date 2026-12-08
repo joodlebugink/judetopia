@@ -16,7 +16,8 @@ Plain static HTML in `public/`, one shared stylesheet. No build step. Hosted on 
 |---|---|
 | `index.html` | Quiet homepage: one eye in the dark, "are you there?", three nav links. The Emergence figure is hidden around the eye and shows where a light follows the pointer (drifts on its own when idle). |
 | `zines.html` | "Joodlebug Ink" in the nav. Alien Mode vol. 1 (7 pages, no back cover) and Emergence vol. 1 (8 pages) as page-flip readers, with jump links at the top. |
-| `records.html` | "Hall of Records" in the nav: the résumé page. Framed cards for Third Eye Charms, Joodlebug Ink, 3rd Interval (with site screenshots), Emerald City Beacon (with a screenshot of its site) and Shelter Work, then a Portfolio of business cards (tap to flip) and logos, and the Gallery (moved here from the zine page). Replaced the old Wares page; `public/_redirects` sends `artifacts.html` here, and its four button eyes moved here in the same deal slots. |
+| `records.html` | "Hall of Records" in the nav: the résumé page. Framed cards for Third Eye Charms, Joodlebug Ink, 3rd Interval (with site screenshots), Emerald City Beacon (with a screenshot of its site) and WHEEL. Replaced the old Wares page; `public/_redirects` sends `artifacts.html` here. |
+| `archive.html` | "Archive" in the nav: a Portfolio of business cards (tap to flip) and logos, then the Drawings viewer (the old Gallery from the zine page; `zines.html#gallery` forwards here). Two of the Hall of Records' button eyes sit here, moved with a fifth "page" item in their `SPOTS` entries so saved finds still count. |
 | `tuba.html` | Tuba's Corner: silly hell (flames, embers, pitchfork wallpaper, flaming halo, dangling eyeball) + Job 38:4 thought bubble. |
 | `bug.html` | Featured Bug (page heading still says "Bug of the Week"). Dogbane Beetle + archive scraps, incl. the Jade Faced Buffalo Beetle from Alien Mode. |
 | `art.html` | Redirect to `zines.html` so old links work. |
