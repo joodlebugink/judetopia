@@ -13,6 +13,7 @@
     gravy: { name: 'Gravy Train', href: 'gravy.html' },
     tarot: { name: 'Tarot', href: 'tarot.html' },
     bug: { name: 'Bug of the Week', href: 'bug.html' },
+    guestbook: { name: 'Guestbook', href: 'guestbook.html' },
   };
 
   // One line per button eye: [page, selector, nth match, x, y]; x/y are fractions of that element's box.
@@ -32,13 +33,13 @@
     ['tuba', '.inferno', 0, .07, .55],                 // b10
     ['home', '.stage', 0, .87, .3],                    // b11
     ['zines', '#emergence .pages', 0, .95, .06],       // b12
-    ['gallery', '.portfolio > h2', 0, -.1, .5],        // b13 Portfolio
-    ['bug', '.scrap', 0, .9, .15],                     // b14
+    ['guestbook', '.page-head h1', 0, 1.06, .4],       // b13 (was on Gallery's Portfolio title)
+    ['guestbook', '.sign', 0, .97, .06],               // b14 the signing card (was on Bug)
     ['tarot', '.jazzy', 0, .12, .18],                  // b15
     ['tuba', '.bubble', 0, .92, .04],                  // b16
     ['home', '.stage', 0, .06, .95],                   // b17
     ['records', '.r-shots', 0, .97, .1],               // b18 3rd Interval (was on Zines)
-    ['gallery', '.p-group h3', 1, .66, .5],            // b19 Logos
+    ['gallery', '.p-group h3', 3, .66, .5],            // b19 Logos
     ['bug', '.fact', 0, .96, .88],                     // b20
     ['gallery', '#handmade-art .reader-ui', 0, .84, .5], // b21 Handmade Art (was on Tarot)
     ['records', '.contact', 0, .96, .14],              // b22 contact box (was on Tuba)

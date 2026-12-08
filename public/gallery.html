@@ -15,7 +15,7 @@
     .page-head h1 { font-size: var(--title-size); }
     .lede { max-width: 36rem; margin: 1.1rem auto 0; font-size: 1rem; line-height: 1.6; color: var(--on-desk); }
     /* ---------- portfolio: business cards and logos, each on its own paper card, one at a time ---------- */
-    .portfolio { width: min(100%, 760px); margin: 0 auto 2.6rem; }
+    .portfolio { width: min(100%, 760px); margin: 0 auto; }
     .portfolio > h2 { text-align: center; font-size: var(--title-size); }
     .portfolio > h2 + .p-group, .gallery > h2 + .p-group { margin-top: 1.1rem; }
     .gallery .p-group { scroll-margin-top: 1rem; }
@@ -45,7 +45,7 @@
     @media (max-width: 599px) { .tile figcaption { font-size: .8rem; } }
 
     /* ---------- the Gallery (moved here from the zines page): one drawing at a time, floating in space ---------- */
-    .gallery { width: min(100%, 760px); margin: 0 auto; scroll-margin-top: 1rem; }
+    .gallery { width: min(100%, 760px); margin: 0 auto 2.6rem; scroll-margin-top: 1rem; }
     .gallery > h2 { text-align: center; font-size: var(--title-size); }
     .gallery > .lede { margin-bottom: 1.6rem; text-align: center; }
     /* ---------- the reader ---------- */
@@ -227,7 +227,7 @@
     .shop-link a { color: var(--on-desk); text-underline-offset: 4px; text-decoration-color: var(--magenta); }
     /* Portfolio and Handmade Art sit a step below the GALLERY title */
     .portfolio > h2, .gallery > h2 { font-size: calc(var(--title-size) * .72); }
-    .portfolio { margin-top: 1.4rem; }
+    .gallery { margin-top: 1.4rem; }
   </style>
 </head>
 <body data-page="gallery">
@@ -244,6 +244,7 @@
       <li><a class="nav-link" href="gravy.html">Gravy Train</a></li>
       <li><a class="nav-link" href="tarot.html">Tarot</a></li>
       <li><a class="nav-link" href="bug.html">Bug of the Week</a></li>
+      <li><a class="nav-link" href="guestbook.html">Guestbook</a></li>
     </ul>
   </nav>
 </header>
@@ -252,68 +253,6 @@
   <header class="page-head">
     <h1 class="yolk-title">Gallery</h1>
   </header>
-
-  <section class="portfolio" aria-labelledby="portfolio-title">
-    <h2 id="portfolio-title" class="yolk-title">Portfolio</h2>
-
-    <div class="p-group" style="--accent: var(--hot); --accent-stock: var(--lilac)">
-      <h3>Business cards</h3>
-      <div class="reader deck" aria-label="Business cards viewer" data-gallery data-label="Business cards">
-        <ol class="pages" tabindex="0">
-        <li><figure class="tile paper" style="--stock: var(--sky)">
-          <div class="mat"><img class="card-img" src="assets/img/portfolio/card-emerald-city-beacon-front.webp" alt="Emerald City Beacon business card, front: Jude Evangeline, they/them, Executive Director, beside the beacon logo." width="900" height="541" loading="lazy" /></div>
-          <figcaption><b>Emerald City Beacon</b>Front</figcaption>
-        </figure></li>
-        <li><figure class="tile paper" style="--stock: var(--sky)">
-          <div class="mat"><img class="card-img" src="assets/img/portfolio/card-emerald-city-beacon-back.webp" alt="Emerald City Beacon business card, back: on black, the name in green, Bringing Resources into the Light in pink, a QR code and the web address." width="900" height="538" loading="lazy" /></div>
-          <figcaption><b>Emerald City Beacon</b>Back</figcaption>
-        </figure></li>
-        <li><figure class="tile paper" style="--stock: var(--butter)">
-          <div class="mat"><img class="card-img" src="assets/img/portfolio/card-third-eye-charms-front.webp" alt="Third Eye Charms business card, front: on black, the eye logo with the website and Instagram handle along the bottom." width="900" height="747" loading="lazy" /></div>
-          <figcaption><b>Third Eye Charms</b>Front</figcaption>
-        </figure></li>
-        <li><figure class="tile paper" style="--stock: var(--butter)">
-          <div class="mat"><img class="card-img" src="assets/img/portfolio/card-third-eye-charms-back.webp" alt="Third Eye Charms business card, back: a grid of sixteen eyes in different color rings on black." width="900" height="749" loading="lazy" /></div>
-          <figcaption><b>Third Eye Charms</b>Back</figcaption>
-        </figure></li>
-        </ol>
-        <div class="reader-ui" hidden>
-          <button class="turn prev" type="button" aria-label="Previous card">&larr;</button>
-          <p class="count" aria-live="polite"></p>
-          <button class="turn next" type="button" aria-label="Next card">&rarr;</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="p-group" style="--accent: var(--hot); --accent-stock: var(--butter)">
-      <h3>Logos</h3>
-      <div class="reader deck" aria-label="Logos viewer" data-gallery data-label="Logos">
-        <ol class="pages" tabindex="0">
-        <li><figure class="tile paper" style="--stock: var(--peach)">
-          <div class="mat"><img src="assets/img/portfolio/logo-third-eye-charms.webp" alt="Third Eye Charms logo: a big eye in green, pink and black, with THIRD EYE arched above and CHARMS below." width="686" height="812" loading="lazy" /></div>
-          <figcaption><b>Third Eye Charms</b></figcaption>
-        </figure></li>
-        <li><figure class="tile paper" style="--stock: var(--mint)">
-          <div class="mat"><img src="assets/img/portfolio/logo-joodlebug-ink.webp" alt="The Joodlebug mark: a smiling grub with glasses and antennae, drawn in black ink above the word Joodlebug in looping script." width="846" height="568" loading="lazy" /></div>
-          <figcaption><b>Joodlebug Ink</b></figcaption>
-        </figure></li>
-        <li><figure class="tile paper" style="--stock: var(--sky)">
-          <div class="mat"><img src="assets/img/portfolio/logo-emerald-city-beacon.webp" alt="Emerald City Beacon logo: a green and pink beacon, like a keyhole lit from inside, beside the name in green." width="914" height="285" loading="lazy" /></div>
-          <figcaption><b>Emerald City Beacon</b></figcaption>
-        </figure></li>
-        <li><figure class="tile paper" style="--stock: var(--lilac)">
-          <div class="mat"><img src="assets/img/portfolio/logo-3rd-interval.webp" alt="3rd Interval logo: the name in gold italic script beside a small gold music note, on near-black." width="1200" height="289" loading="lazy" /></div>
-          <figcaption><b>3rd Interval</b></figcaption>
-        </figure></li>
-        </ol>
-        <div class="reader-ui" hidden>
-          <button class="turn prev" type="button" aria-label="Previous logo">&larr;</button>
-          <p class="count" aria-live="polite"></p>
-          <button class="turn next" type="button" aria-label="Next logo">&rarr;</button>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <section class="gallery" id="handmade-art" aria-labelledby="handmade-art-title" style="--accent: var(--hot)">
     <h2 id="handmade-art-title" class="yolk-title">Handmade Art</h2>
@@ -378,6 +317,76 @@
     </div>
   </section>
 
+  <section class="portfolio" aria-labelledby="portfolio-title">
+    <h2 id="portfolio-title" class="yolk-title">Portfolio</h2>
+
+    <div class="p-group" style="--accent: var(--hot); --accent-stock: var(--lilac)">
+      <h3>Business cards</h3>
+      <div class="reader deck" aria-label="Business cards viewer" data-gallery data-label="Business cards">
+        <ol class="pages" tabindex="0">
+        <li><figure class="tile paper" style="--stock: var(--sky)">
+          <div class="mat"><img class="card-img" src="assets/img/portfolio/card-emerald-city-beacon-front.webp" alt="Emerald City Beacon business card, front: Jude Evangeline, they/them, Executive Director, beside the beacon logo." width="900" height="541" loading="lazy" /></div>
+          <figcaption><b>Emerald City Beacon</b>Front</figcaption>
+        </figure></li>
+        <li><figure class="tile paper" style="--stock: var(--sky)">
+          <div class="mat"><img class="card-img" src="assets/img/portfolio/card-emerald-city-beacon-back.webp" alt="Emerald City Beacon business card, back: on black, the name in green, Bringing Resources into the Light in pink, a QR code and the web address." width="900" height="538" loading="lazy" /></div>
+          <figcaption><b>Emerald City Beacon</b>Back</figcaption>
+        </figure></li>
+        <li><figure class="tile paper" style="--stock: var(--butter)">
+          <div class="mat"><img class="card-img" src="assets/img/portfolio/card-third-eye-charms-front.webp" alt="Third Eye Charms business card, front: on black, the eye logo with the website and Instagram handle along the bottom." width="900" height="747" loading="lazy" /></div>
+          <figcaption><b>Third Eye Charms</b>Front</figcaption>
+        </figure></li>
+        <li><figure class="tile paper" style="--stock: var(--butter)">
+          <div class="mat"><img class="card-img" src="assets/img/portfolio/card-third-eye-charms-back.webp" alt="Third Eye Charms business card, back: a grid of sixteen eyes in different color rings on black." width="900" height="749" loading="lazy" /></div>
+          <figcaption><b>Third Eye Charms</b>Back</figcaption>
+        </figure></li>
+        <li><figure class="tile paper" style="--stock: var(--lilac)">
+          <div class="mat"><img class="card-img" src="assets/img/portfolio/card-3rd-interval-front.webp" alt="3rd Interval business card, front: the name in gold italic serif on black." width="1024" height="608" loading="lazy" /></div>
+          <figcaption><b>3rd Interval</b>Front</figcaption>
+        </figure></li>
+        <li><figure class="tile paper" style="--stock: var(--lilac)">
+          <div class="mat"><img class="card-img" src="assets/img/portfolio/card-3rd-interval-back.webp" alt="3rd Interval business card, back: a white QR code on black above the web address, 3rdinterval.dev." width="1022" height="608" loading="lazy" /></div>
+          <figcaption><b>3rd Interval</b>Back</figcaption>
+        </figure></li>
+        </ol>
+        <div class="reader-ui" hidden>
+          <button class="turn prev" type="button" aria-label="Previous card">&larr;</button>
+          <p class="count" aria-live="polite"></p>
+          <button class="turn next" type="button" aria-label="Next card">&rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-group" style="--accent: var(--hot); --accent-stock: var(--butter)">
+      <h3>Logos</h3>
+      <div class="reader deck" aria-label="Logos viewer" data-gallery data-label="Logos">
+        <ol class="pages" tabindex="0">
+        <li><figure class="tile paper" style="--stock: var(--peach)">
+          <div class="mat"><img src="assets/img/portfolio/logo-third-eye-charms.webp" alt="Third Eye Charms logo: a big eye in green, pink and black, with THIRD EYE arched above and CHARMS below." width="686" height="812" loading="lazy" /></div>
+          <figcaption><b>Third Eye Charms</b></figcaption>
+        </figure></li>
+        <li><figure class="tile paper" style="--stock: var(--mint)">
+          <div class="mat"><img src="assets/img/portfolio/logo-joodlebug-ink.webp" alt="The Joodlebug mark: a smiling grub with glasses and antennae, drawn in black ink above the word Joodlebug in looping script." width="846" height="568" loading="lazy" /></div>
+          <figcaption><b>Joodlebug Ink</b></figcaption>
+        </figure></li>
+        <li><figure class="tile paper" style="--stock: var(--sky)">
+          <div class="mat"><img src="assets/img/portfolio/logo-emerald-city-beacon.webp" alt="Emerald City Beacon logo: a green and pink beacon, like a keyhole lit from inside, beside the name in green." width="914" height="285" loading="lazy" /></div>
+          <figcaption><b>Emerald City Beacon</b></figcaption>
+        </figure></li>
+        <li><figure class="tile paper" style="--stock: var(--lilac)">
+          <div class="mat"><img src="assets/img/portfolio/logo-3rd-interval.webp" alt="3rd Interval logo: the name in gold italic script beside a small gold music note, on near-black." width="1600" height="385" loading="lazy" /></div>
+          <figcaption><b>3rd Interval</b></figcaption>
+        </figure></li>
+        </ol>
+        <div class="reader-ui" hidden>
+          <button class="turn prev" type="button" aria-label="Previous logo">&larr;</button>
+          <p class="count" aria-live="polite"></p>
+          <button class="turn next" type="button" aria-label="Next logo">&rarr;</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
 </main>
 
 <footer class="site-foot ruled">
@@ -394,6 +403,7 @@
     <li><a href="gravy.html">Gravy Train</a></li>
     <li><a href="tarot.html">Tarot</a></li>
     <li><a href="bug.html">Bug of the Week</a></li>
+    <li><a href="guestbook.html">Guestbook</a></li>
   </ul>
 </footer>
 

@@ -10,16 +10,18 @@ Private clickable preview (owner-only until shared): https://claude.ai/artifact/
 
 ## The site
 
-Plain static HTML in `public/`, one shared stylesheet. No build step. Hosted on Cloudflare Workers static assets (`cloudflare.config.ts` + `wrangler.config.ts`); deploy with `npx cf deploy`.
+Plain static HTML in `public/`, one shared stylesheet. No build step. Hosted on Cloudflare Workers static assets (`cloudflare.config.ts` + `wrangler.config.ts`); deploy with `npx cf deploy`. The only server code is `src/worker.js`, the Guestbook (below); it runs only for requests that don't match a file.
 
 | Page | What it is |
 |---|---|
 | `index.html` | Quiet homepage: one eye in the dark, "are you there?", three nav links. The Emergence figure is hidden around the eye and shows where a light follows the pointer (drifts on its own when idle). |
 | `zines.html` | "Joodlebug Ink" in the nav. Alien Mode vol. 1 (7 pages, no back cover) and Emergence vol. 1 (8 pages) as page-flip readers, with jump links at the top. |
 | `records.html` | "Hall of Records" in the nav: the résumé page. Framed cards for Third Eye Charms, Joodlebug Ink, 3rd Interval (with site screenshots), Emerald City Beacon (with a screenshot of its site) and WHEEL. Replaced the old Wares page; `public/_redirects` sends `artifacts.html` here. |
-| `gallery.html` | "Gallery" in the nav (was "Archive"; `archive.html` and `/archive` 301 here via `_redirects`): a Portfolio of business cards (front and back as separate slides) and logos, each in a carousel, then Handmade Art (15 photos, `button-art-*.webp`, in the same one-at-a-time viewer, on a square stage), then the Drawings viewer (the old Gallery from the zine page; `zines.html#gallery` forwards here). Four button eyes sit here. |
+| `gallery.html` | "Gallery" in the nav (was "Archive"; `archive.html` and `/archive` 301 here via `_redirects`): Handmade Art first (Buttons: 15 photos, `button-art-*.webp`, in a one-at-a-time viewer on a square stage, with the Etsy link; then the Drawings viewer, the old Gallery from the zine page; `zines.html#gallery` forwards here), then a Portfolio of business cards (Emerald City Beacon, Third Eye Charms, 3rd Interval; front and back as separate slides) and logos, each in a carousel. Three button eyes sit here. |
 | `tuba.html` | Tuba's Corner: silly hell (flames, embers, pitchfork wallpaper, flaming halo, dangling eyeball) + Job 38:4 thought bubble. |
 | `bug.html` | Featured Bug (page heading still says "Bug of the Week"). Dogbane Beetle + archive scraps, incl. the Jade Faced Buffalo Beetle from Alien Mode. |
+| `guestbook.html` | Guestbook, last in the menu: visitors leave a name, an optional place, a note and an optional doodle. Notes wait until Jude shows them; Jude can reply under any note. |
+| `guestbook-admin.html` | Not linked anywhere (noindex): Jude signs in with the guestbook password to show, hide, reply to or delete notes. |
 | `art.html` | Redirect to `zines.html` so old links work. |
 
 - `public/assets/site.css`: palette (sampled from the zine paper colors), fonts (Courier Prime, Luckiest Guy, Josefin Sans), nav links, paper/sticker styles, footer, button-eye game styles.
@@ -34,11 +36,19 @@ The 42 photos from the Drive folder "Eyes" are in `public/assets/img/buttons/eye
 
 How the game works:
 - `SPOTS` is one line per button: `[page, selector, nth, x, y]`, with x and y as fractions of that element's box. Button *i* (id `b`*i*) is line *i*, and saved finds are stored by id, so move a button by editing its line and never reorder or delete lines.
-- Current split (27): Home 3, Hall of Records 4, Gallery 4, Zines 3, Tuba's Corner 3, Gravy Train 3, Tarot 3, Bug of the Week 4. The tin's per-page list is built from `SPOTS`, so it follows automatically.
+- Current split (27): Home 3, Hall of Records 4, Gallery 3, Zines 3, Tuba's Corner 3, Gravy Train 3, Tarot 3, Bug of the Week 3, Guestbook 2. The tin's per-page list is built from `SPOTS`, so it follows automatically.
 - If page markup changes, check that those selectors still match.
 - Progress is saved per visitor in `localStorage` (`judetopia.buttonEyes.v1`).
 - A pentatonic "pop" plays per find and a fanfare plays at the end. Collecting everything turns the cursor into a button eye.
 - The tin in the bottom-right corner shows the count, progress per page, a sound toggle, and a two-tap "start over".
+
+### Guestbook
+- `src/worker.js` answers `/api/guestbook` (GET shown notes, 24 at a time; POST a new note) and `/api/guestbook/admin…` (needs the password). The site's pages stay static files.
+- Notes live in a D1 database bound as `GUESTBOOK_DB` (`cloudflare.config.ts`, database `judetopia-guestbook`). The Worker creates its tables itself on first use, so there are no migrations to run.
+- The admin password is the secret `GUESTBOOK_PASSWORD`, set on the `judetopia` Worker in the Cloudflare dashboard (Settings → Variables and Secrets). Until it's set, the admin page says so and notes just wait.
+- Spam guards: a hidden field bots fill in, at most 3 notes an hour per visitor, at most 300 waiting notes, no more than one link per note, posts only from the site itself. Visitors are told apart by a hash of their IP address and the date; no addresses are stored. 8 wrong passwords lock the admin out for 15 minutes.
+- Doodles are stored as strokes on a 320×200 grid (8 inks, 3 pen sizes) and drawn back as SVG. The Worker checks them, so the inks and sizes in `src/worker.js` and `public/assets/guestbook.js` must match.
+- To try it locally: put `GUESTBOOK_PASSWORD=…` in `.dev.vars` (ignored by git) and run `npx cf dev`; local notes are kept in `.cloudflare/state`.
 
 ### Tuba photo (done)
 `public/assets/img/tuba-photo.webp` (900px, transparent) replaces the drawn `tuba.svg` in `tuba.html`. The halo sits over her ears and the eyeball hangs just past her raised paw. The photo sits low so the flames cover where it's cropped at the bottom. If the photo is swapped, retune `.halo` and `.lure`.
@@ -55,7 +65,7 @@ Both zines come from the owner's per-page PDFs in `~/Joodlebug Ink/zines/Zine_in
 - Every zine page `<img>` in `zines.html` has full alt text (the poem text for Emergence). Update it if a page changes.
 
 ## Checking changes
-- Serve locally with `npx serve public -p 3000` (or `npx cf dev`).
+- Serve locally with `npx serve public -p 3000`, or `npx cf dev` to include the Guestbook's Worker.
 - Screenshot at 1366×900 and 390×844 with Playwright. Chromium is preinstalled; launch with `chromium.launch()`.
 - Things that have broken before:
   - horizontal overflow on phones (`main` uses `overflow-x: clip`);
