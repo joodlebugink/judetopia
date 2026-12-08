@@ -41,7 +41,7 @@
     ['records', '[aria-labelledby="r4"] .r-photo', 0, .96, .97], // b18 3rd Interval collage (was on Zines)
     ['gallery', '#buttons h3 span', 0, 1.35, .5],      // b19 just right of the yellow Handmade Art heading (was on Logos)
     ['bug', '.fact', 0, .96, .88],                     // b20
-    ['gallery', '#handmade-art .reader-ui', 0, .84, .5], // b21 Handmade Art (was on Tarot)
+    ['gallery', '#buttons .tiles li', 7, .93, .9],     // b21 in the corner of the eighth button photo (was on Tarot, then the old arrows)
     ['records', '.contact', 0, .96, .14],              // b22 contact box (was on Tuba)
     ['gravy', '.land', 0, .603, .358],                 // b23 the sun's bullseye
     ['gravy', '.valley', 0, .09, .2],                  // b24 the sky
