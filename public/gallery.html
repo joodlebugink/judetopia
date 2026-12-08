@@ -222,6 +222,9 @@
     .deck .pages li[data-dir="back"] { animation: drift-back .6s cubic-bezier(.2, .8, .3, 1) both; }
     @media (max-width: 599px) { .reader.deck { --cap: 210px; } }
 
+    /* the Etsy shop, under the Buttons arrows */
+    .shop-link { margin-top: 1rem; text-align: center; font-weight: 600; font-size: .95rem; }
+    .shop-link a { color: var(--on-desk); text-underline-offset: 4px; text-decoration-color: var(--magenta); }
     /* Portfolio and Handmade Art sit a step below the GALLERY title */
     .portfolio > h2, .gallery > h2 { font-size: calc(var(--title-size) * .72); }
     .portfolio { margin-top: 1.4rem; }
@@ -343,6 +346,7 @@
           <button class="turn next" type="button" aria-label="Next piece">&rarr;</button>
         </div>
       </div>
+      <p class="shop-link"><a href="https://www.etsy.com/shop/ThirdEyeCharmsMD" rel="noopener" target="_blank">Visit the Etsy shop</a></p>
     </div>
 
     <div class="p-group" id="drawings" style="--accent-stock: var(--mint)">
