@@ -34,7 +34,7 @@ The 42 photos from the Drive folder "Eyes" are in `public/assets/img/buttons/eye
 
 How the game works:
 - `SPOTS` is one line per button: `[page, selector, nth, x, y]`, with x and y as fractions of that element's box. Button *i* (id `b`*i*) is line *i*, and saved finds are stored by id, so move a button by editing its line and never reorder or delete lines.
-- Current split (27): Home 3, Hall of Records 4, Gallery 4, Zines 3, Tuba's Corner 3, Gravy Train 3, Bug of the Week 4, Tarot 3. The tin's per-page list is built from `SPOTS`, so it follows automatically.
+- Current split (27): Home 3, Hall of Records 4, Gallery 4, Zines 3, Tuba's Corner 3, Gravy Train 3, Tarot 3, Bug of the Week 4. The tin's per-page list is built from `SPOTS`, so it follows automatically.
 - If page markup changes, check that those selectors still match.
 - Progress is saved per visitor in `localStorage` (`judetopia.buttonEyes.v1`).
 - A pentatonic "pop" plays per find and a fanfare plays at the end. Collecting everything turns the cursor into a button eye.

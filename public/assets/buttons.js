@@ -11,8 +11,8 @@
     zines: { name: 'Zines', href: 'zines.html' },
     tuba: { name: "Tuba's Corner", href: 'tuba.html' },
     gravy: { name: 'Gravy Train', href: 'gravy.html' },
-    bug: { name: 'Bug of the Week', href: 'bug.html' },
     tarot: { name: 'Tarot', href: 'tarot.html' },
+    bug: { name: 'Bug of the Week', href: 'bug.html' },
   };
 
   // One line per button eye: [page, selector, nth match, x, y]; x/y are fractions of that element's box.
