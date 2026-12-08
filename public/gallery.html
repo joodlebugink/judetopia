@@ -14,7 +14,6 @@
     .page-head { padding: 1.6rem 0 .2rem; text-align: center; }
     .page-head h1 { font-size: var(--title-size); }
     .lede { max-width: 36rem; margin: 1.1rem auto 0; font-size: 1rem; line-height: 1.6; color: var(--on-desk); }
-    .gallery > h2 + .p-group { margin-top: 1.1rem; }
     .gallery .p-group { scroll-margin-top: 1rem; }
     .p-group { margin-top: 1.8rem; }
     .p-group h3 {
@@ -26,7 +25,6 @@
 
     /* ---------- the Gallery (moved here from the zines page): one drawing at a time, floating in space ---------- */
     .gallery { width: min(100%, 760px); margin: 0 auto 2.6rem; scroll-margin-top: 1rem; }
-    .gallery > h2 { text-align: center; font-size: var(--title-size); }
     .gallery > .lede { margin-bottom: 1.6rem; text-align: center; }
     /* ---------- the reader ---------- */
     .reader { min-width: 0; }
@@ -194,8 +192,6 @@
     /* the Etsy shop, under the Buttons arrows */
     .shop-link { margin-top: 1rem; text-align: center; font-weight: 600; font-size: .95rem; }
     .shop-link a { color: var(--on-desk); text-underline-offset: 4px; text-decoration-color: var(--magenta); }
-    /* Handmade Art sits a step below the GALLERY title */
-    .gallery > h2 { font-size: calc(var(--title-size) * .72); }
     .gallery { margin-top: 1.4rem; margin-bottom: 0; } /* the last thing on the page: the footer sets the gap */
     /* the last arrows sit closer to the footer line */
     .site-foot { margin-top: 2rem; }
@@ -226,11 +222,9 @@
   </header>
 
   <section class="gallery" id="handmade-art" aria-labelledby="handmade-art-title" style="--accent: var(--hot)">
-    <h2 id="handmade-art-title" class="yolk-title">Handmade Art</h2>
-
     <div class="p-group" id="buttons" style="--accent-stock: var(--butter)">
-      <h3>Buttons</h3>
-      <div class="reader" aria-label="Buttons viewer" data-gallery data-label="Buttons">
+      <h3 id="handmade-art-title"><span>Handmade Art</span></h3>
+      <div class="reader" aria-label="Button Eyes viewer" data-gallery data-label="Button Eyes">
         <div class="stage">
           <ol class="pages" tabindex="0">
           <li><img src="assets/img/portfolio/button-art-frame-rainbow-gradient.webp" width="1265" height="1600" loading="lazy" alt="Button eyes in a rainbow gradient, green and yellow at the top running to red, pink and violet below." /></li>
