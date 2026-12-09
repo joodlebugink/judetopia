@@ -18,13 +18,13 @@
     .page-head h1 { font-size: var(--title-size); }
     .shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem 2rem; margin-top: 1.1rem; list-style: none; }
     .shelf a {
-      color: var(--on-desk);
+      color: var(--yolk); /* the same yellow as the small headings on the Gallery */
       font-weight: 700;
       text-decoration: underline solid var(--magenta);
       text-decoration-thickness: 4px;
       text-underline-offset: 7px;
     }
-    .shelf a:hover { color: var(--yolk); }
+    .shelf a:hover { color: var(--on-desk); }
 
     /* ---------- one zine: a short blurb, then the booklet ---------- */
     .zine {
@@ -34,7 +34,7 @@
     #zines { scroll-margin-top: 1rem; }
     .blurb { text-align: center; margin: 0 auto 2rem; max-width: 34rem; }
     .blurb h2 { font-size: clamp(1.6rem, 4vw, 2.5rem); } /* zine names sit a step below the ZINES title */
-    .blurb .vol { display: block; margin-top: .5rem; font-size: .74rem; color: var(--yolk); } /* the same yellow as the small headings on the Gallery */
+    .blurb .vol { display: block; margin-top: .5rem; font-size: .74rem; color: var(--on-desk-soft); }
     .blurb p { margin-top: .9rem; color: var(--on-desk-soft); }
 
     /* ---------- the reader ---------- */

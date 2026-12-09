@@ -13,6 +13,8 @@
   <style>
     .page-head { padding: 1.6rem 0 1.2rem; text-align: center; }
     .page-head h1 { font-size: var(--title-size); }
+    /* which week it is, under the title: the same yellow, letter-spaced capitals as the small headings on the Gallery */
+    .page-head .week-of { max-width: none; margin: .7rem auto 0; font-family: var(--f-thin); font-size: .85rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--yolk); }
 
     .feature {
       display: grid;
@@ -122,55 +124,61 @@
 <main class="wrap">
   <header class="page-head">
     <h1 class="yolk-title">Bug of the Week</h1>
+    <p class="week-of">Week of December 7</p>
   </header>
 
   <article class="feature paper shadowed boxed" style="--stock: var(--sky)">
     <figure class="beetle">
-      <img src="assets/img/bugs/io-moth.webp" alt="A female Io moth resting on a green leaf, rusty-pink wings spread to show two big eyespots, each a dark blue pupil ringed in black and bright yellow." width="708" height="472" />
-      <figcaption class="credit">Photo: <a href="https://www.insectimages.org/browse/image/3227041">Ronald F. Billings, Texas A&amp;M Forest Service, Bugwood.org</a> &middot; <a href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0</a></figcaption>
+      <img src="assets/img/bugs/eyed-click-beetle.webp" alt="An eyed click beetle on a bare twig, seen from above: a long black beetle flecked with silvery white, with two big round black eyespots ringed in white on the front of its body." width="768" height="512" />
+      <figcaption class="credit">Photo: <a href="https://www.insectimages.org/browse/image/0014084">Gerald J. Lenhard, Louisiana State University, Bugwood.org</a> &middot; <a href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0</a></figcaption>
     </figure>
     <div>
       <p class="thin">featured this week</p>
-      <h2 class="bug-name">Io Moth</h2>
-      <p class="bug-sci">Automeris io</p>
-      <p class="bug-desc">At rest, the Io Moth looks like a plain, dead leaf. Poke it, and it flings open its front wings to flash two enormous eyes on its hind wings: dark blue pupils ringed in black and bright yellow, staring right back at whatever wanted to eat it. Males are butter-yellow and females are rusty pink. The grown-up moths have no working mouths and never eat, living just a week or two to find a mate.</p>
+      <h2 class="bug-name">Eyed Click Beetle</h2>
+      <p class="bug-sci">Alaus oculatus</p>
+      <p class="bug-desc">Two huge, white-rimmed eyes stare out from the back of the Eyed Click Beetle, but they can&rsquo;t see a thing. They&rsquo;re painted-on fakes, there to make birds and other hungry animals think twice; its real eyes are tiny ones on its head. Almost two inches long and flecked all over with silvery white, it spends its early life as a long larva in rotting logs, hunting the grubs of other beetles.</p>
       <aside class="fact paper" style="--stock: var(--butter)">
         <strong>Fun fact</strong>
-        Young Io caterpillars travel together in single-file lines, nose to tail, like a tiny spiky parade. Look but don&rsquo;t touch: their green spines sting like nettles.
+        Flip it on its back and it won&rsquo;t stay there. It arches, hooks a spine on its chest into a notch, then lets go with a loud <em>click</em> that flings it into the air, sometimes several inches high, until it lands right side up.
       </aside>
     </div>
   </article>
 
   <h2 class="thin archive-label">previous bugs</h2>
   <ul class="archive">
+    <li class="scrap paper boxed" style="--stock: var(--butter)">
+      <div class="a-photo"><img src="assets/img/bugs/io-moth.webp" alt="A female Io moth resting on a green leaf, rusty-pink wings spread to show two big eyespots, each a dark blue pupil ringed in black and bright yellow." width="708" height="472" loading="lazy" /></div>
+      <p class="a-name">Io Moth</p><p class="a-sci">Automeris io</p><p class="a-date">Week of November 30</p>
+      <p class="credit">Photo: <a href="https://www.insectimages.org/browse/image/3227041">Ronald F. Billings, Texas A&amp;M Forest Service, Bugwood.org</a> &middot; <a href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0</a></p>
+    </li>
     <li class="scrap paper boxed" style="--stock: var(--peach)">
       <div class="a-photo"><img src="assets/img/bugs/hickory-horned-devil.webp" alt="A hickory horned devil caterpillar on a branch: a fat pale-green body with black spots and a crown of long orange horns tipped in black." width="675" height="540" loading="lazy" /></div>
-      <p class="a-name">Hickory Horned Devil</p><p class="a-sci">Citheronia regalis</p><p class="a-date">Week of November 30</p>
+      <p class="a-name">Hickory Horned Devil</p><p class="a-sci">Citheronia regalis</p><p class="a-date">Week of November 23</p>
       <p class="credit">Photo: <a href="https://www.insectimages.org/browse/image/5482800">Johnny N. Dell, Bugwood.org</a> &middot; <a href="https://creativecommons.org/licenses/by-nc/3.0/us/">CC BY-NC 3.0</a></p>
     </li>
     <li class="scrap paper boxed" style="--stock: var(--leaf)">
       <div class="a-photo"><img src="assets/img/bugs/dogbane-beetle.webp" alt="A dogbane beetle on a leaf, its shell shimmering green, copper and violet." width="760" height="508" loading="lazy" /></div>
-      <p class="a-name">Dogbane Beetle</p><p class="a-sci">Chrysochus auratus</p><p class="a-date">Week of November 23</p>
+      <p class="a-name">Dogbane Beetle</p><p class="a-sci">Chrysochus auratus</p><p class="a-date">Week of November 16</p>
       <p class="credit">Photo: <a href="https://www.insectimages.org/browse/image/2158024">David Cappaert, Bugwood.org</a> &middot; <a href="https://creativecommons.org/licenses/by-nc/3.0/us/">CC BY-NC 3.0</a></p>
     </li>
     <li class="scrap paper boxed" style="--stock: var(--powder)">
       <div class="a-photo"><img src="assets/img/bugs/six-spotted-tiger-beetle.webp" alt="A metallic green six-spotted tiger beetle on sandy ground, biting into a green caterpillar." width="520" height="365" loading="lazy" /></div>
-      <p class="a-name">Six-spotted Tiger Beetle</p><p class="a-sci">Cicindela sexguttata</p><p class="a-date">Week of November 16</p>
+      <p class="a-name">Six-spotted Tiger Beetle</p><p class="a-sci">Cicindela sexguttata</p><p class="a-date">Week of November 9</p>
       <p class="credit">Photo: <a href="https://www.insectimages.org/browse/image/5255033">David Cappaert, Bugwood.org</a> &middot; <a href="https://creativecommons.org/licenses/by-nc/3.0/us/">CC BY-NC 3.0</a></p>
     </li>
     <li class="scrap paper boxed" style="--stock: var(--salmon)">
       <div class="a-photo"><img src="assets/img/bugs/rosy-maple-moth.webp" alt="A fuzzy rosy maple moth, pink wings and a yellow body, perched on a twig." width="520" height="326" loading="lazy" /></div>
-      <p class="a-name">Rosy Maple Moth</p><p class="a-sci">Dryocampa rubicunda</p><p class="a-date">Week of November 9</p>
+      <p class="a-name">Rosy Maple Moth</p><p class="a-sci">Dryocampa rubicunda</p><p class="a-date">Week of November 2</p>
       <p class="credit">Photo: <a href="https://www.insectimages.org/browse/image/1453319">Sturgis McKeever, Georgia Southern University, Bugwood.org</a> &middot; <a href="https://creativecommons.org/licenses/by-nc/3.0/us/">CC BY-NC 3.0</a></p>
     </li>
     <li class="scrap paper boxed" style="--stock: var(--peach)">
       <div class="a-photo"><img src="assets/img/bugs/velvet-ant.webp" alt="A velvet ant, fuzzy red and black, walking across a leaf." width="520" height="432" loading="lazy" /></div>
-      <p class="a-name">Velvet Ant</p><p class="a-sci">Dasymutilla occidentalis</p><p class="a-date">Week of November 2</p>
+      <p class="a-name">Velvet Ant</p><p class="a-sci">Dasymutilla occidentalis</p><p class="a-date">Week of October 26</p>
       <p class="credit">Photo: <a href="https://www.insectimages.org/browse/image/5387778">Johnny N. Dell, Bugwood.org</a> &middot; <a href="https://creativecommons.org/licenses/by-nc/3.0/us/">CC BY-NC 3.0</a></p>
     </li>
     <li class="scrap paper boxed" style="--stock: var(--leaf)">
       <div class="a-photo"><img src="assets/img/bugs/glowworm-beetle.webp" alt="A male glowworm beetle with orange legs and big feathery antennae." width="520" height="326" loading="lazy" /></div>
-      <p class="a-name">Glowworm Beetle</p><p class="a-sci">Phengodidae sp.</p><p class="a-date">Week of October 26</p>
+      <p class="a-name">Glowworm Beetle</p><p class="a-sci">Phengodidae sp.</p><p class="a-date">Week of October 19</p>
       <p class="credit">Photo: <a href="https://www.insectimages.org/browse/image/1453726">Sturgis McKeever, Georgia Southern University, Bugwood.org</a> &middot; <a href="https://creativecommons.org/licenses/by-nc/3.0/us/">CC BY-NC 3.0</a></p>
     </li>
   </ul>
