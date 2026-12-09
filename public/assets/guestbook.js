@@ -10,9 +10,14 @@
     ['Green', '#3fb34a'], ['Red', '#d8282c'], ['Orange', '#ff8a1f'], ['Yellow', '#ffd21f'],
     ['Teal', '#12b5b0'], ['Brown', '#8a5a2b'],
     ['Eraser', '#fffdf8'], // paints in the pad's paper color, the same paper the doodles are shown on
+    ['Lavender', '#b98cff'], ['Gray', '#8a8291'], ['Light pink', '#ffa3d1'], ['Sky blue', '#7cc8ff'],
+    ['Lime', '#a6e03c'], ['Navy', '#1f2f7a'], ['White', '#ffffff'], ['Maroon', '#7d1d3f'],
   ];
   // saved doodles store each ink by its place in this list: never reorder or remove, only add at the end (and raise INKS in src/worker.js)
   const ERASER = INKS.findIndex(([name]) => name === 'Eraser');
+  // on the pad the colors come first, in list order, and the eraser last
+  const PAD_INKS = [...INKS.keys()].filter(i => i !== ERASER).concat(ERASER);
+  const ERASER_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 3.4 21 9.8 11.8 19H6.9l-3.6-3.6a1.6 1.6 0 0 1 0-2.3z" fill="#ff8fc4"/><path d="M8.2 8.6 15.4 15.8 11.8 19H6.9l-3.6-3.6a1.6 1.6 0 0 1 0-2.3z" fill="#7fb4ff"/><path d="M14.6 3.4 21 9.8 11.8 19H6.9l-3.6-3.6a1.6 1.6 0 0 1 0-2.3zM8.2 8.6l7.2 7.2M11.8 19H21" fill="none" stroke="#1b1420" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>';
   const PENS = [['Thin', 3], ['Medium', 6], ['Thick', 12]];
   const MAX_POINTS = 6000;
   const STOCKS = ['lilac', 'sky', 'mint', 'peach', 'pink', 'aqua', 'butter', 'salmon', 'leaf', 'powder'];
@@ -117,10 +122,16 @@
       });
       sync();
     };
-    radios($('.inks', fieldset), INKS, i => i === ink, i => { ink = i; canvas.classList.toggle('erasing', i === ERASER); }, (name, color) => {
-      const b = el('button', { className: name === 'Eraser' ? 'ink-dot eraser' : 'ink-dot' });
-      b.style.setProperty('--c', color);
-      if (name === 'Eraser') b.title = 'Eraser';
+    radios($('.inks', fieldset), PAD_INKS.map(i => [INKS[i][0], i]), (k, i) => i === ink, (k, i) => { ink = i; canvas.classList.toggle('erasing', i === ERASER); }, (name, i) => {
+      if (i === ERASER) {
+        // a labeled button with a drawing of an eraser, so it reads as one at a glance
+        const b = el('button', { className: 'ink-dot eraser', title: 'Eraser' });
+        b.innerHTML = ERASER_ICON;
+        b.append(el('span', { textContent: 'Eraser' }));
+        return b;
+      }
+      const b = el('button', { className: 'ink-dot' });
+      b.style.setProperty('--c', INKS[i][1]);
       return b;
     });
     radios($('.pens', fieldset), PENS, (i, size) => size === pen, (i, size) => { pen = size; }, (name, size) => {

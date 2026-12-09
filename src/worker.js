@@ -20,7 +20,7 @@ const MAX_PENDING = 300; // stop taking notes if this many are waiting, so a flo
 // the doodle pad: a 320 by 200 grid, these inks and these pen sizes
 const PAD_W = 320;
 const PAD_H = 200;
-const INKS = 11; // how many inks public/assets/guestbook.js lists (10 colors and the eraser)
+const INKS = 19; // how many inks public/assets/guestbook.js lists (18 colors and the eraser)
 const PENS = [3, 6, 12];
 const MAX_STROKES = 300;
 const MAX_POINTS = 6000;

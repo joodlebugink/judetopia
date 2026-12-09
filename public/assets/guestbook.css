@@ -45,9 +45,39 @@
   aspect-ratio: 8 / 5;
 }
 .pad canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
-.pad-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-top: .6rem; }
-.inks, .pens, .pad-acts { display: flex; flex-wrap: wrap; gap: .35rem; }
-.pad-acts { margin-left: auto; }
+/* the tools under the pad, centered: the pen sizes stacked on the left, the inks in the
+   middle (rows of nine with the Eraser as a bar underneath), Undo and Clear stacked on the
+   right. On a narrow pad there isn't room for all three across, so the inks go in rows of
+   six and Undo and Clear sit side by side underneath. */
+.pad { container-type: inline-size; }
+.pad-tools {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  grid-template-areas: "pens inks acts";
+  justify-content: center;
+  align-items: center;
+  gap: .8rem 1.1rem;
+  margin-top: .7rem;
+}
+.pens { grid-area: pens; align-self: start; display: flex; flex-direction: column; gap: .55rem; } /* the thin pen starts level with the first row of colors */
+.pad-acts { grid-area: acts; align-self: start; display: flex; flex-direction: column; gap: .45rem; } /* Undo starts level with the first row of colors */
+.inks {
+  grid-area: inks;
+  display: grid;
+  grid-template-columns: repeat(9, 30px);
+  gap: .55rem;
+}
+.inks .eraser { grid-column: 1 / -1; justify-content: center; }
+@container (max-width: 479px) { /* pens, nine across and Undo/Clear need about 475px */
+  .pad-tools { grid-template-columns: auto auto; grid-template-areas: "pens inks" "acts acts"; }
+  .inks { grid-template-columns: repeat(6, 30px); }
+  .pad-acts { flex-direction: row; justify-content: center; }
+}
+@container (max-width: 270px) {
+  .pad-tools { column-gap: .6rem; }
+  .inks { grid-template-columns: repeat(6, 27px); gap: .4rem; }
+  .inks .ink-dot:not(.eraser) { width: 27px; height: 27px; }
+}
 .ink-dot, .pen-dot {
   width: 30px;
   height: 30px;
@@ -58,14 +88,23 @@
   background: var(--bone);
 }
 .ink-dot { background: var(--c); }
-/* the eraser: a pink-and-blue rubber eraser on the paper color */
+/* the eraser: a labeled pill with a drawing of a pink-and-blue rubber eraser */
 .ink-dot.eraser {
-  background:
-    linear-gradient(135deg, transparent 34%, var(--edge) 34% 37%, #ff8fc4 37% 56%, var(--edge) 56% 59%, #7fb4ff 59% 77%, var(--edge) 77% 80%, transparent 80%) center / 100% 46% no-repeat,
-    var(--c);
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  padding: 0 .7rem 0 .45rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: .82rem;
+  color: var(--ink);
+  background: var(--bone);
 }
-.pad canvas.erasing { cursor: cell; }
+.ink-dot.eraser svg { width: 20px; height: 20px; flex: none; }
+.ink-dot.eraser:hover { background: var(--butter); }
 .pen-dot i { display: block; width: var(--s); height: var(--s); border-radius: 50%; background: var(--ink); }
+.pad canvas.erasing { cursor: cell; }
 .ink-dot[aria-checked="true"], .pen-dot[aria-checked="true"] { box-shadow: 0 0 0 3px #fffdf8, 0 0 0 6px var(--violet); }
 .chip-btn {
   padding: .3rem .85rem;
@@ -166,7 +205,6 @@
 
 @media (max-width: 560px) {
   .fields { grid-template-columns: 1fr; }
-  .pad-acts { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .note { rotate: none; }
