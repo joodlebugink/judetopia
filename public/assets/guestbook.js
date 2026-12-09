@@ -280,6 +280,9 @@
     const KEY = 'judetopia.admin';
     const gate = $('.gate');
     const desk = $('.desk');
+    const choices = $('.choices');
+    const title = $('.page-head h1');
+    const lede = $('.page-head .lede');
     const list = $('.admin-notes');
     const tabs = $('.tabs');
     const gateStatus = $('.status', gate);
@@ -292,7 +295,10 @@
       sessionStorage.removeItem(KEY);
       password = null;
       desk.hidden = true;
+      choices.hidden = true;
       gate.hidden = false;
+      if (location.hash) history.replaceState(null, '', location.pathname);
+      route();
       gateStatus.textContent = why;
       gateStatus.className = 'status bad';
       gate.elements.password.focus();
@@ -363,12 +369,33 @@
         sessionStorage.setItem(KEY, password);
         try { localStorage.setItem('judetopia.me', '1'); } catch {} // the visitor counter skips Jude's own visits from this browser
         gate.hidden = true;
-        desk.hidden = false;
+        const waiting = notes.filter(n => n.status === 'pending').length;
+        const count = $('.choice-count');
+        count.textContent = waiting ? `${waiting} new` : 'All caught up';
+        count.classList.toggle('new', waiting > 0);
+        count.hidden = false;
+        route();
         render();
       } catch (err) {
         signOut(err.message);
       }
     };
+
+    // the choice of pages (/admin/), or the notes (/admin/#notes)
+    function route() {
+      const signedIn = !!password && gate.hidden;
+      const onNotes = signedIn && location.hash === '#notes';
+      choices.hidden = !signedIn || onNotes;
+      desk.hidden = !onNotes;
+      title.textContent = onNotes ? 'Guestbook notes' : 'Hi, Jude!';
+      lede.replaceChildren(...(onNotes
+        ? ['New notes wait here until you show them on the ', el('a', { href: '/guestbook.html', textContent: 'Guestbook' }), '.']
+        : [signedIn ? 'What would you like to look at?' : 'Sign in to see your Guestbook notes and visitors.']));
+      document.title = `${onNotes ? 'Guestbook notes' : 'Admin'} — Judetopia`;
+    }
+    addEventListener('popstate', route);
+    addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
+    $('.back').addEventListener('click', e => { e.preventDefault(); history.pushState(null, '', location.pathname); route(); });
 
     gate.addEventListener('submit', e => {
       e.preventDefault();
@@ -379,6 +406,7 @@
       open();
     });
     $('.signout').addEventListener('click', () => signOut());
+    route();
     if (password) open();
   }
 })();
