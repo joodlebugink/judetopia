@@ -8,7 +8,11 @@
   const INKS = [
     ['Black', '#1b1420'], ['Pink', '#e0258f'], ['Purple', '#8b2cff'], ['Blue', '#2f7fe0'],
     ['Green', '#3fb34a'], ['Red', '#d8282c'], ['Orange', '#ff8a1f'], ['Yellow', '#ffd21f'],
+    ['Teal', '#12b5b0'], ['Brown', '#8a5a2b'],
+    ['Eraser', '#fffdf8'], // paints in the pad's paper color, the same paper the doodles are shown on
   ];
+  // saved doodles store each ink by its place in this list: never reorder or remove, only add at the end (and raise INKS in src/worker.js)
+  const ERASER = INKS.findIndex(([name]) => name === 'Eraser');
   const PENS = [['Thin', 3], ['Medium', 6], ['Thick', 12]];
   const MAX_POINTS = 6000;
   const STOCKS = ['lilac', 'sky', 'mint', 'peach', 'pink', 'aqua', 'butter', 'salmon', 'leaf', 'powder'];
@@ -113,9 +117,10 @@
       });
       sync();
     };
-    radios($('.inks', fieldset), INKS, i => i === ink, i => { ink = i; }, (name, color) => {
-      const b = el('button', { className: 'ink-dot' });
+    radios($('.inks', fieldset), INKS, i => i === ink, i => { ink = i; canvas.classList.toggle('erasing', i === ERASER); }, (name, color) => {
+      const b = el('button', { className: name === 'Eraser' ? 'ink-dot eraser' : 'ink-dot' });
       b.style.setProperty('--c', color);
+      if (name === 'Eraser') b.title = 'Eraser';
       return b;
     });
     radios($('.pens', fieldset), PENS, (i, size) => size === pen, (i, size) => { pen = size; }, (name, size) => {
@@ -176,7 +181,8 @@
     draw();
 
     return {
-      value: () => (strokes.length ? { s: strokes.map(s => s.slice()) } : null),
+      // a pad with nothing but eraser strokes on it is blank, so it sends no doodle
+      value: () => (strokes.some(s => s[0] !== ERASER) ? { s: strokes.map(s => s.slice()) } : null),
       reset: () => clear.click(),
     };
   }

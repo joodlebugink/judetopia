@@ -58,6 +58,13 @@
   background: var(--bone);
 }
 .ink-dot { background: var(--c); }
+/* the eraser: a pink-and-blue rubber eraser on the paper color */
+.ink-dot.eraser {
+  background:
+    linear-gradient(135deg, transparent 34%, var(--edge) 34% 37%, #ff8fc4 37% 56%, var(--edge) 56% 59%, #7fb4ff 59% 77%, var(--edge) 77% 80%, transparent 80%) center / 100% 46% no-repeat,
+    var(--c);
+}
+.pad canvas.erasing { cursor: cell; }
 .pen-dot i { display: block; width: var(--s); height: var(--s); border-radius: 50%; background: var(--ink); }
 .ink-dot[aria-checked="true"], .pen-dot[aria-checked="true"] { box-shadow: 0 0 0 3px #fffdf8, 0 0 0 6px var(--violet); }
 .chip-btn {

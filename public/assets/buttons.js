@@ -245,7 +245,7 @@
   const finish = () => {
     fanfare();
     open(true);
-    say('Every single button eye. Tuba is impressed.', 6000);
+    say('Every single button eye. Tuba is impressed. Your cursor has now changed. Congratulations!', 8000);
     if (still) return;
     const t = tin.getBoundingClientRect();
     for (let k = 0; k < 18; k++) {
