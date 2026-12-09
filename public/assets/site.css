@@ -323,8 +323,10 @@ main { flex: 1; overflow-x: clip; }
 .page-head { padding: 2.5rem 0 1.5rem; }
 .page-head h1 { font-size: clamp(3rem, 11vw, 7rem); }
 /* pull each page's big title up under the menu: about 27px from the menu to the title's
-   capitals at every size, the same as from ZINES down to its Alien Mode / Emergence links */
+   capitals at every size */
 .page-head > h1.yolk-title { margin-top: calc(-18.63px - .0692em); }
+/* yellow text everywhere is set like the zine links on the Zines page: the body font, bold, 1rem, normal case */
+.yolk-line { font-family: var(--f-type); font-size: 1rem; font-weight: 700; color: var(--yolk); }
 .page-head p {
   max-width: 34rem;
   margin-top: 1rem;
