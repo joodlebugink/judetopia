@@ -75,6 +75,7 @@ Both zines come from the owner's per-page PDFs in `~/Joodlebug Ink/zines/Zine_in
 
 ## Visitor counter
 - Every page loads `assets/visit.js`, which posts each page view to `/api/visit` (src/worker.js) after the page has been on screen ~1.5s. No cookies; the Worker stores a daily-changing hashed visitor code, never IP addresses. Rows live in D1 table `stats_views` (bots turned away are tallied in `stats_screened`); rows older than ~400 days are pruned.
+- Each visit's first page also stores its city, region and country (Cloudflare's guess from the connection; no IP is kept). Finding every button eye sends one `{hunt: 'done'}` post (buttons.js fires `judetopia:hunt-done`, visit.js sends it), stored once per visitor per day in `stats_hunts` and shown as "Eye hunt winners".
 - Bots are screened by: `navigator.webdriver`, bot-like user agents, missing Accept-Language, cloud/data-center networks, and >300 views per visitor per day.
 - Jude sees the numbers at `/admin/visitors.html` (same password as `/admin/`). Signing in to either admin page stops that browser's own visits from being counted.
 - Instagram doesn't say whether a tap came from a story or the bio, so use the short links: `judetopia.com/story` on stories and `judetopia.com/bio` in the bio. Any link ending in `?src=word` is counted under that word.

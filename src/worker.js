@@ -62,8 +62,27 @@ function setup(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS stats_views_by_visitor ON stats_views (visitor, day)'),
     // views the counter turned away as bots, counted by day and reason
     db.prepare('CREATE TABLE IF NOT EXISTS stats_screened (day TEXT NOT NULL, reason TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, reason))'),
-  ]).catch(err => { ready = null; throw err; });
+    // people who found every button eye: one row per visitor per day
+    db.prepare('CREATE TABLE IF NOT EXISTS stats_hunts (day TEXT NOT NULL, visitor TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (day, visitor))'),
+  ])
+    // added after stats_views was first made: the city each visit came from (Cloudflare's guess from the connection)
+    .then(() => addColumns(db, 'stats_views', ['city TEXT', 'region TEXT', 'country TEXT']))
+    .catch(err => { ready = null; throw err; });
   return ready;
+}
+
+// Adds any columns a table is missing (tables made before the column existed)
+async function addColumns(db, table, columns) {
+  const { results } = await db.prepare(`PRAGMA table_info(${table})`).all();
+  const have = new Set(results.map(c => c.name));
+  for (const col of columns) {
+    if (have.has(col.split(' ')[0])) continue;
+    try {
+      await db.prepare(`ALTER TABLE ${table} ADD COLUMN ${col}`).run();
+    } catch (err) {
+      if (!/duplicate column/i.test(String(err?.message))) throw err; // another request added it first
+    }
+  }
 }
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
@@ -283,14 +302,24 @@ async function countVisit(request, env) {
     return new Response(null, { status: 204 });
   }
 
+  // someone found every button eye (sent once, by assets/visit.js, when the hunt is finished)
+  if (body.hunt === 'done') {
+    await db.prepare('INSERT OR IGNORE INTO stats_hunts (day, visitor, at) VALUES (?1, ?2, ?3)').bind(day, visitor, now).run();
+    return new Response(null, { status: 204 });
+  }
+
   const path = clean(body.path, 120, true) || '/';
   const entry = body.first === true ? 1 : 0;
   let source = null, refHost = null;
   if (entry) ({ source, refHost } = whereFrom(body.ref, body.tag, agent, new URL(request.url).hostname));
   const device = /iPad|Tablet/i.test(agent) ? 'tablet' : /Mobi|Android|iPhone/i.test(agent) ? 'phone' : 'computer';
+  // the city, for the first page of a visit: Cloudflare's guess from the connection (a VPN or iCloud Private Relay moves it)
+  const cf = request.cf ?? {};
+  const place = text => (typeof text === 'string' && text.trim() ? text.trim().slice(0, 60) : null);
+  const [city, region, country] = entry ? [place(cf.city), place(cf.regionCode ?? cf.region), place(cf.country)] : [null, null, null];
   await db.prepare(
-    'INSERT INTO stats_views (day, at, visitor, path, entry, source, ref_host, device) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)'
-  ).bind(day, now, visitor, path.slice(0, 120), entry, source, refHost, device).run();
+    'INSERT INTO stats_views (day, at, visitor, path, entry, source, ref_host, device, city, region, country) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)'
+  ).bind(day, now, visitor, path.slice(0, 120), entry, source, refHost, device, city, region, country).run();
 
   // now and then, let go of views older than a little over a year
   if (Math.random() < 0.01) {
@@ -298,6 +327,7 @@ async function countVisit(request, env) {
     await db.batch([
       db.prepare('DELETE FROM stats_views WHERE day < ?1').bind(old),
       db.prepare('DELETE FROM stats_screened WHERE day < ?1').bind(old),
+      db.prepare('DELETE FROM stats_hunts WHERE day < ?1').bind(old),
     ]);
   }
   return new Response(null, { status: 204 });
@@ -332,7 +362,7 @@ async function visitNumbers(db, url) {
   const from = baltimoreDay(now - (days - 1) * 864e5);
   const today = baltimoreDay(now);
   const q = (sql, ...args) => db.prepare(sql).bind(from, ...args);
-  const [daily, sources, sites, pages, devices, screened, todayRow] = await db.batch([
+  const [daily, sources, sites, pages, devices, screened, todayRow, places, hunts] = await db.batch([
     q(`SELECT day, COUNT(DISTINCT visitor) AS visitors, SUM(entry) AS visits, COUNT(*) AS views
        FROM stats_views WHERE day >= ?1 GROUP BY day ORDER BY day`),
     q(`SELECT source, COUNT(*) AS visits FROM stats_views WHERE day >= ?1 AND entry = 1 GROUP BY source ORDER BY visits DESC`),
@@ -342,6 +372,9 @@ async function visitNumbers(db, url) {
     q(`SELECT device, COUNT(*) AS visits FROM stats_views WHERE day >= ?1 AND entry = 1 GROUP BY device ORDER BY visits DESC`),
     q(`SELECT reason, SUM(n) AS n FROM stats_screened WHERE day >= ?1 GROUP BY reason ORDER BY n DESC`),
     db.prepare(`SELECT COUNT(DISTINCT visitor) AS visitors, SUM(entry) AS visits, COUNT(*) AS views FROM stats_views WHERE day = ?1`).bind(today),
+    q(`SELECT city, region, country, COUNT(*) AS visits FROM stats_views WHERE day >= ?1 AND entry = 1 AND country IS NOT NULL
+       GROUP BY city, region, country ORDER BY visits DESC LIMIT 25`),
+    q(`SELECT COUNT(*) AS n FROM stats_hunts WHERE day >= ?1`),
   ]);
   return {
     days, from, today,
@@ -352,6 +385,8 @@ async function visitNumbers(db, url) {
     pages: pages.results,
     devices: devices.results,
     screened: screened.results,
+    places: places.results,
+    hunts: hunts.results[0]?.n ?? 0,
   };
 }
 

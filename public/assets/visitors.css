@@ -2,7 +2,7 @@
 .page-head .lede a { color: var(--on-desk); text-underline-offset: 4px; text-decoration-color: var(--magenta); margin-left: .35rem; }
 .stats { width: min(100%, 760px); margin: 0 auto; }
 
-.totals { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: .6rem; margin-bottom: 1.1rem; }
+.totals { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-bottom: 1.1rem; }
 .totals li { --stock: var(--lilac); padding: .7rem .8rem; color: var(--ink); text-align: center; }
 .totals li:first-child { --stock: var(--yolk); }
 .totals b { display: block; font-family: var(--f-loud); font-weight: 400; font-size: 1.7rem; line-height: 1.1; }

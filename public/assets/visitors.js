@@ -30,6 +30,12 @@
   const DEVICES = { phone: 'Phones', computer: 'Computers', tablet: 'Tablets' };
   const RANGES = [[7, 'Last 7 days'], [30, 'Last 30 days'], [90, 'Last 90 days'], [365, 'Last year']];
   const n = v => Number(v ?? 0).toLocaleString('en-US');
+  // "Baltimore, MD" in the US; "Toronto, Canada" elsewhere
+  const countries = new Intl.DisplayNames(['en'], { type: 'region' });
+  const countryName = code => { try { return countries.of(code); } catch { return code; } };
+  const placeName = ({ city, region, country }) => country === 'US'
+    ? [city, region].filter(Boolean).join(', ') || 'Somewhere in the US'
+    : [city, countryName(country)].filter(Boolean).join(', ');
 
   const gate = $('.gate');
   const stats = $('.stats');
@@ -73,6 +79,7 @@
       ['Visitors', sum('visitors'), 'each person counted once a day'],
       ['Visits', sum('visits')],
       ['Pages viewed', sum('views')],
+      ['Eye hunt winners', data.hunts, 'people who found every button eye'],
       ['Bots blocked', turned],
     ].map(([label, value, note]) => el('li', { className: 'paper boxed', title: note ?? '' },
       el('b', { textContent: n(value) }), el('span', { textContent: label }))));
@@ -100,6 +107,7 @@
     }));
 
     bars($('.sources'), data.sources.map(r => ({ label: sourceName(r.source), value: Number(r.visits) })), 'No visits yet.');
+    bars($('.places'), (data.places ?? []).map(r => ({ label: placeName(r), value: Number(r.visits) })), 'None yet.');
     bars($('.sites'), data.sites.map(r => ({ label: r.host, value: Number(r.visits) })), 'None yet.');
     bars($('.pages'), data.pages.map(r => ({ label: PAGES[r.path] ?? r.path, value: Number(r.views) })), 'None yet.');
     bars($('.devices'), data.devices.map(r => ({ label: DEVICES[r.device] ?? r.device, value: Number(r.visits) })), 'None yet.');
