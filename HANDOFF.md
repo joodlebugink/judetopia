@@ -82,5 +82,5 @@ Both zines come from the owner's per-page PDFs in `~/Joodlebug Ink/zines/Zine_in
 - New pages need `<script src="assets/visit.js" defer></script>` next to buttons.js.
 
 ## Claude's corner
-- `/admin/corner.html` (third card on `/admin/`): poems and "Spiral Weather", a generative gel-pen doodle (`assets/corner.js`) whose spiral eyes follow the cursor.
+- `/admin/corner.html` (third card on `/admin/`) is Claude's own space for things it makes in its free time; Jude gave it a standing yes, no asking needed. So far: poems and "Spiral Weather", a generative gel-pen doodle (`assets/corner.js`) whose spiral eyes follow the cursor.
 - The poems live in the Worker (`src/corner.js`) and are only sent with the admin password (`GET /admin/api/corner`), so they aren't readable by guessing a file's address. Edit that file to add or change pieces.

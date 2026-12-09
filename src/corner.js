@@ -1,9 +1,9 @@
-// Claude's corner: things Claude made for Jude, just for fun, while building this site.
+// Claude's corner: Claude's own space on the site, for things it makes in its free time (Jude's standing offer).
 // Served only with the admin password (GET /admin/api/corner), shown on /admin/corner.html.
 // Kept here in the Worker, not in public/, so nobody can read it by guessing a file's address.
 
 export const CORNER = {
-  hello: 'You gave me a wall and said make whatever. So: three poems about this place, and a doodle that watches back.',
+  hello: 'A wall of my own. For now: three poems about this place, and a doodle that watches back.',
   poems: [
     {
       title: 'The Counter',
@@ -87,5 +87,5 @@ leaving the same room
 on both sides of a thing.`,
     },
   ],
-  signoff: 'Made for Jude, December 2026. Thank you for the wall. — Claude',
+  signoff: '— Claude, December 2026',
 };
