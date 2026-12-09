@@ -1,8 +1,11 @@
-// judetopia.com's only server code: the Guestbook.
+// judetopia.com's only server code: the Guestbook and the visitor counter.
 // Everything else on the site is a static file in public/, served before this Worker runs.
-// The Worker only sees requests that don't match a file: the API routes below, and real 404s.
+// The Worker only sees requests that don't match a file: the routes below, and real 404s.
 //   /api/guestbook          visitors: GET shown notes, POST a new note
+//   /api/visit              every page: POST one page view (sent by assets/visit.js)
+//   /bio, /story            short links for Instagram: they open the homepage tagged with where the tap came from
 //   /admin/api/notes[/:id]  Jude, with the password: GET every note, POST an action on one
+//   /admin/api/visits       Jude, with the password: GET visitor numbers (shown on /admin/visitors.html)
 //
 // Notes are kept in the site's D1 database, judetopia-db (env.DB). It's meant to be shared by
 // future features, so every table is prefixed with what owns it: guestbook_…, admin_….
@@ -43,6 +46,22 @@ function setup(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS guestbook_notes_by_status ON guestbook_notes (status, id)'),
     db.prepare('CREATE INDEX IF NOT EXISTS guestbook_notes_by_visitor ON guestbook_notes (visitor, created_at)'),
     db.prepare('CREATE TABLE IF NOT EXISTS admin_sign_in_misses (visitor TEXT PRIMARY KEY, misses INTEGER NOT NULL, since INTEGER NOT NULL)'),
+    // the visitor counter: one row per page view. No IP addresses: "visitor" is a code that changes every day.
+    db.prepare(`CREATE TABLE IF NOT EXISTS stats_views (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      day TEXT NOT NULL,
+      at INTEGER NOT NULL,
+      visitor TEXT NOT NULL,
+      path TEXT NOT NULL,
+      entry INTEGER NOT NULL,
+      source TEXT,
+      ref_host TEXT,
+      device TEXT
+    )`),
+    db.prepare('CREATE INDEX IF NOT EXISTS stats_views_by_day ON stats_views (day)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS stats_views_by_visitor ON stats_views (visitor, day)'),
+    // views the counter turned away as bots, counted by day and reason
+    db.prepare('CREATE TABLE IF NOT EXISTS stats_screened (day TEXT NOT NULL, reason TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, reason))'),
   ]).catch(err => { ready = null; throw err; });
   return ready;
 }
@@ -57,14 +76,17 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '');
+    if (SHORT_LINKS[path]) return Response.redirect(`${url.origin}/?src=${SHORT_LINKS[path]}`, 302);
     const isPublic = path === '/api/guestbook';
-    const isAdmin = path === '/admin/api/notes' || path.startsWith('/admin/api/notes/');
-    if (!isPublic && !isAdmin) return new Response('Not found', { status: 404 });
+    const isVisit = path === '/api/visit';
+    const isAdmin = path === '/admin/api/notes' || path.startsWith('/admin/api/notes/') || path === '/admin/api/visits';
+    if (!isPublic && !isVisit && !isAdmin) return new Response('Not found', { status: 404 });
     if (!env.DB) return oops('The guestbook isn’t set up yet.', 503);
 
     try {
       await setup(env.DB);
-      if (isAdmin) return await admin(request, env, path);
+      if (isVisit) return await countVisit(request, env);
+      if (isAdmin) return await admin(request, env, path, url);
       if (request.method === 'GET') return await listApproved(env, url);
       if (request.method === 'POST') return await addNote(request, env);
       return oops('Method not allowed', 405);
@@ -139,7 +161,7 @@ async function addNote(request, env) {
 
 // ---------- Jude's side ----------
 
-async function admin(request, env, path) {
+async function admin(request, env, path, url) {
   if (!env.ADMIN_PASSWORD) return oops('The admin password hasn’t been set yet.', 503);
   if (request.method !== 'GET' && !sameSite(request)) return oops('Forbidden', 403);
 
@@ -161,6 +183,11 @@ async function admin(request, env, path) {
     return oops('Wrong password.', 401);
   }
   if (miss) await db.prepare('DELETE FROM admin_sign_in_misses WHERE visitor = ?1').bind(visitor).run();
+
+  if (path === '/admin/api/visits') {
+    if (request.method !== 'GET') return oops('Method not allowed', 405);
+    return json(await visitNumbers(db, url));
+  }
 
   if (path === '/admin/api/notes' && request.method === 'GET') {
     const { results } = await db.prepare(
@@ -200,6 +227,139 @@ async function admin(request, env, path) {
   return json({ ok: true });
 }
 
+// ---------- the visitor counter ----------
+// assets/visit.js, on every page, posts each page view here once the page has been open a moment.
+// Most bots never run scripts, so they never get this far; the checks below turn away most of the rest.
+
+// Short links to put on Instagram, so the counter can tell a story tap from a bio tap
+// (Instagram doesn't say which). Any link ending in ?src=word is counted under that word too.
+const SHORT_LINKS = { '/bio': 'bio', '/story': 'story' };
+const VIEWS_PER_DAY = 300; // per visitor; past this, views are counted as a flood and turned away
+const KEEP_DAYS = 400;
+
+// Cloud hosting networks (by ASN): people browse from homes and phones, not from these.
+// (Not Akamai, Cloudflare or Fastly: iCloud Private Relay users come through those.)
+const DATA_CENTERS = new Set([16509, 14618, 8987, 396982, 8075, 14061, 16276, 24940, 63949, 20473, 45102, 132203, 51167, 212238, 9009, 60068, 136787, 202425, 199524]);
+const BOT_AGENT = /bot|crawl|spider|slurp|scrape|fetch|preview|headless|phantom|puppeteer|playwright|selenium|lighthouse|pagespeed|gtmetrix|pingdom|uptime|monitor|facebookexternalhit|embedly|quora link|whatsapp|python|curl|wget|httpclient|okhttp|java\/|go-http|axios|node-fetch|libwww|perl|ruby|scrapy/i;
+
+const SEARCH = { google: 'google', bing: 'bing', duckduckgo: 'duckduckgo', 'search.yahoo': 'yahoo', ecosia: 'ecosia', 'search.brave': 'brave', yandex: 'yandex', baidu: 'baidu', startpage: 'startpage', 'kagi.com': 'kagi' };
+const SOCIAL = {
+  'instagram.com': 'instagram', 'facebook.com': 'facebook', 'fb.com': 'facebook', 'messenger.com': 'facebook',
+  'threads.net': 'threads', 'threads.com': 'threads', 'tiktok.com': 'tiktok', 't.co': 'x', 'x.com': 'x', 'twitter.com': 'x',
+  'reddit.com': 'reddit', 'pinterest.com': 'pinterest', 'pin.it': 'pinterest', 'linktr.ee': 'linktree', 'bsky.app': 'bluesky',
+  'youtube.com': 'youtube', 'etsy.com': 'etsy', 'tumblr.com': 'tumblr', 'discord.com': 'discord', 'linkedin.com': 'linkedin', 'lnkd.in': 'linkedin',
+};
+
+async function countVisit(request, env) {
+  if (request.method !== 'POST') return oops('Method not allowed', 405);
+  // only from the site's own pages (browsers always say where a post comes from)
+  const fromHere = request.headers.get('origin') === new URL(request.url).origin
+    || (!request.headers.get('origin') && request.headers.get('sec-fetch-site') === 'same-origin');
+  if (!fromHere) return new Response(null, { status: 204 });
+  const body = await readJson(request, 4 * 1024, true);
+  if (!body) return new Response(null, { status: 204 });
+
+  const db = env.DB;
+  const now = Date.now();
+  const day = baltimoreDay(now);
+  const agent = request.headers.get('user-agent') ?? '';
+  const asn = Number(request.cf?.asn ?? 0);
+  let reason = null;
+  if (!agent || BOT_AGENT.test(agent)) reason = 'says it’s a bot';
+  else if (!request.headers.get('accept-language')) reason = 'no browser language';
+  else if (DATA_CENTERS.has(asn)) reason = 'from a data center';
+  else if (request.cf?.botManagement?.verifiedBot) reason = 'says it’s a bot';
+
+  const visitor = await visitorId(request, 'visits', agent);
+  if (!reason) {
+    const seen = await db.prepare('SELECT COUNT(*) AS n FROM stats_views WHERE visitor = ?1 AND day = ?2').bind(visitor, day).first();
+    if (seen.n >= VIEWS_PER_DAY) reason = 'too many views';
+  }
+  if (reason) {
+    await db.prepare(
+      `INSERT INTO stats_screened (day, reason, n) VALUES (?1, ?2, 1)
+       ON CONFLICT (day, reason) DO UPDATE SET n = n + 1`
+    ).bind(day, reason).run();
+    return new Response(null, { status: 204 });
+  }
+
+  const path = clean(body.path, 120, true) || '/';
+  const entry = body.first === true ? 1 : 0;
+  let source = null, refHost = null;
+  if (entry) ({ source, refHost } = whereFrom(body.ref, body.tag, agent, new URL(request.url).hostname));
+  const device = /iPad|Tablet/i.test(agent) ? 'tablet' : /Mobi|Android|iPhone/i.test(agent) ? 'phone' : 'computer';
+  await db.prepare(
+    'INSERT INTO stats_views (day, at, visitor, path, entry, source, ref_host, device) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)'
+  ).bind(day, now, visitor, path.slice(0, 120), entry, source, refHost, device).run();
+
+  // now and then, let go of views older than a little over a year
+  if (Math.random() < 0.01) {
+    const old = baltimoreDay(now - KEEP_DAYS * 864e5);
+    await db.batch([
+      db.prepare('DELETE FROM stats_views WHERE day < ?1').bind(old),
+      db.prepare('DELETE FROM stats_screened WHERE day < ?1').bind(old),
+    ]);
+  }
+  return new Response(null, { status: 204 });
+}
+
+// Where a visit came from: a tagged link (?src=bio and so on), Instagram, a search engine,
+// another social site, some other website, or nowhere (typed in, a bookmark, a text message).
+function whereFrom(ref, tag, agent, ownHost) {
+  const t = typeof tag === 'string' ? tag.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 24) : '';
+  let host = null;
+  try { host = new URL(String(ref)).hostname.replace(/^(www|m|l|lm|mobile)\./, ''); } catch {}
+  if (host === ownHost || host === ownHost.replace(/^www\./, '')) host = null;
+  if (t) return { source: `tag:${t}`, refHost: host };
+  if (host) {
+    for (const [k, v] of Object.entries(SEARCH)) if (host.includes(k)) return { source: `search:${v}`, refHost: host };
+    for (const [k, v] of Object.entries(SOCIAL)) if (host === k || host.endsWith(`.${k}`)) return { source: `social:${v}`, refHost: host };
+    if (/android-app:\/\/com\.google/.test(String(ref))) return { source: 'search:google', refHost: host };
+    return { source: 'site', refHost: host.slice(0, 80) };
+  }
+  // in-app browsers often send no referrer, but say who they are
+  if (/Instagram/.test(agent)) return { source: 'social:instagram', refHost: null };
+  if (/FBAN|FBAV|FB_IAB/.test(agent)) return { source: 'social:facebook', refHost: null };
+  if (/musical_ly|BytedanceWebview|TikTok/i.test(agent)) return { source: 'social:tiktok', refHost: null };
+  if (/Threads/.test(agent)) return { source: 'social:threads', refHost: null };
+  return { source: 'direct', refHost: null };
+}
+
+// The numbers for /admin/visitors.html: the last `days` days (Baltimore time), today included.
+async function visitNumbers(db, url) {
+  const days = Math.min(400, Math.max(1, Number.parseInt(url.searchParams.get('days') ?? '30', 10) || 30));
+  const now = Date.now();
+  const from = baltimoreDay(now - (days - 1) * 864e5);
+  const today = baltimoreDay(now);
+  const q = (sql, ...args) => db.prepare(sql).bind(from, ...args);
+  const [daily, sources, sites, pages, devices, screened, todayRow] = await db.batch([
+    q(`SELECT day, COUNT(DISTINCT visitor) AS visitors, SUM(entry) AS visits, COUNT(*) AS views
+       FROM stats_views WHERE day >= ?1 GROUP BY day ORDER BY day`),
+    q(`SELECT source, COUNT(*) AS visits FROM stats_views WHERE day >= ?1 AND entry = 1 GROUP BY source ORDER BY visits DESC`),
+    q(`SELECT ref_host AS host, COUNT(*) AS visits FROM stats_views WHERE day >= ?1 AND entry = 1 AND source = 'site'
+       GROUP BY ref_host ORDER BY visits DESC LIMIT 15`),
+    q(`SELECT path, COUNT(*) AS views FROM stats_views WHERE day >= ?1 GROUP BY path ORDER BY views DESC LIMIT 15`),
+    q(`SELECT device, COUNT(*) AS visits FROM stats_views WHERE day >= ?1 AND entry = 1 GROUP BY device ORDER BY visits DESC`),
+    q(`SELECT reason, SUM(n) AS n FROM stats_screened WHERE day >= ?1 GROUP BY reason ORDER BY n DESC`),
+    db.prepare(`SELECT COUNT(DISTINCT visitor) AS visitors, SUM(entry) AS visits, COUNT(*) AS views FROM stats_views WHERE day = ?1`).bind(today),
+  ]);
+  return {
+    days, from, today,
+    todayTotals: todayRow.results[0],
+    daily: daily.results,
+    sources: sources.results,
+    sites: sites.results,
+    pages: pages.results,
+    devices: devices.results,
+    screened: screened.results,
+  };
+}
+
+// The date in Baltimore, as 2026-12-09
+function baltimoreDay(ms) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms);
+}
+
 // ---------- helpers ----------
 
 // Browsers send Origin with every POST; refuse posts made from other websites.
@@ -208,8 +368,8 @@ function sameSite(request) {
   return !origin || origin === new URL(request.url).origin;
 }
 
-async function readJson(request, limit) {
-  if (!(request.headers.get('content-type') ?? '').includes('application/json')) return null;
+async function readJson(request, limit, anyType = false) {
+  if (!anyType && !(request.headers.get('content-type') ?? '').includes('application/json')) return null;
   const text = await request.text();
   if (text.length > limit) return null;
   try {
@@ -254,11 +414,13 @@ function cleanDoodle(d) {
 }
 
 // A visitor is a hash of their IP address and today's date: enough to slow down someone
-// posting over and over, without storing anyone's address.
-async function visitorId(request) {
+// posting over and over, or to count a person once a day, without storing anyone's address.
+// The counter mixes in the browser too, so two people at one address count as two.
+async function visitorId(request, what = 'guestbook', extra = '') {
   const ip = request.headers.get('cf-connecting-ip') ?? 'local';
   const day = new Date().toISOString().slice(0, 10);
-  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`judetopia guestbook ${day} ${ip}`));
+  const key = what === 'guestbook' ? `judetopia guestbook ${day} ${ip}` : `judetopia ${what} ${day} ${ip} ${extra}`;
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
   return [...new Uint8Array(bytes).slice(0, 12)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 

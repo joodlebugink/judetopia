@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Visitors — Judetopia</title>
+  <link rel="icon" href="/assets/img/favicon.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&family=Bungee&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <link rel="stylesheet" href="/assets/guestbook.css" />
+  <link rel="stylesheet" href="/assets/visitors.css" />
+</head>
+<!-- /admin/visitors.html: Jude's visitor numbers. Not linked from the site; it needs the admin password, like /admin/. -->
+<body data-page="visitors">
+<header class="site-head">
+  <a class="logo" href="/" aria-label="Judetopia, home"><img src="/assets/img/eye-mandala-sm.webp" alt="" width="128" height="128" />JUDETOPIA</a>
+</header>
+
+<main class="wrap">
+  <header class="page-head">
+    <h1 class="yolk-title">Visitors</h1>
+    <p class="lede">Who's been by, and where they came from. <a href="/admin/">Guestbook notes</a></p>
+  </header>
+
+  <form class="gate paper boxed shadowed" style="--stock: var(--lilac)">
+    <label class="field">
+      <span>Password</span>
+      <input name="password" type="password" autocomplete="current-password" required />
+    </label>
+    <div class="send">
+      <button type="submit" class="chip-btn">Open</button>
+      <p class="status" role="status" aria-live="polite"></p>
+    </div>
+  </form>
+
+  <section class="stats" aria-label="Visitor numbers" hidden>
+    <div class="tabs" role="group" aria-label="How far back"></div>
+
+    <ul class="totals"></ul>
+
+    <section class="panel paper boxed" style="--stock: var(--sky)">
+      <h2>Visitors each day</h2>
+      <div class="days" role="img"></div>
+    </section>
+
+    <section class="panel paper boxed" style="--stock: var(--butter)">
+      <h2>Where they came from</h2>
+      <ol class="bars sources"></ol>
+      <p class="hint">To tell Instagram story taps from bio taps, link to <b>judetopia.com/story</b> on stories and
+        <b>judetopia.com/bio</b> in your bio. Any link ending in <b>?src=</b> and a word (like <b>judetopia.com/?src=flyer</b>)
+        shows up here under that word.</p>
+    </section>
+
+    <div class="pair">
+      <section class="panel paper boxed" style="--stock: var(--mint)">
+        <h2>Websites that sent people</h2>
+        <ol class="bars sites"></ol>
+      </section>
+      <section class="panel paper boxed" style="--stock: var(--peach)">
+        <h2>Most-viewed pages</h2>
+        <ol class="bars pages"></ol>
+      </section>
+    </div>
+
+    <div class="pair">
+      <section class="panel paper boxed" style="--stock: var(--powder)">
+        <h2>Phones and computers</h2>
+        <ol class="bars devices"></ol>
+      </section>
+      <section class="panel paper boxed" style="--stock: var(--salmon)">
+        <h2>Bots blocked</h2>
+        <ol class="bars screened"></ol>
+        <p class="hint">Most bots never run the counter at all, so they aren't in these numbers. These are the ones that
+          tried. Your own visits from this browser aren't counted, either.</p>
+      </section>
+    </div>
+
+    <button type="button" class="chip-btn signout">Sign out</button>
+  </section>
+</main>
+
+<script src="/assets/visitors.js"></script>
+</body>
+</html>
