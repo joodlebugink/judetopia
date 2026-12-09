@@ -1,7 +1,7 @@
 /* The Guestbook (guestbook.html) and Jude's page for reading new notes (/admin/) */
 .page-head { padding: 1.6rem 0 1.4rem; text-align: center; }
 .page-head h1 { font-size: var(--title-size); }
-.lede { max-width: 36rem; margin: 1.1rem auto 0; line-height: 1.6; }
+.page-head .lede { max-width: 36rem; margin: .45rem auto 0; line-height: 1.6; } /* "Thanks for stopping by!" close under the title */
 
 /* ---------- signing ---------- */
 .sign {
