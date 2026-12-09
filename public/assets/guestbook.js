@@ -361,6 +361,7 @@
       try {
         ({ notes } = await call(ADMIN_API, { password }));
         sessionStorage.setItem(KEY, password);
+        try { localStorage.setItem('judetopia.me', '1'); } catch {} // the visitor counter skips Jude's own visits from this browser
         gate.hidden = true;
         desk.hidden = false;
         render();
