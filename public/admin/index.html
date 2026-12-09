@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Guestbook notes — Judetopia</title>
+  <title>Admin — Judetopia</title>
   <link rel="icon" href="/assets/img/favicon.png" type="image/png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="/assets/site.css" />
   <link rel="stylesheet" href="/assets/guestbook.css" />
 </head>
-<!-- /admin/: Jude's page for reading new Guestbook notes. Not linked from the site; it needs the admin password (the ADMIN_PASSWORD secret). -->
+<!-- /admin/: Jude's page. After the password: a choice of the Guestbook notes (here) or the visitor numbers (/admin/visitors.html). Not linked from the site; it needs the admin password (the ADMIN_PASSWORD secret). -->
 <body data-page="admin">
 <header class="site-head">
   <a class="logo" href="/" aria-label="Judetopia, home"><img src="/assets/img/eye-mandala-sm.webp" alt="" width="128" height="128" />JUDETOPIA</a>
@@ -20,8 +20,8 @@
 
 <main class="wrap">
   <header class="page-head">
-    <h1 class="yolk-title">Guestbook notes</h1>
-    <p class="lede">New notes wait here until you show them on the <a href="/guestbook.html">Guestbook</a>. See <a href="/admin/visitors.html">who’s been visiting</a>.</p>
+    <h1 class="yolk-title">Hi, Jude!</h1>
+    <p class="lede">What would you like to look at?</p>
   </header>
 
   <form class="gate paper boxed shadowed" style="--stock: var(--lilac)">
@@ -35,10 +35,25 @@
     </div>
   </form>
 
+  <nav class="choices" aria-label="Admin pages" hidden>
+    <a class="choice paper boxed shadowed" style="--stock: var(--butter)" href="#notes">
+      <span class="sticker bug" aria-hidden="true"><img src="/assets/img/admin-joodlebug.webp" alt="" width="230" height="206" /></span>
+      <b>Guestbook</b>
+      <span class="choice-note">Read new notes, show them, reply</span>
+      <span class="choice-count" hidden></span>
+    </a>
+    <a class="choice paper boxed shadowed" style="--stock: var(--sky)" href="/admin/visitors.html">
+      <span class="sticker eye" aria-hidden="true"><img src="/assets/img/doodle-eye-stitch.webp" alt="" width="700" height="553" /></span>
+      <b>Visitors</b>
+      <span class="choice-note">Who’s been by, and where they came from</span>
+    </a>
+    <button type="button" class="chip-btn signout">Sign out</button>
+  </nav>
+
   <section class="desk" aria-label="Notes" hidden>
+    <a class="chip-btn back" href="#">← Back</a>
     <div class="tabs" role="group" aria-label="Which notes"></div>
     <ol class="admin-notes"></ol>
-    <button type="button" class="chip-btn signout">Sign out</button>
   </section>
 </main>
 

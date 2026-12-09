@@ -226,3 +226,28 @@
 .reply-box { margin-top: .9rem; }
 .reply-box textarea { min-height: 4rem; }
 .signout { display: block; margin: 1.6rem auto 0; }
+/* after signing in: two big choices, the Guestbook notes or the visitor numbers */
+.choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.3rem; width: min(100%, 640px); margin: .4rem auto 0; }
+.choices[hidden] { display: none; }
+.choices .signout { grid-column: 1 / -1; margin-top: .4rem; }
+.choice { display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: 1.8rem 1.2rem 1.6rem; color: var(--ink); text-align: center; text-decoration: none; transition: translate .15s ease, box-shadow .15s ease; }
+.choice:hover, .choice:focus-visible { translate: -2px -3px; }
+.choice-icon { font-size: 2.6rem; line-height: 1; }
+/* round stickers: the Joodlebug from the logo peeking up (Guestbook), and Jude's stitched doodle eye (Visitors) */
+.sticker { display: grid; place-items: end center; width: 116px; aspect-ratio: 1; margin-bottom: .45rem; overflow: hidden; border: 3px solid var(--edge); border-radius: 50%; box-shadow: 4px 4px 0 var(--violet); rotate: -5deg; }
+.sticker img { display: block; height: auto; }
+.sticker.bug { background: var(--magenta); }
+.sticker.bug img { width: 90%; translate: 7% 4%; transform-origin: 40% 100%; }
+.sticker.eye { place-items: center; background: var(--yolk); rotate: 5deg; }
+.sticker.eye img { width: 84%; transform-origin: 50% 55%; }
+.choice:hover .sticker.bug img, .choice:focus-visible .sticker.bug img { animation: bug-wiggle .9s ease-in-out infinite; }
+.choice:hover .sticker.eye img, .choice:focus-visible .sticker.eye img { animation: eye-blink 2.4s ease-in-out infinite; }
+@keyframes bug-wiggle { 0%, 100% { rotate: 0deg; } 30% { rotate: -7deg; } 65% { rotate: 6deg; } }
+@keyframes eye-blink { 0%, 40%, 52%, 100% { scale: 1 1; } 46% { scale: 1 .08; } }
+@media (prefers-reduced-motion: reduce) { .choice .sticker img { animation: none !important; } }
+.choice b { font-family: var(--f-pop); font-weight: 400; font-size: clamp(1.6rem, 5vw, 2.1rem); line-height: 1.1; }
+.choice-note { font-size: .9rem; font-weight: 600; }
+.choice-count { margin-top: .35rem; padding: .1rem .7rem; font-family: var(--f-type); font-size: .78rem; font-weight: 700; border: 2px solid var(--edge); border-radius: 999px; background: var(--bone); }
+.choice-count.new { background: var(--magenta); color: #fff; }
+.desk .back, .stats .back { display: table; margin: 0 auto 1.1rem; text-decoration: none; }
+@media (max-width: 520px) { .choices { grid-template-columns: 1fr; } }

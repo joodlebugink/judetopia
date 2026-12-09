@@ -134,13 +134,24 @@
       left: 50%;
       bottom: 100%;
       translate: -50% 0;
-      width: auto;
       height: calc(min(51.96svh, 100vw - 32px, 500px) * .22); /* 22% of the swirl figure's width, so it fits between the eye and the name at every size */
+      aspect-ratio: 300 / 478;
       filter: drop-shadow(0 0 14px rgba(255, 210, 31, .22));
       animation: surface 1.3s .3s ease both;
-      user-select: none;
-      -webkit-user-drag: none;
     }
+    .tree img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+    /* the star (cut out of the same drawing, laid exactly over it) glows while the tree is hovered or tapped */
+    .tree .star {
+      position: absolute;
+      inset: 0 0 auto;
+      opacity: 0;
+      filter: brightness(1.15) drop-shadow(0 0 3px #fff3b0) drop-shadow(0 0 8px var(--yolk)) drop-shadow(0 0 18px rgba(255, 210, 31, .8));
+      transition: opacity .35s ease;
+      pointer-events: none;
+    }
+    .tree:hover .star, .tree.lit .star { opacity: 1; animation: twinkle 1.6s .35s ease-in-out infinite alternate; }
+    @keyframes twinkle { to { filter: brightness(1.3) drop-shadow(0 0 4px #fff8d0) drop-shadow(0 0 12px var(--yolk)) drop-shadow(0 0 26px rgba(255, 210, 31, .9)); } }
+    @media (prefers-reduced-motion: reduce) { .tree:hover .star, .tree.lit .star { animation: none; } }
     .home-insta { margin-top: .5rem; font-size: .9rem; } /* close under the tagline */
     .home-insta a { color: var(--on-desk-soft); font-weight: 600; text-underline-offset: 4px; text-decoration-color: var(--magenta); }
     .home-insta a:hover { color: var(--on-desk); }
@@ -158,7 +169,10 @@
   </div>
 
   <div class="words">
-    <img class="tree" src="assets/img/xmas-tree.webp" width="300" height="478" alt="Jude's Christmas tree, drawn in glitter gel pen: round pink, purple, blue and yellow ornaments, silver tinsel, little lights and a gold star." />
+    <div class="tree">
+      <img src="assets/img/xmas-tree.webp" width="300" height="478" alt="Jude's Christmas tree, drawn in glitter gel pen: round pink, purple, blue and yellow ornaments, silver tinsel, little lights and a gold star." />
+      <img class="star" src="assets/img/xmas-tree-star.webp" width="300" height="100" alt="" />
+    </div>
     <h1 class="name">Judetopia</h1>
     <nav class="menu" aria-label="Main">
       <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-list"><svg class="menu-eye" viewBox="0 0 34 24" aria-hidden="true"><g class="lashes"><path d="M5 15.5 2.6 18.6M11 18.6 9.8 22M17 19.6V23M23 18.6 24.2 22M29 15.5 31.4 18.6"/></g><path class="lid" d="M3 13Q17 25 31 13"/><g class="awake"><path class="white" d="M3 12Q17-3 31 12Q17 27 3 12Z"/><g class="look"><circle class="iris" cx="17" cy="12" r="5.6"/><circle class="pupil" cx="17" cy="12" r="2.6"/><circle class="glint" cx="19" cy="10" r="1.2"/></g></g></svg>Menu</button>
@@ -274,5 +288,9 @@
 <script src="assets/menu.js"></script>
 <script src="assets/buttons.js"></script>
 <script src="assets/visit.js" defer></script>
+<script>
+  // on phones there's no hover, so a tap lights the tree's star (and another tap puts it out)
+  document.querySelector('.tree').addEventListener('click', e => e.currentTarget.classList.toggle('lit'));
+</script>
 </body>
 </html>
