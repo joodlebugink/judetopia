@@ -242,9 +242,18 @@
 .sticker.eye img { width: 84%; transform-origin: 50% 55%; }
 .choice:hover .sticker.bug img, .choice:focus-visible .sticker.bug img { animation: bug-wiggle .9s ease-in-out infinite; }
 .choice:hover .sticker.eye img, .choice:focus-visible .sticker.eye img { animation: eye-blink 2.4s ease-in-out infinite; }
+/* the third card, across the bottom: Claude's corner */
+.choice-wide { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 1.2rem; padding: 1rem 1.4rem; text-align: left; }
+.choice-wide .sticker { width: 84px; margin: 0; flex: none; place-items: center; background: var(--violet); rotate: -3deg; }
+.choice-wide .sticker svg { width: 100%; height: 100%; }
+.choice-words { display: flex; flex-direction: column; gap: .2rem; }
+.choice-wide b { font-size: clamp(1.35rem, 4.2vw, 1.7rem); }
+.corner-swirl { transform-origin: 50px 50px; }
+.choice-wide:hover .corner-swirl, .choice-wide:focus-visible .corner-swirl { animation: spiral-spin 5s linear infinite; }
+@keyframes spiral-spin { to { rotate: 360deg; } }
 @keyframes bug-wiggle { 0%, 100% { rotate: 0deg; } 30% { rotate: -7deg; } 65% { rotate: 6deg; } }
 @keyframes eye-blink { 0%, 40%, 52%, 100% { scale: 1 1; } 46% { scale: 1 .08; } }
-@media (prefers-reduced-motion: reduce) { .choice .sticker img { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .choice .sticker img, .corner-swirl { animation: none !important; } }
 .choice b { font-family: var(--f-pop); font-weight: 400; font-size: clamp(1.6rem, 5vw, 2.1rem); line-height: 1.1; }
 .choice-note { font-size: .9rem; font-weight: 600; }
 .choice-count { margin-top: .35rem; padding: .1rem .7rem; font-family: var(--f-type); font-size: .78rem; font-weight: 700; border: 2px solid var(--edge); border-radius: 999px; background: var(--bone); }

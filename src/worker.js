@@ -6,11 +6,14 @@
 //   /bio, /story            short links for Instagram: they open the homepage tagged with where the tap came from
 //   /admin/api/notes[/:id]  Jude, with the password: GET every note, POST an action on one
 //   /admin/api/visits       Jude, with the password: GET visitor numbers (shown on /admin/visitors.html)
+//   /admin/api/corner       Jude, with the password: GET Claude's corner (src/corner.js, shown on /admin/corner.html)
 //
 // Notes are kept in the site's D1 database, judetopia-db (env.DB). It's meant to be shared by
-// future features, so every table is prefixed with what owns it: guestbook_…, admin_….
-// Notes New notes wait as "pending" until
+// future features, so every table is prefixed with what owns it: guestbook_…, admin_…, stats_….
+// New notes wait as "pending" until
 // Jude approves them on /admin/ (public/admin/index.html), which signs in with the ADMIN_PASSWORD secret.
+
+import { CORNER } from './corner.js';
 
 const MAX_NAME = 40;
 const MAX_FROM = 40;
@@ -98,7 +101,7 @@ export default {
     if (SHORT_LINKS[path]) return Response.redirect(`${url.origin}/?src=${SHORT_LINKS[path]}`, 302);
     const isPublic = path === '/api/guestbook';
     const isVisit = path === '/api/visit';
-    const isAdmin = path === '/admin/api/notes' || path.startsWith('/admin/api/notes/') || path === '/admin/api/visits';
+    const isAdmin = path === '/admin/api/notes' || path.startsWith('/admin/api/notes/') || path === '/admin/api/visits' || path === '/admin/api/corner';
     if (!isPublic && !isVisit && !isAdmin) return new Response('Not found', { status: 404 });
     if (!env.DB) return oops('The guestbook isn’t set up yet.', 503);
 
@@ -202,6 +205,11 @@ async function admin(request, env, path, url) {
     return oops('Wrong password.', 401);
   }
   if (miss) await db.prepare('DELETE FROM admin_sign_in_misses WHERE visitor = ?1').bind(visitor).run();
+
+  if (path === '/admin/api/corner') {
+    if (request.method !== 'GET') return oops('Method not allowed', 405);
+    return json(CORNER);
+  }
 
   if (path === '/admin/api/visits') {
     if (request.method !== 'GET') return oops('Method not allowed', 405);
