@@ -92,7 +92,22 @@
         var(--desk-2);
       border-bottom: var(--line) solid var(--edge);
     }
-    .r-covers { align-items: center; }
+    .r-covers { align-items: center; flex-wrap: wrap; }
+    /* a small line under each record's pictures */
+    .r-cap { margin: 0; font-size: .78rem; line-height: 1.35; text-align: center; color: var(--on-desk-soft); text-wrap: balance; }
+    .r-covers .r-cap { flex: 0 0 100%; }
+    .r-covers { row-gap: 1.2rem; } /* the caption sits as far below the covers as the band's bottom edge sits below it */
+    /* beside the text, the pictures stay centered in their panel and the caption is centered in the space under them,
+       so it is as far from the pictures as from the bottom of the card */
+    .record.side .r-video:has(.r-cap) { grid-template-rows: 1fr auto 1fr; row-gap: 0; padding-bottom: 0; } /* the bottom row is the space under the pictures, down to the card edge */
+    .record.side .r-video > a { grid-row: 2; }
+    .record.side .r-video > .r-cap { grid-row: 3; align-self: center; padding-block: .6rem; }
+    /* on phones the panel is only as tall as its pictures: the caption gets the same space above it as the panel's padding below it */
+    @media (max-width: 599px) {
+      .record.side .r-video:has(.r-cap) { grid-template-rows: auto auto; row-gap: 1rem; padding-bottom: 1rem; }
+      .record.side .r-video > .r-cap { padding-block: 0; }
+    }
+    .r-covers .r-cap span { display: inline-block; padding: .12rem .65rem; border-radius: 999px; background: rgba(20, 8, 22, .82); } /* a dark pill so it stays readable over the swirl */
     /* on phones the covers fill the band, so the sketch would only peek out as a sliver: just the swirl */
     @media (max-width: 599px) { .r-covers { background: url(assets/img/joodlebug-swirl.webp) left -8% center / auto 128% no-repeat, var(--desk-2); } }
     .r-covers a { flex: 0 1 30%; max-width: 170px; transition: translate .2s; }
@@ -148,6 +163,7 @@
       <article class="record paper side" style="--stock: var(--pink)" aria-labelledby="r1">
         <div class="r-photo r-video landscape">
 <a href="assets/img/portfolio/third-eye-charms-collage.webp" target="_blank" rel="noopener"><img src="assets/img/portfolio/third-eye-charms-collage.webp" alt="Third Eye Charms: Jude holding a black shadow-box frame packed with colorful button eyes, the round eye logo in the middle, a market booth of framed eyes and bolo ties, and close-ups of button eyes on blue and on denim." width="1200" height="767" loading="lazy" /></a>
+          <p class="r-cap">Me with an art piece, my table display, and various charms.</p>
         </div>
         <div class="r-body">
           <h2 class="r-name" id="r1">Third Eye Charms</h2>
@@ -168,6 +184,7 @@
           <a href="zines.html#alien-mode"><img src="assets/img/zines/alien-mode/p1.webp" alt="Alien Mode, vol. 1" width="640" height="774" loading="lazy" /></a>
           <a href="zines.html#emergence"><img src="assets/img/zines/emergence/p1.webp" alt="Emergence, vol. 1" width="640" height="911" loading="lazy" /></a>
           <a href="zines.html#emergence-2"><img src="assets/img/zines/emergence-2/p1.webp" alt="Emergence, vol. 2" width="640" height="828" loading="lazy" /></a>
+          <p class="r-cap"><span>Zines &ndash; click to view.</span></p>
         </div>
         <h2 class="r-name" id="r5">Joodlebug Ink</h2>
         <p class="r-desc">My ink &amp; paper studio. I start with drawings of scribbly creatures, aliens, cats or eyes, and from there it becomes part of a zine page, a drawing for the Gallery, a flyer or a logo.</p>
@@ -183,6 +200,7 @@
       <article class="record paper side" style="--stock: var(--butter)" aria-labelledby="r4">
         <div class="r-photo r-video">
 <a href="assets/img/portfolio/3rd-interval-collage.webp" target="_blank" rel="noopener"><img src="assets/img/portfolio/3rd-interval-collage.webp" alt="3rd Interval work: our own site, the name in gold script over old metal printing type with the heading Software Craftsmanship; Splasteen, a client site for a live modular-synth performer; and LLLReptile, a client site for a reptile shop with a big leopard gecko behind the heading Reptiles for sale." width="1200" height="1409" loading="lazy" /></a>
+          <p class="r-cap">Our site and two client sites.</p>
         </div>
         <div class="r-body">
           <h2 class="r-name" id="r4">3rd Interval</h2>
@@ -200,6 +218,7 @@
       <article class="record paper side" style="--stock: var(--leaf)" aria-labelledby="r2">
         <div class="r-photo r-video landscape">
 <a href="assets/img/portfolio/emerald-city-beacon-collage.webp" target="_blank" rel="noopener"><img src="assets/img/portfolio/emerald-city-beacon-collage.webp" alt="Emerald City Beacon work: the website with the beacon logo and the heading Community-vetted, hyperlocal resources; Jude's business card as Executive Director; and the resource finder app, with buttons for Food, Shelter, Hygiene, Work and Crisis." width="1200" height="925" loading="lazy" /></a>
+          <p class="r-cap">Screenshot of homepage, the beacon app and the business card I designed.</p>
         </div>
         <div class="r-body">
         <p class="when">Oct 2024 &ndash; May 2026 &middot; Seattle, WA</p>
@@ -220,6 +239,7 @@
       <article class="record paper side" style="--stock: var(--sky)" aria-labelledby="r3">
         <div class="r-photo r-video">
 <a href="assets/img/portfolio/wheel-collage.webp" target="_blank" rel="noopener"><img src="assets/img/portfolio/wheel-collage.webp" alt="WHEEL: Jude on the steps outside a public building, holding a hand-lettered sign that reads Heaven Sanchez; Jude arm in arm with a smiling friend in a sparkly tiara in front of a painted butterfly; and people sharing a meal around a buffet table at the women's center." width="1000" height="1208" loading="lazy" /></a>
+          <p class="r-cap">Me standing vigil at town hall, with a client, and a shot of the day center.</p>
         </div>
         <div class="r-body">
         <p class="when">Jan 2021 &ndash; May 2026 &middot; Seattle, WA</p>
