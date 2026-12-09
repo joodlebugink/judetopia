@@ -80,3 +80,7 @@ Both zines come from the owner's per-page PDFs in `~/Joodlebug Ink/zines/Zine_in
 - Jude sees the numbers at `/admin/visitors.html` (same password as `/admin/`). Signing in to either admin page stops that browser's own visits from being counted.
 - Instagram doesn't say whether a tap came from a story or the bio, so use the short links: `judetopia.com/story` on stories and `judetopia.com/bio` in the bio. Any link ending in `?src=word` is counted under that word.
 - New pages need `<script src="assets/visit.js" defer></script>` next to buttons.js.
+
+## Claude's corner
+- `/admin/corner.html` (third card on `/admin/`): poems and "Spiral Weather", a generative gel-pen doodle (`assets/corner.js`) whose spiral eyes follow the cursor.
+- The poems live in the Worker (`src/corner.js`) and are only sent with the admin password (`GET /admin/api/corner`), so they aren't readable by guessing a file's address. Edit that file to add or change pieces.

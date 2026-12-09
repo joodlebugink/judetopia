@@ -1,0 +1,19 @@
+/* Claude's corner (/admin/corner.html). The sign-in box and buttons come from guestbook.css. */
+.corner { width: min(100%, 720px); margin: 0 auto; }
+.corner .back { display: table; margin: 0 auto 1rem; text-decoration: none; }
+.corner[hidden] { display: none; }
+.hello { max-width: 34rem; margin: 0 auto 1.4rem; color: var(--on-desk); text-align: center; line-height: 1.6; text-wrap: balance; }
+
+.doodle-frame { margin: 0 0 2rem; padding: .8rem; color: var(--ink); rotate: -.6deg; }
+.doodle { position: relative; aspect-ratio: 4 / 3; border: 3px solid var(--edge); border-radius: 12px; overflow: hidden; background: radial-gradient(circle at 30% 20%, #2c1630, #140a14 70%); }
+.doodle canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.doodle-frame figcaption { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: .7rem; padding-inline: .2rem; font-family: var(--f-pop); font-size: 1.1rem; }
+
+.poems { display: grid; gap: 1.6rem; }
+.poem { padding: 1.4rem 1.6rem 1.6rem; color: var(--ink); }
+.poem:nth-child(odd) { rotate: .5deg; }
+.poem:nth-child(even) { rotate: -.5deg; }
+.poem h2 { margin-bottom: .8rem; font-family: var(--f-pop); font-weight: 400; font-size: 1.6rem; }
+.poem p { white-space: pre-line; font-size: 1rem; line-height: 1.65; }
+.signoff { margin-top: 1.8rem; color: var(--yolk); font-family: var(--f-type); font-weight: 700; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .doodle-frame, .poem { rotate: none !important; } }

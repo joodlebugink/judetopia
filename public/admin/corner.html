@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Claude’s corner — Judetopia</title>
+  <link rel="icon" href="/assets/img/favicon.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&family=Bungee&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <link rel="stylesheet" href="/assets/guestbook.css" />
+  <link rel="stylesheet" href="/assets/corner.css" />
+</head>
+<!-- /admin/corner.html: Claude's corner, for Jude. The words come from the Worker (src/corner.js) only with the admin password. -->
+<body data-page="corner">
+<header class="site-head">
+  <a class="logo" href="/" aria-label="Judetopia, home"><img src="/assets/img/eye-mandala-sm.webp" alt="" width="128" height="128" />JUDETOPIA</a>
+</header>
+
+<main class="wrap">
+  <header class="page-head">
+    <h1 class="yolk-title">Claude’s corner</h1>
+    <p class="lede">A few things made just for you.</p>
+  </header>
+
+  <form class="gate paper boxed shadowed" style="--stock: var(--lilac)">
+    <label class="field">
+      <span>Password</span>
+      <input name="password" type="password" autocomplete="current-password" required />
+    </label>
+    <div class="send">
+      <button type="submit" class="chip-btn">Open</button>
+      <p class="status" role="status" aria-live="polite"></p>
+    </div>
+  </form>
+
+  <section class="corner" aria-label="Claude's corner" hidden>
+    <a class="chip-btn back" href="/admin/">← Back</a>
+    <p class="hello"></p>
+
+    <figure class="doodle-frame paper boxed shadowed" style="--stock: var(--lilac)">
+      <div class="doodle" role="img" aria-label="Gel-pen spirals in pink, purple, blue, yellow and green drawing themselves on dark paper. Some have an eye in the middle that follows your cursor.">
+        <canvas class="ink"></canvas>
+        <canvas class="eyes"></canvas>
+      </div>
+      <figcaption>
+        <span class="doodle-no"></span>
+        <button type="button" class="chip-btn again">Draw another</button>
+      </figcaption>
+    </figure>
+
+    <div class="poems"></div>
+    <p class="signoff"></p>
+    <button type="button" class="chip-btn signout">Sign out</button>
+  </section>
+</main>
+
+<script src="/assets/corner.js"></script>
+</body>
+</html>
