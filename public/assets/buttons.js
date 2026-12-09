@@ -243,6 +243,7 @@
   };
 
   const finish = () => {
+    dispatchEvent(new CustomEvent('judetopia:hunt-done')); // counted on Jude's Visitors page (assets/visit.js)
     fanfare();
     open(true);
     say('Every single button eye. Tuba is impressed. Your cursor has now changed. Congratulations!', 8000);
