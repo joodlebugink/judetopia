@@ -86,7 +86,7 @@
        the spots are tuned so no two drawings crowd each other at the 2- or 3-column layout: re-check them when adding or reordering */
     .floaters li { translate: var(--x, 0) var(--y, 0); scale: var(--s, 1); rotate: var(--r, 0deg); }
     .floaters li:nth-child(1) { --x: 5%; --y: -2%; --s: 0.9; --r: -4deg; } /* blue-elephant */
-    .floaters li:nth-child(2) { --x: -12%; --y: -6%; --s: 0.9; --r: 5deg; } /* long-neck-bird */
+    .floaters li:nth-child(2) { --x: 0%; --y: 0%; --s: 0.9; --r: 5deg; } /* long-neck-bird */
     .floaters li:nth-child(3) { --x: -1%; --y: -6%; --s: 0.9; --r: 3deg; } /* blue-blob */
     .floaters li:nth-child(4) { --x: 3%; --y: 12%; --s: 0.9; --r: -2deg; } /* feather-toy-kitten */
     .floaters li:nth-child(5) { --x: 2%; --y: -8%; --s: 0.9; --r: 6deg; } /* antenna-bug */
@@ -145,7 +145,7 @@
       box-shadow: 0 26px 50px -20px rgba(0,0,0,.85);
     }
     .reel::after { content: ''; position: absolute; inset: 0; border: 4px solid var(--electric); border-radius: 14px; pointer-events: none; }
-    .reel video { display: block; width: 100%; height: auto; cursor: pointer; }
+    .reel-art { display: block; width: 100%; height: auto; cursor: pointer; }
     .reel-toggle {
       position: absolute; right: 14px; bottom: 14px; z-index: 1;
       width: 40px; height: 40px;
@@ -307,9 +307,12 @@
 
     <div class="p-group" id="joodles" style="--accent-stock: var(--hot)">
       <h3>Joodles</h3>
-      <div class="reel paused">
-        <video src="assets/video/joodles.mp4" poster="assets/video/joodles-poster.webp" width="720" height="914" muted loop playsinline preload="none" aria-label="A slideshow of twenty Joodles, Jude's self-portrait heads with glasses, from the roughest sketch to the best: first plain one-color line drawings, then bolder outlines and color, ending on the most detailed, fully colored faces."></video>
-        <button class="reel-toggle" type="button" aria-label="Play the slideshow"><svg class="pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z" /></svg><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" /></svg></button>
+      <div class="reel">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="assets/img/gallery/joodles-still.webp" />
+          <img class="reel-art" src="assets/img/gallery/joodles.webp" width="719" height="914" loading="lazy" alt="A slideshow of twenty Joodles, Jude's self-portrait heads with glasses, from the roughest sketch to the best: first plain one-color line drawings, then bolder outlines and color, ending on the most detailed, fully colored faces." />
+        </picture>
+        <button class="reel-toggle" type="button" aria-label="Pause the slideshow"><svg class="pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z" /></svg><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" /></svg></button>
       </div>
     </div>
   </section>
@@ -361,24 +364,22 @@
   tile();
   new ResizeObserver(tile).observe(sky);
 
-  // ---------- Joodles: the slideshow plays while it's on screen (unless motion is turned down); click it or the button to pause ----------
+  // ---------- Joodles: an animated picture that loops; the button or a click swaps in the still last face to pause it ----------
   const reel = document.querySelector('.reel');
-  const film = reel.querySelector('video');
+  const reelArt = reel.querySelector('.reel-art');
   const toggle = reel.querySelector('.reel-toggle');
-  let held = matchMedia('(prefers-reduced-motion: reduce)').matches; // paused by choice: stays paused until played again
-  let seen = false;
-  const sync = () => {
-    const playing = !film.paused;
+  const still = 'assets/img/gallery/joodles-still.webp';
+  const moving = reelArt.getAttribute('src');
+  const setPlaying = playing => {
+    reel.querySelector('source')?.remove(); // once someone chooses, their choice wins over the reduced-motion still
+    reelArt.src = playing ? moving : still;
     reel.classList.toggle('paused', !playing);
     toggle.setAttribute('aria-label', playing ? 'Pause the slideshow' : 'Play the slideshow');
   };
-  const run = () => { if (seen && !held) film.play().catch(() => {}); else film.pause(); };
-  film.addEventListener('play', sync);
-  film.addEventListener('pause', sync);
-  const flip = () => { held = !film.paused; if (!held) seen = true; run(); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(false);
+  const flip = () => setPlaying(reel.classList.contains('paused'));
   toggle.addEventListener('click', flip);
-  film.addEventListener('click', flip);
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }, { threshold: .25 }).observe(reel);
+  reelArt.addEventListener('click', flip);
 
   // ---------- click any piece to see it full size; arrows, arrow keys or a swipe move through its group ----------
   const box = document.querySelector('.lightbox');
