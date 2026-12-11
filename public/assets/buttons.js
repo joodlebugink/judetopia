@@ -46,7 +46,7 @@
     ['gravy', '.land', 0, .603, .358],                 // b23 the sun's bullseye
     ['gravy', '.valley', 0, .09, .2],                  // b24 the sky
     ['gravy', '.valley', 0, .24, .955],                // b25 the track
-    ['gallery', '#drawings .sky', 0, .05, .95],        // b26 among the stars (was on Gravy)
+    ['gallery', '#drawings .sky', 0, .05, .985],       // b26 among the stars, below the last row of drawings (was on Gravy)
     // the next ten: one more on every page, and a second one more on the Guestbook
     ['home', '.stage', 0, .93, .45],                   // b27
     ['records', '[aria-labelledby="r3"] .r-photo a', 0, .06, .88], // b28 the WHEEL collage (on the picture, clear of its caption)
