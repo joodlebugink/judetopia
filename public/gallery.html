@@ -145,7 +145,10 @@
       box-shadow: 0 26px 50px -20px rgba(0,0,0,.85);
     }
     .reel::after { content: ''; position: absolute; inset: 0; border: 4px solid var(--electric); border-radius: 14px; pointer-events: none; }
-    .reel-art { display: block; width: 100%; height: auto; cursor: pointer; }
+    .reel-art { display: block; width: 100%; height: auto; }
+    .reel-frames img { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
+    .reel-frames img.on { visibility: visible; }
+    .reel-art, .reel-frames { cursor: pointer; }
     .reel-toggle {
       position: absolute; right: 14px; bottom: 14px; z-index: 1;
       width: 40px; height: 40px;
@@ -308,10 +311,8 @@
     <div class="p-group" id="joodles" style="--accent-stock: var(--hot)">
       <h3>Joodles</h3>
       <div class="reel">
-        <picture>
-          <source media="(prefers-reduced-motion: reduce)" srcset="assets/img/gallery/joodles-still.webp" />
-          <img class="reel-art" src="assets/img/gallery/joodles.webp" width="719" height="914" loading="lazy" alt="A slideshow of twenty Joodles, Jude's self-portrait heads with glasses, from the roughest sketch to the best: first plain one-color line drawings, then bolder outlines and color, ending on the most detailed, fully colored faces." />
-        </picture>
+        <img class="reel-art" src="assets/img/gallery/joodles/20.webp" width="719" height="914" loading="lazy"  />
+        <div class="reel-frames" aria-hidden="true"></div>
         <button class="reel-toggle" type="button" aria-label="Pause the slideshow"><svg class="pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z" /></svg><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" /></svg></button>
       </div>
     </div>
@@ -364,22 +365,47 @@
   tile();
   new ResizeObserver(tile).observe(sky);
 
-  // ---------- Joodles: an animated picture that loops; the button or a click swaps in the still last face to pause it ----------
+  // ---------- Joodles: twenty faces stacked over the best one, shown in turn by a timer (works on every phone, unlike animated picture files) ----------
   const reel = document.querySelector('.reel');
-  const reelArt = reel.querySelector('.reel-art');
+  const frames = reel.querySelector('.reel-frames');
   const toggle = reel.querySelector('.reel-toggle');
-  const still = 'assets/img/gallery/joodles-still.webp';
-  const moving = reelArt.getAttribute('src');
-  const setPlaying = playing => {
-    reel.querySelector('source')?.remove(); // once someone chooses, their choice wins over the reduced-motion still
-    reelArt.src = playing ? moving : still;
-    reel.classList.toggle('paused', !playing);
-    toggle.setAttribute('aria-label', playing ? 'Pause the slideshow' : 'Play the slideshow');
+  const faces = Array.from({ length: 20 }, (_, i) => {
+    const img = new Image(719, 914);
+    img.alt = '';
+    img.decoding = 'async';
+    img.dataset.src = `assets/img/gallery/joodles/${String(i + 1).padStart(2, '0')}.webp`;
+    return img;
+  });
+  let shown = -1, timer = 0, loaded = false, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches, seen = false;
+  const load = () => {
+    if (loaded) return;
+    loaded = true;
+    faces.forEach(img => { img.src = img.dataset.src; frames.append(img); });
   };
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(false);
-  const flip = () => setPlaying(reel.classList.contains('paused'));
-  toggle.addEventListener('click', flip);
-  reelArt.addEventListener('click', flip);
+  const step = () => {
+    const next = (shown + 1) % faces.length;
+    if (!faces[next].complete) { timer = setTimeout(step, 100); return; } // wait for a slow face instead of skipping it
+    faces[shown]?.classList.remove('on');
+    faces[next].classList.add('on');
+    shown = next;
+    timer = setTimeout(step, shown === faces.length - 1 ? 1250 : 333); // the best face lingers before it starts over
+  };
+  const run = () => { clearTimeout(timer); if (playing && seen) step(); };
+  const setPlaying = p => {
+    playing = p;
+    if (p) load();
+    reel.classList.toggle('paused', !p);
+    toggle.setAttribute('aria-label', p ? 'Pause the slideshow' : 'Play the slideshow');
+    clearTimeout(timer);
+    if (p && seen) timer = setTimeout(step, 333);
+  };
+  setPlaying(playing);
+  new IntersectionObserver(([e]) => { // only flip faces while the slideshow is on screen
+    seen = e.isIntersecting;
+    if (seen && playing) load();
+    run();
+  }, { rootMargin: '200px 0px' }).observe(reel);
+  reel.addEventListener('click', () => setPlaying(!playing));
 
   // ---------- click any piece to see it full size; arrows, arrow keys or a swipe move through its group ----------
   const box = document.querySelector('.lightbox');
