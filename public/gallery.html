@@ -133,6 +133,32 @@
     .floaters .view:hover, .floaters .view:focus-visible { translate: 0 -8px; scale: 1.06; }
     @media (prefers-reduced-motion: reduce) { .tiles li, .floaters .view { transition: none; } }
 
+    /* ---------- Joodles: a slideshow of Jude's self-portraits, roughest first and best last ---------- */
+    .reel {
+      position: relative;
+      width: min(100%, 380px);
+      margin: 0 auto;
+      overflow: hidden;
+      border: 4px solid var(--hot); /* the same two-tone frame as the drawings' sky */
+      border-radius: 18px;
+      background: #000;
+      box-shadow: 0 26px 50px -20px rgba(0,0,0,.85);
+    }
+    .reel::after { content: ''; position: absolute; inset: 0; border: 4px solid var(--electric); border-radius: 14px; pointer-events: none; }
+    .reel video { display: block; width: 100%; height: auto; cursor: pointer; }
+    .reel-toggle {
+      position: absolute; right: 14px; bottom: 14px; z-index: 1;
+      width: 40px; height: 40px;
+      display: grid; place-items: center;
+      border: 0; border-radius: 50%;
+      color: var(--ink); background: var(--yolk);
+      box-shadow: 0 4px 10px rgba(0,0,0,.5);
+      cursor: pointer;
+    }
+    .reel-toggle svg { width: 16px; height: 16px; fill: currentColor; }
+    .reel-toggle .play, .reel.paused .reel-toggle .pause { display: none; }
+    .reel.paused .reel-toggle .play { display: block; }
+
     /* ---------- the full-size viewer ---------- */
     .lightbox {
       position: fixed; /* the site gives every child of body position: relative; a viewer has to stay on screen */
@@ -278,6 +304,14 @@
         </ul>
       </div>
     </div>
+
+    <div class="p-group" id="joodles" style="--accent-stock: var(--hot)">
+      <h3>Joodles</h3>
+      <div class="reel paused">
+        <video src="assets/video/joodles.mp4" poster="assets/video/joodles-poster.webp" width="720" height="914" muted loop playsinline preload="none" aria-label="A slideshow of twenty Joodles, Jude's self-portrait heads with glasses, from the roughest sketch to the best: first plain one-color line drawings, then bolder outlines and color, ending on the most detailed, fully colored faces."></video>
+        <button class="reel-toggle" type="button" aria-label="Play the slideshow"><svg class="pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z" /></svg><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" /></svg></button>
+      </div>
+    </div>
   </section>
 
 </main>
@@ -326,6 +360,25 @@
   patch.style.top = '0px';
   tile();
   new ResizeObserver(tile).observe(sky);
+
+  // ---------- Joodles: the slideshow plays while it's on screen (unless motion is turned down); click it or the button to pause ----------
+  const reel = document.querySelector('.reel');
+  const film = reel.querySelector('video');
+  const toggle = reel.querySelector('.reel-toggle');
+  let held = matchMedia('(prefers-reduced-motion: reduce)').matches; // paused by choice: stays paused until played again
+  let seen = false;
+  const sync = () => {
+    const playing = !film.paused;
+    reel.classList.toggle('paused', !playing);
+    toggle.setAttribute('aria-label', playing ? 'Pause the slideshow' : 'Play the slideshow');
+  };
+  const run = () => { if (seen && !held) film.play().catch(() => {}); else film.pause(); };
+  film.addEventListener('play', sync);
+  film.addEventListener('pause', sync);
+  const flip = () => { held = !film.paused; if (!held) seen = true; run(); };
+  toggle.addEventListener('click', flip);
+  film.addEventListener('click', flip);
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }, { threshold: .25 }).observe(reel);
 
   // ---------- click any piece to see it full size; arrows, arrow keys or a swipe move through its group ----------
   const box = document.querySelector('.lightbox');
