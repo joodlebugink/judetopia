@@ -82,6 +82,8 @@
     /* Jude and Jaycee always share the last row: in three columns, Jude starts a fresh row */
     @media (min-width: 600px) { .floaters li:nth-last-child(2) { grid-column: 1; } }
     .floaters li { aspect-ratio: 4 / 5; min-width: 0; contain: size; display: grid; grid-template: 100% / 100%; place-items: center; }
+    /* the snail has a row to itself, just above Jude and Jaycee */
+    .floaters li:nth-last-child(3) { grid-column: 1 / -1; justify-self: center; width: clamp(200px, 50%, 400px); aspect-ratio: 977 / 712; }
     /* each one drifts a little off its spot, at its own size and tilt, so they float as a loose crowd instead of a grid.
        the spots are tuned so no two drawings crowd each other at the 2- or 3-column layout: re-check them when adding or reordering */
     .floaters li { translate: var(--x, 0) var(--y, 0); scale: var(--s, 1); rotate: var(--r, 0deg); }
@@ -99,8 +101,9 @@
     .floaters li:nth-child(12) { --x: 6%; --y: 10%; --s: 0.9; --r: -2deg; } /* paw-cat */
     .floaters li:nth-child(13) { --x: -5%; --y: 4%; --s: 0.9; --r: 4deg; } /* sprout-robot */
     .floaters li:nth-child(14) { --x: 1%; --y: 11%; --s: 0.9; --r: -4deg; } /* green-snake */
-    .floaters li:nth-child(15) { --x: 10%; --y: 11%; --s: 0.77; --r: -3deg; } /* jude */
-    .floaters li:nth-child(16) { --x: -6%; --y: 12%; --s: 0.9; --r: 2deg; } /* jaycee */
+    .floaters li:nth-child(15) { --x: 0%; --y: 10%; --s: 1; --r: -3deg; } /* snail */
+    .floaters li:nth-child(16) { --x: 10%; --y: 11%; --s: 0.77; --r: -3deg; } /* jude */
+    .floaters li:nth-child(17) { --x: -6%; --y: 12%; --s: 0.9; --r: 2deg; } /* jaycee */
     .floaters img {
       width: 100%;
       min-width: 0;
@@ -302,6 +305,7 @@
           <li><a class="view" href="assets/img/gallery/paw-cat.webp"><img src="assets/img/gallery/paw-cat.webp" width="772" height="1277" loading="lazy" alt="A white cat with one paw out, big blue and pink eyes, tiny fangs and fur drawn in flicks of color." /></a></li>
           <li><a class="view" href="assets/img/gallery/sprout-robot.webp"><img src="assets/img/gallery/sprout-robot.webp" width="712" height="1158" loading="lazy" alt="A smiling blue robot with big purple eyes and two flowers and a leaf sprouting from its head." /></a></li>
           <li><a class="view" href="assets/img/gallery/green-snake.webp"><img src="assets/img/gallery/green-snake.webp" width="1212" height="963" loading="lazy" alt="A long green snake arching across the page, with round dark eyes and a forked purple tongue." /></a></li>
+          <li><a class="view" href="assets/img/gallery/snail.webp"><img src="assets/img/gallery/snail.webp" width="977" height="712" loading="lazy" alt="A glittery magenta snail outlined in bright green, with round black eyes, two orange and green antennae and a big shell swirling in red, orange, pink and green." /></a></li>
           <li><a class="view" href="assets/img/gallery/jude.webp"><img src="assets/img/gallery/jude.webp" width="909" height="1207" loading="lazy" alt="Jude's self-portrait: curly hair scribbled in gold, magenta and neon green, square magenta glasses, blue eyes and a pink smile." /></a></li>
           <li><a class="view" href="assets/img/gallery/jaycee.webp"><img src="assets/img/gallery/jaycee.webp" width="815" height="1280" loading="lazy" alt="A portrait of Jaycee: wild spiky hair in pink, purple, blue and green, green eyes and a long glittery beard in brown and purple." /></a></li>
         </ul>
