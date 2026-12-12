@@ -82,16 +82,21 @@
     /* Jude and Jaycee always share the last row: in three columns, Jude starts a fresh row */
     @media (min-width: 600px) { .floaters li:nth-last-child(2) { grid-column: 1; } }
     .floaters li { aspect-ratio: 4 / 5; min-width: 0; contain: size; display: grid; grid-template: 100% / 100%; place-items: center; }
-    /* the snail has a row to itself, just above Jude and Jaycee */
-    .floaters li:nth-last-child(3) { grid-column: 1 / -1; justify-self: center; width: clamp(200px, 50%, 400px); aspect-ratio: 977 / 712; }
+    /* the horse and the snail share the row above them, facing each other: in three columns the snail takes the last two */
+    @media (min-width: 600px) {
+      .floaters li:nth-last-child(4) { grid-column: 1; }
+      .floaters li:nth-last-child(3) { grid-column: 2 / -1; place-self: center; width: 78%; aspect-ratio: 977 / 712; }
+    }
+    /* anyone with a turned head looks toward the middle: the seahorse is in the left column on phones and the right one in three columns, so it turns around */
+    @media (min-width: 600px) { .floaters li:nth-child(9) img { scale: -1 1; } }
     /* each one drifts a little off its spot, at its own size and tilt, so they float as a loose crowd instead of a grid.
        the spots are tuned so no two drawings crowd each other at the 2- or 3-column layout: re-check them when adding or reordering */
     .floaters li { translate: var(--x, 0) var(--y, 0); scale: var(--s, 1); rotate: var(--r, 0deg); }
     .floaters li:nth-child(1) { --x: 5%; --y: -2%; --s: 0.9; --r: -4deg; } /* blue-elephant */
-    .floaters li:nth-child(2) { --x: 0%; --y: 0%; --s: 0.9; --r: 5deg; } /* long-neck-bird */
+    .floaters li:nth-child(2) { --x: 0%; --y: 5%; --s: 0.9; --r: -5deg; } /* long-neck-bird */
     .floaters li:nth-child(3) { --x: -1%; --y: -6%; --s: 0.9; --r: 3deg; } /* blue-blob */
     .floaters li:nth-child(4) { --x: 3%; --y: 12%; --s: 0.9; --r: -2deg; } /* feather-toy-kitten */
-    .floaters li:nth-child(5) { --x: 2%; --y: -8%; --s: 0.9; --r: 6deg; } /* antenna-bug */
+    .floaters li:nth-child(5) { --x: 2%; --y: -2%; --s: 0.9; --r: 6deg; } /* antenna-bug */
     .floaters li:nth-child(6) { --x: -5%; --y: 9%; --s: 0.9; --r: -6deg; } /* horned-imp */
     .floaters li:nth-child(7) { --x: -7%; --y: 7%; --s: 0.9; --r: 2deg; } /* rainbow-dino-bird */
     .floaters li:nth-child(8) { --x: -8%; --y: 10%; --s: 0.87; --r: -4deg; } /* jellyfish */
@@ -101,9 +106,10 @@
     .floaters li:nth-child(12) { --x: 6%; --y: 10%; --s: 0.9; --r: -2deg; } /* paw-cat */
     .floaters li:nth-child(13) { --x: -5%; --y: 4%; --s: 0.9; --r: 4deg; } /* sprout-robot */
     .floaters li:nth-child(14) { --x: 1%; --y: 11%; --s: 0.9; --r: -4deg; } /* green-snake */
-    .floaters li:nth-child(15) { --x: 0%; --y: 10%; --s: 1; --r: -3deg; } /* snail */
-    .floaters li:nth-child(16) { --x: 10%; --y: 11%; --s: 0.77; --r: -3deg; } /* jude */
-    .floaters li:nth-child(17) { --x: -6%; --y: 12%; --s: 0.9; --r: 2deg; } /* jaycee */
+    .floaters li:nth-child(15) { --x: -2%; --y: 10%; --s: 0.94; --r: 2deg; } /* saddle-horse */
+    .floaters li:nth-child(16) { --x: 4%; --y: 10%; --s: 0.97; --r: -3deg; } /* snail */
+    .floaters li:nth-child(17) { --x: 10%; --y: 11%; --s: 0.77; --r: -3deg; } /* jude */
+    .floaters li:nth-child(18) { --x: -6%; --y: 12%; --s: 0.9; --r: 2deg; } /* jaycee */
     .floaters img {
       width: 100%;
       min-width: 0;
@@ -305,6 +311,7 @@
           <li><a class="view" href="assets/img/gallery/paw-cat.webp"><img src="assets/img/gallery/paw-cat.webp" width="772" height="1277" loading="lazy" alt="A white cat with one paw out, big blue and pink eyes, tiny fangs and fur drawn in flicks of color." /></a></li>
           <li><a class="view" href="assets/img/gallery/sprout-robot.webp"><img src="assets/img/gallery/sprout-robot.webp" width="712" height="1158" loading="lazy" alt="A smiling blue robot with big purple eyes and two flowers and a leaf sprouting from its head." /></a></li>
           <li><a class="view" href="assets/img/gallery/green-snake.webp"><img src="assets/img/gallery/green-snake.webp" width="1212" height="963" loading="lazy" alt="A long green snake arching across the page, with round dark eyes and a forked purple tongue." /></a></li>
+          <li><a class="view" href="assets/img/gallery/saddle-horse.webp"><img src="assets/img/gallery/saddle-horse.webp" width="1165" height="1169" loading="lazy" alt="A glittery gold horse-like creature scribbled in green, with a long neck, button eyes, and a turquoise saddle, nose, hooves and tail tip." /></a></li>
           <li><a class="view" href="assets/img/gallery/snail.webp"><img src="assets/img/gallery/snail.webp" width="977" height="712" loading="lazy" alt="A glittery magenta snail outlined in bright green, with round black eyes, two orange and green antennae and a big shell swirling in red, orange, pink and green." /></a></li>
           <li><a class="view" href="assets/img/gallery/jude.webp"><img src="assets/img/gallery/jude.webp" width="909" height="1207" loading="lazy" alt="Jude's self-portrait: curly hair scribbled in gold, magenta and neon green, square magenta glasses, blue eyes and a pink smile." /></a></li>
           <li><a class="view" href="assets/img/gallery/jaycee.webp"><img src="assets/img/gallery/jaycee.webp" width="815" height="1280" loading="lazy" alt="A portrait of Jaycee: wild spiky hair in pink, purple, blue and green, green eyes and a long glittery beard in brown and purple." /></a></li>
