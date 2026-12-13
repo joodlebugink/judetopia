@@ -90,7 +90,7 @@
     .floaters li:nth-child(3) { --x: -2%; --y: -1%; --s: 0.93; --r: 3deg; } /* blue-blob */
     .floaters li:nth-child(4) { --x: 9%; --y: 0%; --s: 0.95; --r: -5deg; } /* horned-imp */
     .floaters li:nth-child(5) { --x: 2%; --y: 1%; --s: 0.94; --r: 4deg; } /* antenna-bug */
-    .floaters li:nth-child(6) { --x: -2%; --y: 1%; --s: 0.95; --r: 3deg; } /* green-snake */
+    .floaters li:nth-child(6) { --x: -2%; --y: -1%; --s: 0.93; --r: 3deg; } /* moon-cat */
     .floaters li:nth-child(7) { --x: 0%; --y: 0%; --s: 0.93; --r: 2deg; } /* saddle-horse */
     .floaters li:nth-child(8) { --x: 2%; --y: 3%; --s: 0.95; --r: -3deg; } /* snail */
     .floaters li:nth-child(9) { --x: -3%; --y: 0%; --s: 0.94; --r: 3deg; } /* green-alien */
@@ -292,7 +292,7 @@
           <li><a class="view" href="assets/img/gallery/blue-blob.webp"><img src="assets/img/gallery/blue-blob.webp" width="1043" height="1282" loading="lazy" alt="A blue blob creature with a purple bobble on a stalk and a pink and green swirl in its middle, its bottom spreading out in soft tentacles." /></a></li>
           <li><a class="view" href="assets/img/gallery/horned-imp.webp"><img src="assets/img/gallery/horned-imp.webp" width="628" height="1058" loading="lazy" alt="A small magenta creature with pointed ears, round goggle eyes, a green belly and little blue wings." /></a></li>
           <li><a class="view" href="assets/img/gallery/antenna-bug.webp"><img src="assets/img/gallery/antenna-bug.webp" width="841" height="1233" loading="lazy" alt="A deep purple bug outlined in hot red-pink, with two curly antennae, two big black eyes, a teal diamond on its belly and olive green stripes down its legs." /></a></li>
-          <li><a class="view" href="assets/img/gallery/green-snake.webp"><img src="assets/img/gallery/green-snake.webp" width="1244" height="994" loading="lazy" alt="A long green snake arching across the page, with round dark eyes and a forked purple tongue." /></a></li>
+          <li><a class="view" href="assets/img/gallery/moon-cat.webp"><img src="assets/img/gallery/moon-cat.webp" width="779" height="879" loading="lazy" alt="A bright green spotted cat with a big smile, lounging across the bottom of a swirly purple and pink crescent moon dotted with craters." /></a></li>
           <li><a class="view" href="assets/img/gallery/saddle-horse.webp"><img src="assets/img/gallery/saddle-horse.webp" width="1190" height="1198" loading="lazy" alt="A glittery gold horse-like creature scribbled in green, with a long neck, button eyes, and a turquoise saddle, nose, hooves and tail tip." /></a></li>
           <li><a class="view" href="assets/img/gallery/snail.webp"><img src="assets/img/gallery/snail.webp" width="1008" height="746" loading="lazy" alt="A glittery magenta snail outlined in bright green, with round black eyes, two orange and green antennae and a big shell swirling in red, orange, pink and green." /></a></li>
           <li><a class="view" href="assets/img/gallery/green-alien.webp"><img src="assets/img/gallery/green-alien.webp" width="747" height="1146" loading="lazy" alt="A green alien outlined in magenta and orange, with eyes on two stalks and a flower inside its one big eye." /></a></li>
@@ -309,7 +309,7 @@
     <div class="p-group" id="joodles" style="--accent-stock: var(--hot)">
       <h3>Joodles</h3>
       <div class="reel">
-        <img class="reel-art" src="assets/img/gallery/joodles/19.webp" width="719" height="914" loading="lazy" alt="A slideshow of nineteen Joodles, Jude's self-portrait heads with glasses, each with a bright glow, from the roughest sketch to the best: first plain one-color line drawings, then bolder outlines and color, ending on the most detailed, fully colored faces." />
+        <img class="reel-art" src="assets/img/gallery/joodles/20.webp" width="719" height="914" loading="lazy" alt="A slideshow of twenty Joodles, Jude's self-portrait heads with glasses, each with a bright glow, from the roughest sketch to the best: first plain one-color line drawings, then bolder outlines and color, ending on the most detailed, fully colored faces." />
         <div class="reel-frames" aria-hidden="true"></div>
         <button class="reel-toggle" type="button" aria-label="Pause the slideshow"><svg class="pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z" /></svg><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" /></svg></button>
       </div>
@@ -363,11 +363,11 @@
   tile();
   new ResizeObserver(tile).observe(sky);
 
-  // ---------- Joodles: nineteen faces stacked over the best one, shown in turn by a timer (works on every phone, unlike animated picture files) ----------
+  // ---------- Joodles: twenty faces stacked over the best one, shown in turn by a timer (works on every phone, unlike animated picture files) ----------
   const reel = document.querySelector('.reel');
   const frames = reel.querySelector('.reel-frames');
   const toggle = reel.querySelector('.reel-toggle');
-  const faces = Array.from({ length: 19 }, (_, i) => {
+  const faces = Array.from({ length: 20 }, (_, i) => {
     const img = new Image(719, 914);
     img.alt = '';
     img.decoding = 'async';
