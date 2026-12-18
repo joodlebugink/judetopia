@@ -16,6 +16,26 @@
     .lede { max-width: 36rem; margin: 1.1rem auto 0; font-size: 1rem; line-height: 1.6; color: var(--on-desk); text-wrap: balance; }
     .page-head .lede { margin-top: .62rem; } /* as close under the title as HANDMADE ART sits under GALLERY */
 
+    /* for the holidays: Jude's glitter-marker snowman, cut out of the paper, stands beside the title.
+       He and the title are centered together; he hangs a little below the title line so it keeps its height.
+       To take him down, delete the .snowman img and these rules, and put the h1 back as the page-head's first child. */
+    .title-row {
+      display: flex; justify-content: center; align-items: flex-start; gap: .12em;
+      font-size: var(--title-size);
+      margin-top: calc(-18.63px - .0692em); /* the same pull up under the menu as the other page titles */
+    }
+    .title-row h1 { font-size: 1em; }
+    .snowman {
+      flex: none;
+      height: 1.6em; width: auto;
+      margin-bottom: -.6em; /* hangs below the title line without pushing the lede down */
+      filter: drop-shadow(0 0 12px rgba(255, 255, 255, .14));
+      transform-origin: 50% 90%;
+      transition: rotate .4s cubic-bezier(.3, 1.6, .5, 1);
+      user-select: none; -webkit-user-drag: none;
+    }
+    .snowman:hover { rotate: -6deg; }
+
     /* ---------- the jobs: one column of framed cards, as wide as the zine viewers ---------- */
     .records {
       list-style: none;
@@ -155,7 +175,10 @@
 
 <main class="wrap">
   <header class="page-head">
-    <h1 class="yolk-title">Hall of Records</h1>
+    <div class="title-row">
+      <img class="snowman" src="assets/img/snowman.webp" width="480" height="604" alt="Jude's snowman, drawn in glitter marker: a red outline, a teal top hat with a gold band, green eyes, a carrot nose, blue stick arms and pink and purple glitter at his neck, waist and base." />
+      <h1 class="yolk-title">Hall of Records</h1>
+    </div>
     <p class="lede"><span class="yolk-line">Let the record show:</span><br />Jude Evangeline, a disabled enby artist, organizer and nonprofit <span style="white-space: nowrap">co-founder,</span> based in <span style="white-space: nowrap">Baltimore, MD</span></p>
   </header>
 
