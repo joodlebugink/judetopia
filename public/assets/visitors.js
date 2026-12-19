@@ -106,6 +106,24 @@
       return col;
     }));
 
+    // the button-eye hunt: how far each hunter got, grouped (each row knows how many there were to find that day)
+    const hunt = (data.progress ?? []).map(r => ({ found: Number(r.found), total: Number(r.total), people: Number(r.people) }));
+    const hunters = hunt.reduce((a, r) => a + r.people, 0);
+    const groups = [
+      ['Found every one', r => r.found >= r.total],
+      ['So close: 1 to 3 left', r => r.found < r.total && r.total - r.found <= 3],
+      ['More than halfway', r => r.total - r.found > 3 && r.found * 2 > r.total],
+      ['Up to halfway', r => r.total - r.found > 3 && r.found * 2 <= r.total && r.found > 1],
+      ['Just one', r => r.found === 1 && r.total - r.found > 3],
+    ];
+    const close = hunt.filter(r => r.found < r.total).sort((a, b) => (a.total - a.found) - (b.total - b.found))[0];
+    $('.hunt-sum').textContent = hunters
+      ? `${n(hunters)} ${hunters === 1 ? 'person' : 'people'} found at least one button eye.`
+        + (close ? ` The closest call stopped at ${close.found} of ${close.total}.` : '')
+      : '';
+    bars($('.hunt'), hunters ? groups.map(([label, test]) => ({ label, value: hunt.filter(test).reduce((a, r) => a + r.people, 0) })) : [],
+      'Nobody has found a button eye yet.');
+
     bars($('.sources'), data.sources.map(r => ({ label: sourceName(r.source), value: Number(r.visits) })), 'No visits yet.');
     bars($('.places'), (data.places ?? []).map(r => ({ label: placeName(r), value: Number(r.visits) })), 'None yet.');
     bars($('.sites'), data.sites.map(r => ({ label: r.host, value: Number(r.visits) })), 'None yet.');

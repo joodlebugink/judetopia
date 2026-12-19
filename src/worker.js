@@ -67,6 +67,8 @@ function setup(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS stats_screened (day TEXT NOT NULL, reason TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, reason))'),
     // people who found every button eye: one row per visitor per day
     db.prepare('CREATE TABLE IF NOT EXISTS stats_hunts (day TEXT NOT NULL, visitor TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (day, visitor))'),
+    // how far people get in the button-eye hunt: the most each visitor had found that day (counted from Dec 19, 2026)
+    db.prepare('CREATE TABLE IF NOT EXISTS stats_hunt_progress (day TEXT NOT NULL, visitor TEXT NOT NULL, found INTEGER NOT NULL, total INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (day, visitor))'),
   ])
     // added after stats_views was first made: the city each visit came from (Cloudflare's guess from the connection)
     .then(() => addColumns(db, 'stats_views', ['city TEXT', 'region TEXT', 'country TEXT']))
@@ -315,6 +317,19 @@ async function countVisit(request, env) {
     await db.prepare('INSERT OR IGNORE INTO stats_hunts (day, visitor, at) VALUES (?1, ?2, ?3)').bind(day, visitor, now).run();
     return new Response(null, { status: 204 });
   }
+  // how many button eyes they've found so far (sent by assets/visit.js each time one is collected);
+  // keeps the most they reached today, so starting over doesn't lower it
+  if (body.hunt === 'progress') {
+    const total = Number(body.total), found = Number(body.found);
+    if (Number.isInteger(total) && Number.isInteger(found) && total >= 1 && total <= 200 && found >= 1 && found <= total) {
+      await db.prepare(
+        `INSERT INTO stats_hunt_progress (day, visitor, found, total, at) VALUES (?1, ?2, ?3, ?4, ?5)
+         ON CONFLICT (day, visitor) DO UPDATE SET total = excluded.total, at = excluded.at, found = excluded.found
+         WHERE excluded.found > stats_hunt_progress.found`
+      ).bind(day, visitor, found, total, now).run();
+    }
+    return new Response(null, { status: 204 });
+  }
 
   const path = clean(body.path, 120, true) || '/';
   const entry = body.first === true ? 1 : 0;
@@ -336,6 +351,7 @@ async function countVisit(request, env) {
       db.prepare('DELETE FROM stats_views WHERE day < ?1').bind(old),
       db.prepare('DELETE FROM stats_screened WHERE day < ?1').bind(old),
       db.prepare('DELETE FROM stats_hunts WHERE day < ?1').bind(old),
+      db.prepare('DELETE FROM stats_hunt_progress WHERE day < ?1').bind(old),
     ]);
   }
   return new Response(null, { status: 204 });
@@ -370,7 +386,7 @@ async function visitNumbers(db, url) {
   const from = baltimoreDay(now - (days - 1) * 864e5);
   const today = baltimoreDay(now);
   const q = (sql, ...args) => db.prepare(sql).bind(from, ...args);
-  const [daily, sources, sites, pages, devices, screened, todayRow, places, hunts] = await db.batch([
+  const [daily, sources, sites, pages, devices, screened, todayRow, places, hunts, progress] = await db.batch([
     q(`SELECT day, COUNT(DISTINCT visitor) AS visitors, SUM(entry) AS visits, COUNT(*) AS views
        FROM stats_views WHERE day >= ?1 GROUP BY day ORDER BY day`),
     q(`SELECT source, COUNT(*) AS visits FROM stats_views WHERE day >= ?1 AND entry = 1 GROUP BY source ORDER BY visits DESC`),
@@ -383,6 +399,8 @@ async function visitNumbers(db, url) {
     q(`SELECT city, region, country, COUNT(*) AS visits FROM stats_views WHERE day >= ?1 AND entry = 1 AND country IS NOT NULL
        GROUP BY city, region, country ORDER BY visits DESC LIMIT 25`),
     q(`SELECT COUNT(*) AS n FROM stats_hunts WHERE day >= ?1`),
+    // one row per visitor per day: how many they found, and how many there were to find
+    q(`SELECT found, total, COUNT(*) AS people FROM stats_hunt_progress WHERE day >= ?1 GROUP BY found, total ORDER BY found DESC`),
   ]);
   return {
     days, from, today,
@@ -395,6 +413,7 @@ async function visitNumbers(db, url) {
     screened: screened.results,
     places: places.results,
     hunts: hunts.results[0]?.n ?? 0,
+    progress: progress.results,
   };
 }
 
