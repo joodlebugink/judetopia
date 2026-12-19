@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Not counting you — Judetopia</title>
+  <link rel="icon" href="/assets/img/favicon.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&family=Bungee&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <link rel="stylesheet" href="/assets/guestbook.css" />
+  <script>
+    // Runs before anything else: marks this browser as Jude's (or Claude's), so assets/visit.js
+    // stops counting its visits. No password needed, since the worst a stranger can do here is
+    // leave themselves out of the numbers. This page never loads visit.js, so opening it isn't counted.
+    window.judetopiaMe = (() => {
+      try {
+        const before = !!localStorage.getItem('judetopia.me');
+        localStorage.setItem('judetopia.me', '1');
+        return before ? 'already' : 'now';
+      } catch { return 'blocked'; }
+    })();
+  </script>
+</head>
+<!-- /admin/me: open once in any browser (the one inside Claude Duet, a phone, a laptop) and that browser's
+     visits stop being counted. Not linked from the site. Claude's own browser checks open it first too (see HANDOFF.md). -->
+<body data-page="admin-me">
+<header class="site-head">
+  <a class="logo" href="/" aria-label="Judetopia, home"><img src="/assets/img/eye-mandala-sm.webp" alt="" width="128" height="128" />JUDETOPIA</a>
+</header>
+
+<main class="wrap">
+  <header class="page-head">
+    <h1 class="yolk-title">Hi, Jude!</h1>
+    <p class="lede me-status" role="status">Checking this browser…</p>
+  </header>
+
+  <section class="paper boxed shadowed" style="--stock: var(--mint); padding: 1.25rem 1.5rem; max-width: 34rem; margin: 0 auto;">
+    <p class="me-more"></p>
+    <p><button type="button" class="chip-btn me-undo">Count this browser again</button></p>
+  </section>
+</main>
+
+<script>
+  (() => {
+    const status = document.querySelector('.me-status');
+    const more = document.querySelector('.me-more');
+    const undo = document.querySelector('.me-undo');
+    const show = state => {
+      if (state === 'already') {
+        status.textContent = 'This browser was already left out of the visitor count.';
+        more.textContent = 'Nothing to do. Your visits from here don’t show up in the numbers.';
+      } else if (state === 'now') {
+        status.textContent = 'Done! This browser’s visits won’t be counted from now on.';
+        more.textContent = 'If you open this page again later and it says “already”, the setting stuck.';
+      } else if (state === 'counting') {
+        status.textContent = 'This browser is being counted again.';
+        more.textContent = 'Reload this page to leave it out again.';
+      } else {
+        status.textContent = 'This browser won’t let the site remember anything, so it can’t be left out.';
+        more.textContent = 'Private or incognito windows forget everything when they close.';
+      }
+      undo.parentElement.hidden = state === 'counting' || state === 'blocked';
+    };
+    undo.addEventListener('click', () => {
+      try { localStorage.removeItem('judetopia.me'); } catch {}
+      show('counting');
+    });
+    show(window.judetopiaMe);
+  })();
+</script>
+</body>
+</html>
