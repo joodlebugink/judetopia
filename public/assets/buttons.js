@@ -220,6 +220,8 @@
     if (got.has(b.id)) return;
     got.add(b.id);
     write(KEY, [...got]);
+    // how far they've got, for Jude's Visitors page (assets/visit.js sends it)
+    dispatchEvent(new CustomEvent('judetopia:hunt-progress', { detail: { found: got.size, total: buttons.length } }));
     pop(got.size);
     const first = got.size === 1;
     render();

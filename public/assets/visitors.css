@@ -27,3 +27,5 @@
 .b-num { flex: none; font-weight: 700; }
 .b-empty { font-style: italic; }
 .hint { margin-top: .8rem; font-size: .8rem; line-height: 1.5; }
+.hunt-sum { margin-bottom: .7rem; font-size: .92rem; font-weight: 600; line-height: 1.5; }
+.hunt-sum:empty { display: none; }

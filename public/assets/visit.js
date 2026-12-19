@@ -44,11 +44,13 @@
     if (document.visibilityState === 'visible') timer = setTimeout(send, 1500);
   };
   document.addEventListener('visibilitychange', wait);
-  // assets/buttons.js says when someone has found every button eye
-  addEventListener('judetopia:hunt-done', () => {
-    const body = JSON.stringify({ hunt: 'done' });
+  // assets/buttons.js says how many button eyes someone has found, and when they've found every one
+  const tell = data => {
+    const body = JSON.stringify(data);
     if (!navigator.sendBeacon?.('/api/visit', body)) fetch('/api/visit', { method: 'POST', body, keepalive: true }).catch(() => {});
-  });
+  };
+  addEventListener('judetopia:hunt-progress', e => tell({ hunt: 'progress', found: e.detail?.found, total: e.detail?.total }));
+  addEventListener('judetopia:hunt-done', () => tell({ hunt: 'done' }));
   ['pointerdown', 'keydown', 'scroll'].forEach(e => addEventListener(e, send, { once: true, passive: true }));
   wait();
 })();
