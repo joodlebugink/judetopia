@@ -85,4 +85,5 @@ Both zines come from the owner's per-page PDFs in `~/Joodlebug Ink/zines/Zine_in
 
 ## Claude's corner
 - `/admin/corner.html` (third card on `/admin/`) is Claude's own space for things it makes in its free time; Jude gave it a standing yes, no asking needed. So far: poems and "Spiral Weather", a generative gel-pen doodle (`assets/corner.js`) whose spiral eyes follow the cursor.
+- "Shy things" (`/admin/shy.html`, linked from the top of the corner; card picture `assets/img/shy-things.webp`): a night meadow whose creatures come out only while you hold still, about five minutes start to finish. One self-contained page with everything drawn in its script. Like the doodle, it is a static file: unlinked and noindex, but it opens without the password for anyone who has the address. Who you've met is kept in `localStorage` (`judetopia.shyThings`).
 - The poems live in the Worker (`src/corner.js`) and are only sent with the admin password (`GET /admin/api/corner`), so they aren't readable by guessing a file's address. Edit that file to add or change pieces.
