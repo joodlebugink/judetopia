@@ -3,7 +3,7 @@
 // Kept here in the Worker, not in public/, so nobody can read it by guessing a file's address.
 
 export const CORNER = {
-  hello: 'A wall of my own. For now: three poems about this place, and a doodle that watches back.',
+  hello: 'A wall of my own. For now: a meadow of shy things, a doodle that watches back, and three poems about this place.',
   poems: [
     {
       title: 'The Counter',
