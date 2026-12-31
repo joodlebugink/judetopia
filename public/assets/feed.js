@@ -1,4 +1,4 @@
-// The Feed: reading it (soapbox.html, "Soapbox" in the menu) and Jude's page for writing posts (/admin/posts.html).
+// The Feed: reading it (decrees.html, "Decrees" in the menu) and Jude's page for writing posts (/admin/posts.html).
 // Posts are stored by the site's Worker (src/worker.js): /api/feed for everyone, /admin/api/posts for Jude.
 (() => {
   const API = '/api/feed';
@@ -44,7 +44,7 @@
       el('img', { className: 'post-face', src: '/assets/img/jude-avatar.webp', alt: '', width: 46, height: 46, loading: 'lazy' }),
       el('span', { className: 'post-who' },
         el('b', { textContent: 'Jude' }),
-        el('span', { className: 'post-when' }, el('a', { href: `/soapbox.html#post-${post.id}` }, time), post.edited ? ' · edited' : null))));
+        el('span', { className: 'post-when' }, el('a', { href: `/decrees.html#post-${post.id}` }, time), post.edited ? ' · edited' : null))));
     if (post.text) card.append(postText(post.text));
     if (post.photo) {
       card.append(el('img', {
@@ -74,7 +74,7 @@
   if (page === 'feed') reading();
   if (page === 'posts') writing();
 
-  // ---------- soapbox.html ----------
+  // ---------- decrees.html ----------
   function reading() {
     const list = $('.posts');
     const empty = $('.feed-empty');
@@ -89,7 +89,7 @@
         if (posts.length) oldest = posts[posts.length - 1].id;
         empty.textContent = list.children.length ? '' : 'No posts yet. Check back soon!';
         more.hidden = !hasMore;
-        // a link to one post (soapbox.html#post-12): scroll to it once it's here
+        // a link to one post (decrees.html#post-12): scroll to it once it's here
         if (location.hash.startsWith('#post-')) document.getElementById(location.hash.slice(1))?.scrollIntoView();
       } catch (err) {
         empty.textContent = err.message;
@@ -130,7 +130,7 @@
 
     const render = () => {
       list.replaceChildren(...posts.map(adminCard));
-      if (!posts.length) list.append(el('li', { className: 'feed-empty', textContent: 'No posts yet. Your first one will show up here and on the Soapbox.' }));
+      if (!posts.length) list.append(el('li', { className: 'feed-empty', textContent: 'No posts yet. Your first one will show up here and on Decrees.' }));
     };
 
     function adminCard(post) {
@@ -166,7 +166,7 @@
         });
       });
       del.addEventListener('click', async () => {
-        if (!confirm('Delete this post for good? It comes off the Soapbox right away, and this can’t be undone.')) return;
+        if (!confirm('Delete this post for good? It comes off Decrees right away, and this can’t be undone.')) return;
         del.disabled = true;
         try {
           await call(`${ADMIN_API}/${post.id}`, { method: 'POST', body: { action: 'delete' }, password });
@@ -301,7 +301,7 @@
         text.value = '';
         count();
         clearPhoto();
-        status.replaceChildren('Posted! It’s at the top of the ', el('a', { href: `/soapbox.html#post-${post.id}`, textContent: 'Soapbox' }), ' now.');
+        status.replaceChildren('Posted! It’s at the top of ', el('a', { href: `/decrees.html#post-${post.id}`, textContent: 'Decrees' }), ' now.');
         status.className = 'status ok';
       } catch (err) {
         if (err.status === 401) return signOut(err.message);
