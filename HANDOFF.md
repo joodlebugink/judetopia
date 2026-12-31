@@ -55,6 +55,7 @@ How the game works:
 ### Decrees (the post feed)
 - `src/worker.js` answers `/api/feed` (GET posts newest first, 20 at a time, `?before=<id>` for older), `/api/feed/photo/<id>` (the photo's bytes, cached a day) and `/admin/api/posts` (needs the password: GET every post, POST `{text, photo?}` for a new one, POST `{action: 'edit', text, alt?}` or `{action: 'delete'}` to `/admin/api/posts/<id>`). The page code is `public/assets/feed.js` and `feed.css`, shared by `decrees.html` and `admin/posts.html` (the code and API still say "feed").
 - Posts live in D1 table `feed_posts` (made by the Worker on first use, like the others). A photo is kept in the same row as base64 text (`photo`, `photo_type`, `photo_w`, `photo_h`, `photo_alt`); the Worker takes JPEG, PNG or WebP up to 1.2 MB. Posts are up to 5000 letters.
+- `/rss.xml` (also from the Worker) is the same posts as an RSS 2.0 feed, the newest 50: title from the post's first line, the words and photo as HTML, the photo also as an enclosure, cached 5 minutes. `decrees.html` links it with an "RSS feed" chip under the description and a `<link rel="alternate">` in its head so feed readers find it from the page address.
 - The time stored is when Jude pressed Post; editing keeps it and adds "· edited".
 
 ### Tuba photo (done)
