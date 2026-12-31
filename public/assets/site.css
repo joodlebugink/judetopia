@@ -285,7 +285,7 @@ main { flex: 1; overflow-x: clip; }
 .nav-link[href="records.html"] { --chip: var(--lilac); }
 .nav-link[href="gallery.html"] { --chip: var(--butter); }
 .nav-link[href="guestbook.html"] { --chip: var(--salmon); }
-.nav-link[href="decrees.html"] { --chip: var(--aqua); }
+.nav-link[href="findings.html"] { --chip: var(--aqua); }
 
 /* ---------- paper ---------- */
 .paper {

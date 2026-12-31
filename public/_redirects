@@ -4,7 +4,9 @@
 /archive /gallery.html 301
 /guestbook-admin.html /admin/ 301
 /guestbook-admin /admin/ 301
-/feed.html /decrees.html 301
-/feed /decrees.html 301
-/soapbox.html /decrees.html 301
-/soapbox /decrees.html 301
+/feed.html /findings.html 301
+/feed /findings.html 301
+/soapbox.html /findings.html 301
+/soapbox /findings.html 301
+/decrees.html /findings.html 301
+/decrees /findings.html 301

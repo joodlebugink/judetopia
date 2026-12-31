@@ -113,7 +113,7 @@
 .post-acts .delete { margin-left: auto; }
 .post .field { margin: .2rem 0 0; }
 
-/* the RSS link under the description on decrees.html */
+/* the RSS link under the description on findings.html */
 .page-head .rss { margin-top: .7rem; }
 .rss .chip-btn { display: inline-flex; align-items: center; gap: .35rem; text-decoration: none; background: var(--peach); }
 .rss .chip-btn:hover { background: var(--butter); }

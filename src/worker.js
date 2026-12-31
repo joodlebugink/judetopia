@@ -9,7 +9,7 @@
 //   /admin/api/corner       Jude, with the password: GET Claude's corner (src/corner.js, shown on /admin/corner.html)
 //   /api/feed               everyone: GET Jude's posts, newest first (shown on feed.html)
 //   /api/feed/photo/:id     everyone: GET a post's photo
-//   /rss.xml                everyone: the same posts as an RSS feed (linked from decrees.html)
+//   /rss.xml                everyone: the same posts as an RSS feed (linked from findings.html)
 //   /admin/api/posts[/:id]  Jude, with the password: GET every post, POST a new one, POST an edit or delete on one (/admin/posts.html)
 //
 // Notes are kept in the site's D1 database, judetopia-db (env.DB). It's meant to be shared by
@@ -318,11 +318,11 @@ async function feed(request, env, path, url) {
   return json({ posts: results.slice(0, POSTS_PAGE).map(publicPost), more: results.length > POSTS_PAGE });
 }
 
-// The posts as an RSS 2.0 feed, newest first: /rss.xml (feed readers find it from the <link rel="alternate"> on decrees.html)
+// The posts as an RSS 2.0 feed, newest first: /rss.xml (feed readers find it from the <link rel="alternate"> on findings.html)
 const RSS_ITEMS = 50;
 async function rss(env, url) {
   const site = url.origin;
-  const page = `${site}/decrees.html`;
+  const page = `${site}/findings.html`;
   const { results } = await env.DB.prepare(
     `SELECT ${POST_COLUMNS}, CASE WHEN photo IS NULL THEN 0 ELSE LENGTH(photo) END AS photo_chars,
        CASE WHEN photo IS NULL THEN 0 WHEN photo LIKE '%==' THEN 2 WHEN photo LIKE '%=' THEN 1 ELSE 0 END AS photo_pad
@@ -341,7 +341,7 @@ async function rss(env, url) {
     return `    <item>
       <title>${x(title)}</title>
       <link>${x(link)}</link>
-      <guid isPermaLink="false">judetopia-decree-${p.id}</guid>
+      <guid isPermaLink="false">judetopia-post-${p.id}</guid>
       <pubDate>${date(p.created_at)}</pubDate>
       <description>${x(html)}</description>${p.photo_type ? `
       <enclosure url="${x(photoUrl)}" length="${Math.floor(p.photo_chars * 3 / 4) - p.photo_pad}" type="${x(p.photo_type)}" />` : ''}
@@ -350,7 +350,7 @@ async function rss(env, url) {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Decrees — Judetopia</title>
+    <title>Findings — Judetopia</title>
     <link>${x(page)}</link>
     <description>Official word from Jude on matters great and small, newest first.</description>
     <language>en-us</language>
