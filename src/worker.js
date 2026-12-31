@@ -7,6 +7,9 @@
 //   /admin/api/notes[/:id]  Jude, with the password: GET every note, POST an action on one
 //   /admin/api/visits       Jude, with the password: GET visitor numbers (shown on /admin/visitors.html)
 //   /admin/api/corner       Jude, with the password: GET Claude's corner (src/corner.js, shown on /admin/corner.html)
+//   /api/feed               everyone: GET Jude's posts, newest first (shown on feed.html)
+//   /api/feed/photo/:id     everyone: GET a post's photo
+//   /admin/api/posts[/:id]  Jude, with the password: GET every post, POST a new one, POST an edit or delete on one (/admin/posts.html)
 //
 // Notes are kept in the site's D1 database, judetopia-db (env.DB). It's meant to be shared by
 // future features, so every table is prefixed with what owns it: guestbook_…, admin_…, stats_….
@@ -22,6 +25,13 @@ const MAX_REPLY = 600;
 const PAGE_SIZE = 24;
 const NOTES_PER_HOUR = 3; // per visitor
 const MAX_PENDING = 300; // stop taking notes if this many are waiting, so a flood can't fill the database
+
+// the Feed: Jude's posts
+const MAX_POST = 5000; // letters in one post
+const MAX_ALT = 400; // the photo's description
+const MAX_PHOTO = 1_200_000; // bytes; assets/feed.js shrinks photos well under this before sending
+const POSTS_PAGE = 20;
+const PHOTO_TYPES = ['image/webp', 'image/jpeg', 'image/png'];
 
 // the doodle pad: a 320 by 200 grid, these inks and these pen sizes
 const PAD_W = 320;
@@ -69,6 +79,18 @@ function setup(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS stats_hunts (day TEXT NOT NULL, visitor TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (day, visitor))'),
     // how far people get in the button-eye hunt: the most each visitor had found that day (counted from Dec 19, 2026)
     db.prepare('CREATE TABLE IF NOT EXISTS stats_hunt_progress (day TEXT NOT NULL, visitor TEXT NOT NULL, found INTEGER NOT NULL, total INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (day, visitor))'),
+    // the Feed: one row per post. The photo, if there is one, is kept as base64 text beside it.
+    db.prepare(`CREATE TABLE IF NOT EXISTS feed_posts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      body TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      edited_at INTEGER,
+      photo TEXT,
+      photo_type TEXT,
+      photo_w INTEGER,
+      photo_h INTEGER,
+      photo_alt TEXT
+    )`),
   ])
     // added after stats_views was first made: the city each visit came from (Cloudflare's guess from the connection)
     .then(() => addColumns(db, 'stats_views', ['city TEXT', 'region TEXT', 'country TEXT']))
@@ -103,13 +125,16 @@ export default {
     if (SHORT_LINKS[path]) return Response.redirect(`${url.origin}/?src=${SHORT_LINKS[path]}`, 302);
     const isPublic = path === '/api/guestbook';
     const isVisit = path === '/api/visit';
-    const isAdmin = path === '/admin/api/notes' || path.startsWith('/admin/api/notes/') || path === '/admin/api/visits' || path === '/admin/api/corner';
-    if (!isPublic && !isVisit && !isAdmin) return new Response('Not found', { status: 404 });
+    const isFeed = path === '/api/feed' || path.startsWith('/api/feed/photo/');
+    const isAdmin = path === '/admin/api/notes' || path.startsWith('/admin/api/notes/') || path === '/admin/api/visits' || path === '/admin/api/corner'
+      || path === '/admin/api/posts' || path.startsWith('/admin/api/posts/');
+    if (!isPublic && !isVisit && !isFeed && !isAdmin) return new Response('Not found', { status: 404 });
     if (!env.DB) return oops('The guestbook isn’t set up yet.', 503);
 
     try {
       await setup(env.DB);
       if (isVisit) return await countVisit(request, env);
+      if (isFeed) return await feed(request, env, path, url);
       if (isAdmin) return await admin(request, env, path, url);
       if (request.method === 'GET') return await listApproved(env, url);
       if (request.method === 'POST') return await addNote(request, env);
@@ -213,6 +238,8 @@ async function admin(request, env, path, url) {
     return json(CORNER);
   }
 
+  if (path === '/admin/api/posts' || path.startsWith('/admin/api/posts/')) return await adminPosts(request, db, path, now);
+
   if (path === '/admin/api/visits') {
     if (request.method !== 'GET') return oops('Method not allowed', 405);
     return json(await visitNumbers(db, url));
@@ -254,6 +281,114 @@ async function admin(request, env, path, url) {
   }
   if (!result.meta.changes) return oops('That note is gone.', 404);
   return json({ ok: true });
+}
+
+// ---------- the Feed ----------
+// Jude writes posts on /admin/posts.html; everyone reads them on feed.html, newest first.
+
+const POST_COLUMNS = 'id, body, created_at, edited_at, photo_type, photo_w, photo_h, photo_alt';
+
+function publicPost(p) {
+  return {
+    id: p.id,
+    text: p.body,
+    created: p.created_at,
+    edited: p.edited_at || null,
+    photo: p.photo_type ? { src: `/api/feed/photo/${p.id}`, w: p.photo_w, h: p.photo_h, alt: p.photo_alt || '' } : null,
+  };
+}
+
+async function feed(request, env, path, url) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return oops('Method not allowed', 405);
+  const photo = path.match(/^\/api\/feed\/photo\/(\d+)$/);
+  if (photo) {
+    const row = await env.DB.prepare('SELECT photo, photo_type FROM feed_posts WHERE id = ?1').bind(Number(photo[1])).first();
+    if (!row?.photo) return new Response('Not found', { status: 404 });
+    return new Response(fromBase64(row.photo), {
+      headers: { 'content-type': row.photo_type, 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff' },
+    });
+  }
+  if (path !== '/api/feed') return oops('Not found', 404);
+  const before = Number.parseInt(url.searchParams.get('before') ?? '', 10);
+  const { results } = await env.DB.prepare(
+    `SELECT ${POST_COLUMNS} FROM feed_posts WHERE id < ?1 ORDER BY id DESC LIMIT ?2`
+  ).bind(Number.isFinite(before) ? before : Number.MAX_SAFE_INTEGER, POSTS_PAGE + 1).all();
+  return json({ posts: results.slice(0, POSTS_PAGE).map(publicPost), more: results.length > POSTS_PAGE });
+}
+
+// Jude's side, after the password: GET every post, POST a new one, POST { action: 'edit' | 'delete' } on one
+async function adminPosts(request, db, path, now) {
+  if (path === '/admin/api/posts' && request.method === 'GET') {
+    const { results } = await db.prepare(`SELECT ${POST_COLUMNS} FROM feed_posts ORDER BY id DESC LIMIT 1000`).all();
+    return json({ posts: results.map(publicPost) });
+  }
+  if (request.method !== 'POST') return oops('Method not allowed', 405);
+
+  if (path === '/admin/api/posts') {
+    const body = await readJson(request, 2 * 1024 * 1024);
+    if (!body) return oops('That post didn’t come through. If it has a photo, try a smaller one.', 400);
+    const text = clean(body.text, MAX_POST);
+    if (text === null) return oops(`Posts can be up to ${MAX_POST} letters long.`, 400);
+    let photo = null;
+    if (body.photo != null) {
+      photo = cleanPhoto(body.photo);
+      if (typeof photo === 'string') return oops(photo, 400);
+    }
+    if (!text && !photo) return oops('Write something or add a photo first.', 400);
+    const result = await db.prepare(
+      'INSERT INTO feed_posts (body, created_at, photo, photo_type, photo_w, photo_h, photo_alt) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)'
+    ).bind(text, now, photo?.data ?? null, photo?.type ?? null, photo?.w ?? null, photo?.h ?? null, photo?.alt || null).run();
+    const post = await db.prepare(`SELECT ${POST_COLUMNS} FROM feed_posts WHERE id = ?1`).bind(result.meta.last_row_id).first();
+    return json({ post: publicPost(post) }, 201);
+  }
+
+  const match = path.match(/^\/admin\/api\/posts\/(\d+)$/);
+  if (!match) return oops('Not found', 404);
+  const id = Number(match[1]);
+  const body = await readJson(request, 64 * 1024);
+  if (!body) return oops('Bad request', 400);
+  let result;
+  if (body.action === 'edit') {
+    const text = clean(body.text, MAX_POST);
+    if (text === null) return oops(`Posts can be up to ${MAX_POST} letters long.`, 400);
+    const alt = body.alt === undefined ? undefined : clean(body.alt, MAX_ALT, true);
+    if (alt === null) return oops(`The photo description can be up to ${MAX_ALT} letters long.`, 400);
+    const had = await db.prepare('SELECT photo_type FROM feed_posts WHERE id = ?1').bind(id).first();
+    if (!had) return oops('That post is gone.', 404);
+    if (!text && !had.photo_type) return oops('A post needs some words (or a photo). To take it down, delete it.', 400);
+    result = await db.prepare('UPDATE feed_posts SET body = ?2, edited_at = ?3, photo_alt = COALESCE(?4, photo_alt) WHERE id = ?1')
+      .bind(id, text, now, alt === undefined ? null : alt).run();
+  } else if (body.action === 'delete') {
+    result = await db.prepare('DELETE FROM feed_posts WHERE id = ?1').bind(id).run();
+  } else {
+    return oops('Unknown action', 400);
+  }
+  if (!result.meta.changes) return oops('That post is gone.', 404);
+  const post = body.action === 'edit' ? await db.prepare(`SELECT ${POST_COLUMNS} FROM feed_posts WHERE id = ?1`).bind(id).first() : null;
+  return json({ ok: true, post: post && publicPost(post) });
+}
+
+// A photo is { type, data (base64), w, h, alt }. Returns the cleaned photo, or a message saying what's wrong.
+function cleanPhoto(p) {
+  if (!p || typeof p !== 'object') return 'That photo didn’t come through.';
+  if (!PHOTO_TYPES.includes(p.type)) return 'Photos need to be JPEG, PNG or WebP.';
+  if (typeof p.data !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(p.data)) return 'That photo didn’t come through.';
+  const bytes = fromBase64(p.data);
+  if (bytes.length > MAX_PHOTO) return 'That photo is too big. Try a smaller one.';
+  const magic = { 'image/jpeg': [0xff, 0xd8, 0xff], 'image/png': [0x89, 0x50, 0x4e, 0x47], 'image/webp': [0x52, 0x49, 0x46, 0x46] }[p.type];
+  if (!magic.every((b, i) => bytes[i] === b)) return 'That photo didn’t come through.';
+  const w = Number(p.w), h = Number(p.h);
+  if (!Number.isInteger(w) || !Number.isInteger(h) || w < 1 || h < 1 || w > 4000 || h > 4000) return 'That photo didn’t come through.';
+  const alt = clean(p.alt ?? '', MAX_ALT, true);
+  if (alt === null) return `The photo description can be up to ${MAX_ALT} letters long.`;
+  return { type: p.type, data: p.data, w, h, alt };
+}
+
+function fromBase64(s) {
+  const bin = atob(s);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
 }
 
 // ---------- the visitor counter ----------

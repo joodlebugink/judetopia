@@ -390,7 +390,7 @@
       title.textContent = onNotes ? 'Guestbook notes' : 'Hi, Jude!';
       lede.replaceChildren(...(onNotes
         ? ['New notes wait here until you show them on the ', el('a', { href: '/guestbook.html', textContent: 'Guestbook' }), '.']
-        : [signedIn ? 'What would you like to look at?' : 'Sign in to see your Guestbook notes and visitors.']));
+        : [signedIn ? 'What would you like to look at?' : 'Sign in to write posts and see your Guestbook notes and visitors.']));
       document.title = `${onNotes ? 'Guestbook notes' : 'Admin'} — Judetopia`;
     }
     addEventListener('popstate', route);
