@@ -114,7 +114,7 @@
 .post .field { margin: .2rem 0 0; }
 
 /* the RSS link under the description on findings.html */
-.page-head .rss { margin-top: .7rem; }
+.page-head .rss { max-width: none; margin: .7rem auto 0; }
 .rss .chip-btn { display: inline-flex; align-items: center; gap: .35rem; text-decoration: none; background: var(--peach); }
 .rss .chip-btn:hover { background: var(--butter); }
 .rss svg { width: 14px; height: 14px; fill: #e0701f; }
