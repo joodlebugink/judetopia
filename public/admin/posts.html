@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Posts — Judetopia</title>
+  <link rel="icon" href="/assets/img/favicon.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&family=Bungee&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <link rel="stylesheet" href="/assets/feed.css" />
+</head>
+<!-- /admin/posts.html: Jude writes posts for the Feed (/feed.html). Not linked from the site; it needs the admin password, like /admin/. -->
+<body data-page="posts">
+<header class="site-head">
+  <a class="logo" href="/" aria-label="Judetopia, home"><img src="/assets/img/eye-mandala-sm.webp" alt="" width="128" height="128" />JUDETOPIA</a>
+</header>
+
+<main class="wrap">
+  <header class="page-head">
+    <h1 class="yolk-title">Posts</h1>
+    <p class="lede">Write a post for the <a href="/feed.html">Feed</a>. It goes up right away with today’s date and time, newest at the top.</p>
+  </header>
+
+  <form class="gate paper boxed shadowed" style="--stock: var(--lilac)">
+    <label class="field">
+      <span>Password</span>
+      <input name="password" type="password" autocomplete="current-password" required />
+    </label>
+    <div class="send">
+      <button type="submit" class="chip-btn">Open</button>
+      <p class="status" role="status" aria-live="polite"></p>
+    </div>
+  </form>
+
+  <section class="desk" hidden>
+    <a class="chip-btn back" href="/admin/">← Back</a>
+
+    <form class="compose paper boxed" style="--stock: var(--aqua)" novalidate>
+      <h2 class="compose-title">New post</h2>
+      <label class="field">
+        <span>What’s on your mind?</span>
+        <textarea name="text" rows="5" maxlength="5000" aria-describedby="post-count"></textarea>
+        <small class="count-left" id="post-count" aria-live="polite"></small>
+      </label>
+      <img class="photo-preview" alt="The photo you picked" hidden />
+      <div class="photo-pick">
+        <input type="file" name="photo" id="photo" accept="image/*" />
+        <label class="chip-btn" for="photo">Add a photo <i>(optional)</i></label>
+        <button type="button" class="chip-btn photo-remove" hidden>Remove photo</button>
+      </div>
+      <label class="field photo-alt" hidden>
+        <span>What’s in the photo? <i>(for people who can’t see it)</i></span>
+        <input name="alt" type="text" maxlength="400" />
+      </label>
+      <div class="send">
+        <button type="submit" class="post-btn">Post it</button>
+        <p class="status" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+
+    <h2 class="thin desk-label">your posts, newest first</h2>
+    <ol class="posts"></ol>
+    <p class="more-wrap"><button type="button" class="chip-btn signout">Sign out</button></p>
+  </section>
+</main>
+
+<script src="/assets/feed.js"></script>
+</body>
+</html>

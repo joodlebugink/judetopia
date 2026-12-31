@@ -260,3 +260,6 @@
 .choice-count.new { background: var(--magenta); color: #fff; }
 .desk .back, .stats .back { display: table; margin: 0 auto 1.1rem; text-decoration: none; }
 @media (max-width: 520px) { .choices { grid-template-columns: 1fr; } }
+/* the Posts card, across the top: Jude's own face in the sticker */
+.choice-posts .sticker.face { background: var(--bone); rotate: 4deg; }
+.choice-posts .sticker.face img { width: 100%; height: 100%; object-fit: cover; }
