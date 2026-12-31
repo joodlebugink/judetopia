@@ -4,7 +4,6 @@
   const API = '/api/feed';
   const ADMIN_API = '/admin/api/posts';
   const KEY = 'judetopia.admin'; // the same sign-in as /admin/, kept for this browser tab
-  const MAX_POST = 5000;
   const PHOTO_SIDE = 1600; // photos are shrunk so their longest side is at most this many pixels
   const PHOTO_BYTES = 950_000; // and to under this size (the Worker takes up to 1.2 MB)
   const STOCKS = ['lilac', 'sky', 'mint', 'peach', 'pink', 'aqua', 'butter', 'salmon', 'leaf', 'powder'];
@@ -45,7 +44,12 @@
       el('span', { className: 'post-who' },
         el('b', { textContent: 'Jude' }),
         el('span', { className: 'post-when' }, el('a', { href: `/findings.html#post-${post.id}` }, time), post.edited ? ' · edited' : null))));
-    if (post.text) card.append(postText(post.text));
+    if (post.html) {
+      // a formatted post: the Worker cleaned this HTML when it was saved, keeping only safe formatting
+      const body = el('div', { className: 'post-body' });
+      body.innerHTML = post.html;
+      card.append(body);
+    } else if (post.text) card.append(postText(post.text)); // an older, plain post
     if (post.photo) {
       card.append(el('img', {
         className: 'post-photo', src: post.photo.src, alt: post.photo.alt || 'A photo Jude posted.',
@@ -101,6 +105,8 @@
   }
 
   // ---------- /admin/posts.html ----------
+  // The editor is Quill (quilljs.com), loaded on this page only. Pictures are their own blocks in the post ("figure"),
+  // each with a size, a place, an optional frame and caption. The Worker cleans whatever this sends before saving it.
   function writing() {
     const gate = $('.gate');
     const desk = $('.desk');
@@ -108,135 +114,196 @@
     const list = $('.posts');
     const gateStatus = $('.status', gate);
     const status = $('.status', form);
-    const text = form.elements.text;
-    const fileInput = form.elements.photo;
-    const preview = $('.photo-preview');
-    const altBox = $('.photo-alt');
-    const removePhoto = $('.photo-remove');
-    const left = $('.count-left');
+    const postBtn = $('.post-btn', form);
+    const cancelEdit = $('.cancel-edit', form);
+    const fileInput = form.elements.picture;
+    const dialog = $('.pic-dialog');
+    const picForm = $('.pic-form');
+    const DRAFT = 'judetopia.postDraft';
     let password = sessionStorage.getItem(KEY);
     let posts = [];
-    let photo = null; // { type, data, w, h } once a photo is picked and shrunk
+    let editing = null; // the post being edited, or null for a new post
 
-    const signOut = (why = '') => {
-      sessionStorage.removeItem(KEY);
-      password = null;
-      desk.hidden = true;
-      gate.hidden = false;
-      gateStatus.textContent = why;
-      gateStatus.className = 'status bad';
-      gate.elements.password.focus();
-    };
+    const say = (text, kind = '') => { status.textContent = text; status.className = `status ${kind}`; };
 
-    const render = () => {
-      list.replaceChildren(...posts.map(adminCard));
-      if (!posts.length) list.append(el('li', { className: 'feed-empty', textContent: 'No posts yet. Your first one will show up here and on Findings.' }));
-    };
+    if (!window.Quill) {
+      $('.editor-wrap').replaceChildren(el('p', { className: 'status bad', textContent: 'The editor couldn’t load. Check your connection and reload the page.' }));
+      postBtn.disabled = true;
+    }
+    const quill = window.Quill && makeEditor();
 
-    function adminCard(post) {
-      const card = postCard(post);
-      const acts = el('div', { className: 'post-acts' });
-      const edit = el('button', { type: 'button', className: 'chip-btn', textContent: 'Edit' });
-      const del = el('button', { type: 'button', className: 'chip-btn delete', textContent: 'Delete' });
-      edit.addEventListener('click', () => {
-        const box = el('textarea', { rows: 5, maxLength: MAX_POST, value: post.text });
-        const alt = post.photo ? el('input', { type: 'text', maxLength: 400, value: post.photo.alt }) : null;
-        const save = el('button', { type: 'button', className: 'chip-btn', textContent: 'Save changes' });
-        const cancel = el('button', { type: 'button', className: 'chip-btn', textContent: 'Cancel' });
-        $('.post-text', card)?.remove();
-        card.querySelector('.post-head').after(
-          el('label', { className: 'field' }, el('span', { textContent: 'Your post' }), box),
-          alt && el('label', { className: 'field' }, el('span', { textContent: 'What’s in the photo (for people who can’t see it)' }), alt));
-        acts.replaceChildren(save, cancel);
-        box.focus();
-        cancel.addEventListener('click', render);
-        save.addEventListener('click', async () => {
-          save.disabled = true;
-          try {
-            const body = { action: 'edit', text: box.value };
-            if (alt) body.alt = alt.value;
-            const { post: saved } = await call(`${ADMIN_API}/${post.id}`, { method: 'POST', body, password });
-            posts = posts.map(p => (p.id === post.id ? saved : p));
-            render();
-          } catch (err) {
-            if (err.status === 401) return signOut(err.message);
-            alert(err.message);
-            save.disabled = false;
-          }
-        });
-      });
-      del.addEventListener('click', async () => {
-        if (!confirm('Delete this post for good? It comes off Findings right away, and this can’t be undone.')) return;
-        del.disabled = true;
-        try {
-          await call(`${ADMIN_API}/${post.id}`, { method: 'POST', body: { action: 'delete' }, password });
-          posts = posts.filter(p => p.id !== post.id);
-          render();
-        } catch (err) {
-          if (err.status === 401) return signOut(err.message);
-          alert(err.message);
-          del.disabled = false;
+    function makeEditor() {
+      const Quill = window.Quill;
+      // text sizes and line-up are saved as inline styles, so they show the same on Findings and in feed readers
+      const Size = Quill.import('attributors/style/size');
+      Size.whitelist = ['0.85em', '1.25em', '1.6em', '2.1em'];
+      Quill.register(Size, true);
+      Quill.register(Quill.import('attributors/style/align'), true);
+      const Font = Quill.import('formats/font');
+      Font.whitelist = ['lilita', 'bungee', 'typewriter'];
+      Quill.register(Font, true);
+
+      const BlockEmbed = Quill.import('blots/block/embed');
+      // a picture block: <figure class="post-fig size-… align-… [framed]"><img><figcaption>…</figcaption></figure>
+      class Figure extends BlockEmbed {
+        static create(v) {
+          const node = super.create();
+          Figure.draw(node, v);
+          return node;
         }
+        static draw(node, v) {
+          node.className = ['post-fig', `size-${v.size || 'full'}`, `align-${v.align || 'center'}`, v.framed ? 'framed' : ''].filter(Boolean).join(' ');
+          node.setAttribute('contenteditable', 'false');
+          const img = el('img', { src: v.src, alt: v.alt || '' });
+          if (v.w) img.width = v.w;
+          if (v.h) img.height = v.h;
+          node.replaceChildren(img);
+          if (v.caption) node.append(el('figcaption', { textContent: v.caption }));
+        }
+        static value(node) {
+          const img = node.querySelector('img');
+          const has = c => node.classList.contains(c);
+          return {
+            src: img?.getAttribute('src') || '',
+            alt: img?.getAttribute('alt') || '',
+            w: Number(img?.getAttribute('width')) || null,
+            h: Number(img?.getAttribute('height')) || null,
+            caption: node.querySelector('figcaption')?.textContent || '',
+            size: ['small', 'medium', 'large', 'full'].find(s => has(`size-${s}`)) || 'full',
+            align: ['left', 'center', 'right'].find(a => has(`align-${a}`)) || 'center',
+            framed: has('framed'),
+          };
+        }
+      }
+      Figure.blotName = 'figure';
+      Figure.tagName = 'FIGURE';
+      Figure.className = 'post-fig';
+      class Divider extends BlockEmbed {}
+      Divider.blotName = 'divider';
+      Divider.tagName = 'HR';
+      Quill.register(Figure);
+      Quill.register(Divider);
+
+      const icons = Quill.import('ui/icons');
+      icons.figure = icons.image;
+      icons.divider = '<svg viewBox="0 0 18 18"><line class="ql-stroke" x1="2" x2="16" y1="9" y2="9"/><line class="ql-stroke ql-thin" x1="5" x2="13" y1="5" y2="5" opacity=".5"/><line class="ql-stroke ql-thin" x1="5" x2="13" y1="13" y2="13" opacity=".5"/></svg>';
+      icons.undo = '<svg viewBox="0 0 18 18"><polygon class="ql-fill ql-stroke" points="6 10 4 12 2 10 6 10"/><path class="ql-stroke" d="M8.09,13.91A4.6,4.6,0,0,0,9,14,5,5,0,1,0,4,9"/></svg>';
+      icons.redo = '<svg viewBox="0 0 18 18"><polygon class="ql-fill ql-stroke" points="12 10 14 12 16 10 12 10"/><path class="ql-stroke" d="M9.91,13.91A4.6,4.6,0,0,1,9,14a5,5,0,1,1,5-5"/></svg>';
+
+      // the site's ink colors first, then a few more
+      const COLORS = ['#1b1420', '#b0126f', '#e0258f', '#ff8fc4', '#8b2cff', '#4a1f9a', '#b98cff', '#2b2f8f', '#2f7fe0', '#7cc8ff',
+        '#12b5b0', '#1f7a3a', '#3fb34a', '#a6e03c', '#ffd21f', '#ff8a1f', '#d8282c', '#7d1d3f', '#8a5a2b', '#8a8291', '#ffffff'];
+      $('#toolbar .ql-color').append(...[false, ...COLORS.slice(1)].map(c => el('option', c ? { value: c } : { selected: true })));
+      $('#toolbar .ql-background').append(...[false, '#ffd21f', '#ff8fc4', '#b98cff', '#7cc8ff', '#a6e03c', '#ff8a1f', '#ffffff', '#1b1420'].map(c => el('option', c ? { value: c } : { selected: true })));
+      $('#toolbar .ql-align').append(el('option', { selected: true }), ...['center', 'right', 'justify'].map(v => el('option', { value: v })));
+
+      const editor = new Quill('#editor', {
+        theme: 'snow',
+        placeholder: 'What’s on your mind?',
+        formats: ['header', 'font', 'size', 'bold', 'italic', 'underline', 'strike', 'color', 'background', 'script',
+          'list', 'indent', 'align', 'blockquote', 'code-block', 'link', 'figure', 'divider'],
+        modules: {
+          toolbar: {
+            container: '#toolbar',
+            handlers: {
+              figure: () => { savedRange = editor.getSelection(true); fileInput.click(); },
+              divider: () => {
+                const at = editor.getSelection(true).index;
+                editor.insertEmbed(at, 'divider', true, 'user');
+                editor.setSelection(at + 1, 0, 'user');
+              },
+              undo: () => editor.history.undo(),
+              redo: () => editor.history.redo(),
+            },
+          },
+          history: { delay: 800, maxStack: 200, userOnly: true },
+        },
       });
-      acts.append(edit, del);
-      card.append(acts);
-      return card;
+      // tap a picture in the post to change it
+      editor.root.addEventListener('click', e => {
+        const node = e.target.closest('figure.post-fig');
+        if (!node) return;
+        const blot = Quill.find(node);
+        if (!blot) return;
+        openPicture(Figure.value(node), editor.getIndex(blot));
+      });
+      editor.on('text-change', (delta, old, source) => { if (source === 'user') saveDraft(); });
+      return editor;
     }
 
-    const open = async () => {
-      try {
-        ({ posts } = await call(ADMIN_API, { password }));
-        sessionStorage.setItem(KEY, password);
-        try { localStorage.setItem('judetopia.me', '1'); } catch {} // the visitor counter skips Jude's own visits from this browser
-        gate.hidden = true;
-        desk.hidden = false;
-        render();
-        text.focus();
-      } catch (err) {
-        signOut(err.message);
-      }
-    };
+    // ---- what the editor holds, as HTML to send ----
+    const editorHtml = () => quill.getSemanticHTML().replace(/&nbsp;/g, ' '); // Quill writes every space as &nbsp;
+    const isEmpty = () => quill.getText().trim() === '' && !quill.root.querySelector('figure, hr');
+    const loadHtml = html => quill.setContents(quill.clipboard.convert({ html }), 'silent');
 
-    gate.addEventListener('submit', e => {
-      e.preventDefault();
-      password = gate.elements.password.value;
-      gate.elements.password.value = '';
-      gateStatus.textContent = 'Opening…';
-      gateStatus.className = 'status';
-      open();
-    });
-    $('.signout').addEventListener('click', () => signOut());
+    // a new post in progress is kept in this browser, so a reload or a dropped connection doesn't lose it
+    let draftTimer;
+    function saveDraft() {
+      if (editing) return;
+      clearTimeout(draftTimer);
+      draftTimer = setTimeout(() => {
+        try { isEmpty() ? localStorage.removeItem(DRAFT) : localStorage.setItem(DRAFT, editorHtml()); } catch {}
+      }, 600);
+    }
+    const clearDraft = () => { clearTimeout(draftTimer); try { localStorage.removeItem(DRAFT); } catch {} };
 
-    const count = () => { left.textContent = `${MAX_POST - [...text.value].length} letters left`; };
-    text.addEventListener('input', count);
-    count();
+    // ---- pictures ----
+    let savedRange = null;
+    let picTarget = null; // { index } of a picture being changed, or null when adding a new one
+    let picValue = null;
 
-    // ---- the photo: shrunk in the browser before it's sent ----
-    const clearPhoto = () => {
-      photo = null;
-      fileInput.value = '';
-      if (preview.src) URL.revokeObjectURL(preview.src);
-      preview.removeAttribute('src');
-      preview.hidden = altBox.hidden = removePhoto.hidden = true;
-      form.elements.alt.value = '';
-    };
-    removePhoto.addEventListener('click', clearPhoto);
     fileInput.addEventListener('change', async () => {
       const file = fileInput.files[0];
+      fileInput.value = '';
       if (!file) return;
-      status.textContent = 'Getting the photo ready…';
-      status.className = 'status';
+      say('Getting the picture ready…');
       try {
-        photo = await shrink(file);
-        if (preview.src) URL.revokeObjectURL(preview.src);
-        preview.src = URL.createObjectURL(photo.blob);
-        preview.hidden = altBox.hidden = removePhoto.hidden = false;
-        status.textContent = '';
-      } catch {
-        clearPhoto();
-        status.textContent = 'That photo couldn’t be opened. Try a JPEG or PNG.';
-        status.className = 'status bad';
+        const photo = await shrink(file);
+        say('Uploading the picture…');
+        const up = await call('/admin/api/photos', { method: 'POST', body: { type: photo.type, data: photo.data, w: photo.w, h: photo.h }, password });
+        say('');
+        openPicture({ src: up.src, w: up.w, h: up.h, alt: '', caption: '', size: 'large', align: 'center', framed: false }, null);
+      } catch (err) {
+        if (err.status === 401) return signOut(err.message);
+        say(err.status ? err.message : 'That picture couldn’t be opened. Try a JPEG or PNG.', 'bad');
       }
+    });
+
+    function openPicture(value, index) {
+      picValue = value;
+      picTarget = index == null ? null : { index };
+      $('.pic-preview').src = value.src;
+      picForm.elements.caption.value = value.caption || '';
+      picForm.elements.alt.value = value.alt || '';
+      picForm.elements.size.value = value.size || 'large';
+      picForm.elements.align.value = value.align || 'center';
+      picForm.elements.framed.checked = !!value.framed;
+      $('.pic-remove').hidden = !picTarget;
+      $('[value="save"]', picForm).textContent = picTarget ? 'Save picture' : 'Add picture';
+      dialog.showModal();
+    }
+    dialog.addEventListener('close', () => {
+      const choice = dialog.returnValue;
+      dialog.returnValue = '';
+      if (!picValue || !quill) return;
+      const next = {
+        ...picValue,
+        caption: picForm.elements.caption.value.trim(),
+        alt: picForm.elements.alt.value.trim(),
+        size: picForm.elements.size.value,
+        align: picForm.elements.align.value,
+        framed: picForm.elements.framed.checked,
+      };
+      if (picTarget) {
+        if (choice === 'save' || choice === 'remove') quill.deleteText(picTarget.index, 1, 'user');
+        if (choice === 'save') quill.insertEmbed(picTarget.index, 'figure', next, 'user');
+      } else if (choice === 'save') {
+        const at = savedRange ? savedRange.index : quill.getLength() - 1;
+        quill.insertEmbed(at, 'figure', next, 'user');
+        quill.setSelection(at + 1, 0, 'user');
+      }
+      picValue = null;
+      picTarget = null;
     });
 
     async function shrink(file) {
@@ -272,7 +339,7 @@
               reader.onerror = reject;
               reader.readAsDataURL(blob);
             });
-            return { blob, type: blob.type, data, w, h };
+            return { type: blob.type, data, w, h };
           }
           if (quality < .6) { side = Math.round(side * .8); quality = .94; }
         }
@@ -281,34 +348,131 @@
       }
     }
 
+    // ---- signing in, the list of posts, editing ----
+    const signOut = (why = '') => {
+      sessionStorage.removeItem(KEY);
+      password = null;
+      desk.hidden = true;
+      gate.hidden = false;
+      gateStatus.textContent = why;
+      gateStatus.className = 'status bad';
+      gate.elements.password.focus();
+    };
+
+    const render = () => {
+      list.replaceChildren(...posts.map(adminCard));
+      if (!posts.length) list.append(el('li', { className: 'feed-empty', textContent: 'No posts yet. Your first one will show up here and on Findings.' }));
+    };
+
+    // an older plain post, as HTML the editor can open: its words as paragraphs, then its photo as a picture block
+    const oldPostHtml = post => {
+      const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      let html = (post.text || '').split('\n').map(line => `<p>${esc(line) || '<br>'}</p>`).join('');
+      if (post.photo) html += `<figure class="post-fig size-full align-center"><img src="${post.photo.src}" alt="${esc(post.photo.alt || '')}" width="${post.photo.w}" height="${post.photo.h}"></figure>`;
+      return html;
+    };
+
+    function startEditing(post) {
+      if (!quill) return;
+      if (!editing && !isEmpty()) saveDraft();
+      editing = post;
+      loadHtml(post.html || oldPostHtml(post));
+      $('.compose-title').textContent = 'Editing a post';
+      postBtn.textContent = 'Save changes';
+      cancelEdit.hidden = false;
+      say(`Editing your post from ${when(post.created)}. It keeps its date.`);
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      quill.focus();
+    }
+    function stopEditing(message = '', kind = '') {
+      editing = null;
+      $('.compose-title').textContent = 'New post';
+      postBtn.textContent = 'Post it';
+      cancelEdit.hidden = true;
+      let draft = null;
+      try { draft = localStorage.getItem(DRAFT); } catch {}
+      if (quill) draft ? loadHtml(draft) : quill.setContents([], 'silent');
+      say(message, kind);
+    }
+    cancelEdit.addEventListener('click', () => stopEditing());
+
+    function adminCard(post) {
+      const card = postCard(post);
+      const acts = el('div', { className: 'post-acts' });
+      const edit = el('button', { type: 'button', className: 'chip-btn', textContent: 'Edit' });
+      const del = el('button', { type: 'button', className: 'chip-btn delete', textContent: 'Delete' });
+      edit.addEventListener('click', () => startEditing(post));
+      del.addEventListener('click', async () => {
+        if (!confirm('Delete this post for good? It comes off Findings right away, and this can’t be undone.')) return;
+        del.disabled = true;
+        try {
+          await call(`${ADMIN_API}/${post.id}`, { method: 'POST', body: { action: 'delete' }, password });
+          posts = posts.filter(p => p.id !== post.id);
+          if (editing?.id === post.id) stopEditing();
+          render();
+        } catch (err) {
+          if (err.status === 401) return signOut(err.message);
+          alert(err.message);
+          del.disabled = false;
+        }
+      });
+      acts.append(edit, del);
+      card.append(acts);
+      return card;
+    }
+
+    const open = async () => {
+      try {
+        ({ posts } = await call(ADMIN_API, { password }));
+        sessionStorage.setItem(KEY, password);
+        try { localStorage.setItem('judetopia.me', '1'); } catch {} // the visitor counter skips Jude's own visits from this browser
+        gate.hidden = true;
+        desk.hidden = false;
+        render();
+        let draft = null;
+        try { draft = localStorage.getItem(DRAFT); } catch {}
+        if (quill && draft && isEmpty()) { loadHtml(draft); say('Your unfinished post is back, right where you left it.'); }
+      } catch (err) {
+        signOut(err.message);
+      }
+    };
+
+    gate.addEventListener('submit', e => {
+      e.preventDefault();
+      password = gate.elements.password.value;
+      gate.elements.password.value = '';
+      gateStatus.textContent = 'Opening…';
+      gateStatus.className = 'status';
+      open();
+    });
+    $('.signout').addEventListener('click', () => signOut());
+
     form.addEventListener('submit', async e => {
       e.preventDefault();
-      if (!text.value.trim() && !photo) {
-        status.textContent = 'Write something or add a photo first.';
-        status.className = 'status bad';
-        return;
-      }
-      const button = $('.post-btn', form);
-      button.disabled = true;
-      status.textContent = 'Posting…';
-      status.className = 'status';
+      if (!quill) return;
+      if (isEmpty()) return say('Write something or add a picture first.', 'bad');
+      postBtn.disabled = true;
+      say(editing ? 'Saving…' : 'Posting…');
       try {
-        const body = { text: text.value };
-        if (photo) body.photo = { type: photo.type, data: photo.data, w: photo.w, h: photo.h, alt: form.elements.alt.value };
-        const { post } = await call(ADMIN_API, { method: 'POST', body, password });
-        posts.unshift(post);
-        render();
-        text.value = '';
-        count();
-        clearPhoto();
-        status.replaceChildren('Posted! It’s at the top of ', el('a', { href: `/findings.html#post-${post.id}`, textContent: 'Findings' }), ' now.');
-        status.className = 'status ok';
+        if (editing) {
+          const { post } = await call(`${ADMIN_API}/${editing.id}`, { method: 'POST', body: { action: 'edit', html: editorHtml() }, password });
+          posts = posts.map(p => (p.id === post.id ? post : p));
+          render();
+          stopEditing('Saved! Findings shows the new version now.', 'ok');
+        } else {
+          const { post } = await call(ADMIN_API, { method: 'POST', body: { html: editorHtml() }, password });
+          posts.unshift(post);
+          render();
+          clearDraft();
+          quill.setContents([], 'silent');
+          status.replaceChildren('Posted! It’s at the top of ', el('a', { href: `/findings.html#post-${post.id}`, textContent: 'Findings' }), ' now.');
+          status.className = 'status ok';
+        }
       } catch (err) {
         if (err.status === 401) return signOut(err.message);
-        status.textContent = err.message;
-        status.className = 'status bad';
+        say(err.message, 'bad');
       }
-      button.disabled = false;
+      postBtn.disabled = false;
     });
 
     if (password) open();

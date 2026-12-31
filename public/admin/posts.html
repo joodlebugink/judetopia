@@ -8,7 +8,9 @@
   <link rel="icon" href="/assets/img/favicon.png" type="image/png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&family=Bungee&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&family=Bungee&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <!-- the editor: Quill 2.0.3 (quilljs.com), pinned to the exact file -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" integrity="sha384-ecIckRi4QlKYya/FQUbBUjS4qp65jF/J87Guw5uzTbO1C1Jfa/6kYmd6dXUF6D7i" crossorigin="anonymous" />
   <link rel="stylesheet" href="/assets/site.css" />
   <link rel="stylesheet" href="/assets/feed.css" />
 </head>
@@ -40,23 +42,76 @@
 
     <form class="compose paper boxed" style="--stock: var(--aqua)" novalidate>
       <h2 class="compose-title">New post</h2>
-      <label class="field">
-        <span>What’s on your mind?</span>
-        <textarea name="text" rows="5" maxlength="5000" aria-describedby="post-count"></textarea>
-        <small class="count-left" id="post-count" aria-live="polite"></small>
-      </label>
-      <img class="photo-preview" alt="The photo you picked" hidden />
-      <div class="photo-pick">
-        <input type="file" name="photo" id="photo" accept="image/*" />
-        <label class="chip-btn" for="photo">Add a photo <i>(optional)</i></label>
-        <button type="button" class="chip-btn photo-remove" hidden>Remove photo</button>
+      <p class="compose-hint">Tap the picture button in the toolbar to put a photo anywhere in your post. Tap a photo in the post to change its size, place, frame or caption.</p>
+      <div class="editor-wrap">
+        <div id="toolbar">
+          <span class="ql-formats">
+            <select class="ql-header" aria-label="Heading">
+              <option value="2">Big heading</option>
+              <option value="3">Heading</option>
+              <option value="4">Small heading</option>
+              <option selected></option>
+            </select>
+          </span>
+          <span class="ql-formats">
+            <select class="ql-font" aria-label="Font">
+              <option selected></option>
+              <option value="lilita">Lilita</option>
+              <option value="bungee">Bungee</option>
+              <option value="typewriter">Typewriter</option>
+            </select>
+            <select class="ql-size" aria-label="Text size">
+              <option value="0.85em">Small</option>
+              <option selected></option>
+              <option value="1.25em">Large</option>
+              <option value="1.6em">Larger</option>
+              <option value="2.1em">Huge</option>
+            </select>
+          </span>
+          <span class="ql-formats">
+            <button type="button" class="ql-bold" aria-label="Bold"></button>
+            <button type="button" class="ql-italic" aria-label="Italic"></button>
+            <button type="button" class="ql-underline" aria-label="Underline"></button>
+            <button type="button" class="ql-strike" aria-label="Strikethrough"></button>
+          </span>
+          <span class="ql-formats">
+            <select class="ql-color" aria-label="Text color"></select>
+            <select class="ql-background" aria-label="Highlight color"></select>
+          </span>
+          <span class="ql-formats">
+            <button type="button" class="ql-script" value="sub" aria-label="Subscript"></button>
+            <button type="button" class="ql-script" value="super" aria-label="Superscript"></button>
+          </span>
+          <span class="ql-formats">
+            <button type="button" class="ql-list" value="ordered" aria-label="Numbered list"></button>
+            <button type="button" class="ql-list" value="bullet" aria-label="Bulleted list"></button>
+            <button type="button" class="ql-indent" value="-1" aria-label="Indent less"></button>
+            <button type="button" class="ql-indent" value="+1" aria-label="Indent more"></button>
+          </span>
+          <span class="ql-formats">
+            <select class="ql-align" aria-label="Line up text"></select>
+          </span>
+          <span class="ql-formats">
+            <button type="button" class="ql-blockquote" aria-label="Quote"></button>
+            <button type="button" class="ql-code-block" aria-label="Code"></button>
+            <button type="button" class="ql-link" aria-label="Link"></button>
+          </span>
+          <span class="ql-formats">
+            <button type="button" class="ql-figure" aria-label="Add a picture"></button>
+            <button type="button" class="ql-divider" aria-label="Add a divider line"></button>
+          </span>
+          <span class="ql-formats">
+            <button type="button" class="ql-clean" aria-label="Clear formatting"></button>
+            <button type="button" class="ql-undo" aria-label="Undo"></button>
+            <button type="button" class="ql-redo" aria-label="Redo"></button>
+          </span>
+        </div>
+        <div id="editor"></div>
       </div>
-      <label class="field photo-alt" hidden>
-        <span>What’s in the photo? <i>(for people who can’t see it)</i></span>
-        <input name="alt" type="text" maxlength="400" />
-      </label>
+      <input type="file" name="picture" accept="image/*" hidden />
       <div class="send">
         <button type="submit" class="post-btn">Post it</button>
+        <button type="button" class="chip-btn cancel-edit" hidden>Cancel editing</button>
         <p class="status" role="status" aria-live="polite"></p>
       </div>
     </form>
@@ -67,6 +122,42 @@
   </section>
 </main>
 
+<!-- picture settings: opens when a picture is added, or when a picture in the post is tapped -->
+<dialog class="pic-dialog paper boxed">
+  <form method="dialog" class="pic-form">
+    <h2 class="compose-title">Picture</h2>
+    <img class="pic-preview" alt="" />
+    <label class="field">
+      <span>Caption <i>(optional, shown under the picture)</i></span>
+      <input name="caption" type="text" maxlength="300" />
+    </label>
+    <label class="field">
+      <span>What’s in the picture? <i>(for people who can’t see it)</i></span>
+      <input name="alt" type="text" maxlength="400" />
+    </label>
+    <fieldset class="choice-row">
+      <legend>Size</legend>
+      <label><input type="radio" name="size" value="small" /> Small</label>
+      <label><input type="radio" name="size" value="medium" /> Medium</label>
+      <label><input type="radio" name="size" value="large" /> Large</label>
+      <label><input type="radio" name="size" value="full" checked /> Full width</label>
+    </fieldset>
+    <fieldset class="choice-row">
+      <legend>Place</legend>
+      <label><input type="radio" name="align" value="left" /> Left, words beside it</label>
+      <label><input type="radio" name="align" value="center" checked /> Center</label>
+      <label><input type="radio" name="align" value="right" /> Right, words beside it</label>
+    </fieldset>
+    <label class="frame-toggle"><input type="checkbox" name="framed" /> Pink and purple frame</label>
+    <div class="send">
+      <button type="submit" value="save" class="post-btn">Add picture</button>
+      <button type="submit" value="cancel" class="chip-btn" formnovalidate>Cancel</button>
+      <button type="submit" value="remove" class="chip-btn delete pic-remove" formnovalidate>Take out picture</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js" integrity="sha384-utBUCeG4SYaCm4m7GQZYr8Hy8Fpy3V4KGjBZaf4WTKOcwhCYpt/0PfeEe3HNlwx8" crossorigin="anonymous"></script>
 <script src="/assets/feed.js"></script>
 </body>
 </html>

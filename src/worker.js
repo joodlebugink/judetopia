@@ -8,9 +8,11 @@
 //   /admin/api/visits       Jude, with the password: GET visitor numbers (shown on /admin/visitors.html)
 //   /admin/api/corner       Jude, with the password: GET Claude's corner (src/corner.js, shown on /admin/corner.html)
 //   /api/feed               everyone: GET Jude's posts, newest first (shown on feed.html)
-//   /api/feed/photo/:id     everyone: GET a post's photo
+//   /api/feed/photo/:id     everyone: GET an older post's single photo
+//   /api/feed/img/:id       everyone: GET a picture placed inside a post
 //   /rss.xml                everyone: the same posts as an RSS feed (linked from findings.html)
 //   /admin/api/posts[/:id]  Jude, with the password: GET every post, POST a new one, POST an edit or delete on one (/admin/posts.html)
+//   /admin/api/photos       Jude, with the password: POST a picture to place in a post
 //
 // Notes are kept in the site's D1 database, judetopia-db (env.DB). It's meant to be shared by
 // future features, so every table is prefixed with what owns it: guestbook_…, admin_…, stats_….
@@ -28,7 +30,8 @@ const NOTES_PER_HOUR = 3; // per visitor
 const MAX_PENDING = 300; // stop taking notes if this many are waiting, so a flood can't fill the database
 
 // the Feed: Jude's posts
-const MAX_POST = 5000; // letters in one post
+const MAX_POST = 20000; // letters in one post
+const MAX_POST_HTML = 200_000; // characters of formatted post, tags and all
 const MAX_ALT = 400; // the photo's description
 const MAX_PHOTO = 1_200_000; // bytes; assets/feed.js shrinks photos well under this before sending
 const POSTS_PAGE = 20;
@@ -92,9 +95,22 @@ function setup(db) {
       photo_h INTEGER,
       photo_alt TEXT
     )`),
+    // pictures placed inside posts (the formatted editor): uploaded first, tied to their post when it's saved
+    db.prepare(`CREATE TABLE IF NOT EXISTS feed_photos (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      post_id INTEGER,
+      data TEXT NOT NULL,
+      type TEXT NOT NULL,
+      w INTEGER NOT NULL,
+      h INTEGER NOT NULL,
+      created_at INTEGER NOT NULL
+    )`),
+    db.prepare('CREATE INDEX IF NOT EXISTS feed_photos_by_post ON feed_photos (post_id)'),
   ])
     // added after stats_views was first made: the city each visit came from (Cloudflare's guess from the connection)
     .then(() => addColumns(db, 'stats_views', ['city TEXT', 'region TEXT', 'country TEXT']))
+    // added when posts got formatting: the post as cleaned HTML (older posts have only plain words in body)
+    .then(() => addColumns(db, 'feed_posts', ['body_html TEXT']))
     .catch(err => { ready = null; throw err; });
   return ready;
 }
@@ -126,9 +142,9 @@ export default {
     if (SHORT_LINKS[path]) return Response.redirect(`${url.origin}/?src=${SHORT_LINKS[path]}`, 302);
     const isPublic = path === '/api/guestbook';
     const isVisit = path === '/api/visit';
-    const isFeed = path === '/api/feed' || path.startsWith('/api/feed/photo/') || path === '/rss.xml';
+    const isFeed = path === '/api/feed' || path.startsWith('/api/feed/photo/') || path.startsWith('/api/feed/img/') || path === '/rss.xml';
     const isAdmin = path === '/admin/api/notes' || path.startsWith('/admin/api/notes/') || path === '/admin/api/visits' || path === '/admin/api/corner'
-      || path === '/admin/api/posts' || path.startsWith('/admin/api/posts/');
+      || path === '/admin/api/posts' || path.startsWith('/admin/api/posts/') || path === '/admin/api/photos';
     if (!isPublic && !isVisit && !isFeed && !isAdmin) return new Response('Not found', { status: 404 });
     if (!env.DB) return oops('The guestbook isn’t set up yet.', 503);
 
@@ -239,6 +255,7 @@ async function admin(request, env, path, url) {
     return json(CORNER);
   }
 
+  if (path === '/admin/api/photos') return await uploadPhoto(request, db, now);
   if (path === '/admin/api/posts' || path.startsWith('/admin/api/posts/')) return await adminPosts(request, db, path, now);
 
   if (path === '/admin/api/visits') {
@@ -285,17 +302,20 @@ async function admin(request, env, path, url) {
 }
 
 // ---------- the Feed ----------
-// Jude writes posts on /admin/posts.html; everyone reads them on feed.html, newest first.
+// Jude writes posts on /admin/posts.html; everyone reads them on findings.html, newest first.
+// New posts are formatted HTML (body_html), written in a rich editor and cleaned here before saving.
+// Posts from before the editor have plain words in body and maybe one photo in the photo columns.
 
-const POST_COLUMNS = 'id, body, created_at, edited_at, photo_type, photo_w, photo_h, photo_alt';
+const POST_COLUMNS = 'id, body, body_html, created_at, edited_at, photo_type, photo_w, photo_h, photo_alt';
 
 function publicPost(p) {
   return {
     id: p.id,
     text: p.body,
+    html: p.body_html || null,
     created: p.created_at,
     edited: p.edited_at || null,
-    photo: p.photo_type ? { src: `/api/feed/photo/${p.id}`, w: p.photo_w, h: p.photo_h, alt: p.photo_alt || '' } : null,
+    photo: !p.body_html && p.photo_type ? { src: `/api/feed/photo/${p.id}`, w: p.photo_w, h: p.photo_h, alt: p.photo_alt || '' } : null,
   };
 }
 
@@ -305,9 +325,13 @@ async function feed(request, env, path, url) {
   if (photo) {
     const row = await env.DB.prepare('SELECT photo, photo_type FROM feed_posts WHERE id = ?1').bind(Number(photo[1])).first();
     if (!row?.photo) return new Response('Not found', { status: 404 });
-    return new Response(fromBase64(row.photo), {
-      headers: { 'content-type': row.photo_type, 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff' },
-    });
+    return picture(row.photo, row.photo_type);
+  }
+  const img = path.match(/^\/api\/feed\/img\/(\d+)$/);
+  if (img) {
+    const row = await env.DB.prepare('SELECT data, type FROM feed_photos WHERE id = ?1').bind(Number(img[1])).first();
+    if (!row) return new Response('Not found', { status: 404 });
+    return picture(row.data, row.type);
   }
   if (path === '/rss.xml') return await rss(env, url);
   if (path !== '/api/feed') return oops('Not found', 404);
@@ -317,6 +341,10 @@ async function feed(request, env, path, url) {
   ).bind(Number.isFinite(before) ? before : Number.MAX_SAFE_INTEGER, POSTS_PAGE + 1).all();
   return json({ posts: results.slice(0, POSTS_PAGE).map(publicPost), more: results.length > POSTS_PAGE });
 }
+
+const picture = (base64, type) => new Response(fromBase64(base64), {
+  headers: { 'content-type': type, 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff' },
+});
 
 // The posts as an RSS 2.0 feed, newest first: /rss.xml (feed readers find it from the <link rel="alternate"> on findings.html)
 const RSS_ITEMS = 50;
@@ -333,18 +361,28 @@ async function rss(env, url) {
   const items = results.map(p => {
     const link = `${page}#post-${p.id}`;
     const firstLine = (p.body.split('\n').find(l => l.trim()) ?? '').trim();
-    const title = firstLine ? ([...firstLine].length > 80 ? `${[...firstLine].slice(0, 79).join('')}…` : firstLine) : (p.photo_type ? 'A photo from Jude' : 'A post from Jude');
-    // the post as HTML for feed readers: words with line breaks and links, then the photo
-    let html = p.body ? `<p>${x(p.body).replace(/https?:\/\/[^\s<>"]+/g, u => `<a href="${u}">${u}</a>`).replace(/\n/g, '<br>')}</p>` : '';
-    const photoUrl = `${site}/api/feed/photo/${p.id}`;
-    if (p.photo_type) html += `<p><img src="${photoUrl}" width="${p.photo_w}" height="${p.photo_h}" alt="${x(p.photo_alt || 'A photo Jude posted.')}"></p>`;
+    const hasPicture = p.body_html ? /<img\b/.test(p.body_html) : !!p.photo_type;
+    const title = firstLine ? ([...firstLine].length > 80 ? `${[...firstLine].slice(0, 79).join('')}…` : firstLine) : (hasPicture ? 'A photo from Jude' : 'A post from Jude');
+    let html, enclosure = '';
+    if (p.body_html) {
+      // the cleaned post, with the site's own addresses made whole so feed readers can follow them
+      html = p.body_html.replace(/(src|href)="\//g, `$1="${site}/`);
+    } else {
+      // an older post: words with line breaks and links, then the photo
+      html = p.body ? `<p>${x(p.body).replace(/https?:\/\/[^\s<>"]+/g, u => `<a href="${u}">${u}</a>`).replace(/\n/g, '<br>')}</p>` : '';
+      const photoUrl = `${site}/api/feed/photo/${p.id}`;
+      if (p.photo_type) {
+        html += `<p><img src="${photoUrl}" width="${p.photo_w}" height="${p.photo_h}" alt="${x(p.photo_alt || 'A photo Jude posted.')}"></p>`;
+        enclosure = `
+      <enclosure url="${x(photoUrl)}" length="${Math.floor(p.photo_chars * 3 / 4) - p.photo_pad}" type="${x(p.photo_type)}" />`;
+      }
+    }
     return `    <item>
       <title>${x(title)}</title>
       <link>${x(link)}</link>
       <guid isPermaLink="false">judetopia-post-${p.id}</guid>
       <pubDate>${date(p.created_at)}</pubDate>
-      <description>${x(html)}</description>${p.photo_type ? `
-      <enclosure url="${x(photoUrl)}" length="${Math.floor(p.photo_chars * 3 / 4) - p.photo_pad}" type="${x(p.photo_type)}" />` : ''}
+      <description>${x(html)}</description>${enclosure}
     </item>`;
   });
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -363,72 +401,202 @@ ${items.join('\n')}
   return new Response(xml, { headers: { 'content-type': 'application/rss+xml; charset=utf-8', 'cache-control': 'public, max-age=300' } });
 }
 
-// Jude's side, after the password: GET every post, POST a new one, POST { action: 'edit' | 'delete' } on one
+// Jude's side, after the password: a picture to place in a post. It waits, unattached, until a post that uses it is saved.
+async function uploadPhoto(request, db, now) {
+  if (request.method !== 'POST') return oops('Method not allowed', 405);
+  const body = await readJson(request, 2 * 1024 * 1024);
+  if (!body) return oops('That picture didn’t come through. Try a smaller one.', 400);
+  const photo = cleanPhoto(body);
+  if (typeof photo === 'string') return oops(photo, 400);
+  // pictures uploaded but never used in a saved post are let go after two days
+  await db.prepare('DELETE FROM feed_photos WHERE post_id IS NULL AND created_at < ?1').bind(now - 2 * 864e5).run();
+  const result = await db.prepare('INSERT INTO feed_photos (data, type, w, h, created_at) VALUES (?1, ?2, ?3, ?4, ?5)')
+    .bind(photo.data, photo.type, photo.w, photo.h, now).run();
+  const id = result.meta.last_row_id;
+  return json({ id, src: `/api/feed/img/${id}`, w: photo.w, h: photo.h }, 201);
+}
+
+// Jude's side, after the password: GET every post, POST { html } for a new one, POST { action: 'edit', html } or { action: 'delete' } on one
 async function adminPosts(request, db, path, now) {
   if (path === '/admin/api/posts' && request.method === 'GET') {
     const { results } = await db.prepare(`SELECT ${POST_COLUMNS} FROM feed_posts ORDER BY id DESC LIMIT 1000`).all();
     return json({ posts: results.map(publicPost) });
   }
   if (request.method !== 'POST') return oops('Method not allowed', 405);
+  const byId = id => db.prepare(`SELECT ${POST_COLUMNS} FROM feed_posts WHERE id = ?1`).bind(id).first();
 
   if (path === '/admin/api/posts') {
-    const body = await readJson(request, 2 * 1024 * 1024);
-    if (!body) return oops('That post didn’t come through. If it has a photo, try a smaller one.', 400);
-    const text = clean(body.text, MAX_POST);
-    if (text === null) return oops(`Posts can be up to ${MAX_POST} letters long.`, 400);
-    let photo = null;
-    if (body.photo != null) {
-      photo = cleanPhoto(body.photo);
-      if (typeof photo === 'string') return oops(photo, 400);
-    }
-    if (!text && !photo) return oops('Write something or add a photo first.', 400);
-    const result = await db.prepare(
-      'INSERT INTO feed_posts (body, created_at, photo, photo_type, photo_w, photo_h, photo_alt) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)'
-    ).bind(text, now, photo?.data ?? null, photo?.type ?? null, photo?.w ?? null, photo?.h ?? null, photo?.alt || null).run();
-    const post = await db.prepare(`SELECT ${POST_COLUMNS} FROM feed_posts WHERE id = ?1`).bind(result.meta.last_row_id).first();
-    return json({ post: publicPost(post) }, 201);
+    const body = await readJson(request, 512 * 1024);
+    if (!body) return oops('That post didn’t come through. Please try again.', 400);
+    const made = await cleanPost(db, body.html, null);
+    if (typeof made === 'string') return oops(made, 400);
+    const result = await db.prepare('INSERT INTO feed_posts (body, body_html, created_at) VALUES (?1, ?2, ?3)').bind(made.text, made.html, now).run();
+    const id = result.meta.last_row_id;
+    await attachPhotos(db, id, made.photos);
+    return json({ post: publicPost(await byId(id)) }, 201);
   }
 
   const match = path.match(/^\/admin\/api\/posts\/(\d+)$/);
   if (!match) return oops('Not found', 404);
   const id = Number(match[1]);
-  const body = await readJson(request, 64 * 1024);
+  const body = await readJson(request, 512 * 1024);
   if (!body) return oops('Bad request', 400);
-  let result;
   if (body.action === 'edit') {
-    const text = clean(body.text, MAX_POST);
-    if (text === null) return oops(`Posts can be up to ${MAX_POST} letters long.`, 400);
-    const alt = body.alt === undefined ? undefined : clean(body.alt, MAX_ALT, true);
-    if (alt === null) return oops(`The photo description can be up to ${MAX_ALT} letters long.`, 400);
-    const had = await db.prepare('SELECT photo_type FROM feed_posts WHERE id = ?1').bind(id).first();
-    if (!had) return oops('That post is gone.', 404);
-    if (!text && !had.photo_type) return oops('A post needs some words (or a photo). To take it down, delete it.', 400);
-    result = await db.prepare('UPDATE feed_posts SET body = ?2, edited_at = ?3, photo_alt = COALESCE(?4, photo_alt) WHERE id = ?1')
-      .bind(id, text, now, alt === undefined ? null : alt).run();
-  } else if (body.action === 'delete') {
-    result = await db.prepare('DELETE FROM feed_posts WHERE id = ?1').bind(id).run();
-  } else {
-    return oops('Unknown action', 400);
+    if (!(await db.prepare('SELECT id FROM feed_posts WHERE id = ?1').bind(id).first())) return oops('That post is gone.', 404);
+    const made = await cleanPost(db, body.html, id);
+    if (typeof made === 'string') return oops(made, 400);
+    // an older post's single photo stays only if the edited post still shows it
+    const keepsOldPhoto = made.html.includes(`/api/feed/photo/${id}"`);
+    await db.prepare(`UPDATE feed_posts SET body = ?2, body_html = ?3, edited_at = ?4${keepsOldPhoto ? '' : ', photo = NULL, photo_type = NULL, photo_w = NULL, photo_h = NULL, photo_alt = NULL'} WHERE id = ?1`)
+      .bind(id, made.text, made.html, now).run();
+    await attachPhotos(db, id, made.photos);
+    return json({ ok: true, post: publicPost(await byId(id)) });
   }
-  if (!result.meta.changes) return oops('That post is gone.', 404);
-  const post = body.action === 'edit' ? await db.prepare(`SELECT ${POST_COLUMNS} FROM feed_posts WHERE id = ?1`).bind(id).first() : null;
-  return json({ ok: true, post: post && publicPost(post) });
+  if (body.action === 'delete') {
+    const result = await db.prepare('DELETE FROM feed_posts WHERE id = ?1').bind(id).run();
+    if (!result.meta.changes) return oops('That post is gone.', 404);
+    await db.prepare('DELETE FROM feed_photos WHERE post_id = ?1').bind(id).run();
+    return json({ ok: true });
+  }
+  return oops('Unknown action', 400);
 }
 
-// A photo is { type, data (base64), w, h, alt }. Returns the cleaned photo, or a message saying what's wrong.
+// The post's pictures belong to it from now on; pictures it no longer uses are let go.
+async function attachPhotos(db, postId, ids) {
+  const list = ids.length ? ids.join(',') : '-1'; // ids are whole numbers we pulled out ourselves
+  await db.batch([
+    db.prepare(`UPDATE feed_photos SET post_id = ?1 WHERE id IN (${list})`).bind(postId),
+    db.prepare(`DELETE FROM feed_photos WHERE post_id = ?1 AND id NOT IN (${list})`).bind(postId),
+  ]);
+}
+
+// Cleans a post from the editor. Returns { html, text, photos } or a message saying what's wrong.
+async function cleanPost(db, raw, postId) {
+  if (typeof raw !== 'string' || !raw.trim()) return 'Write something or add a picture first.';
+  if (raw.length > MAX_POST_HTML) return 'That post is too long to save. Try splitting it in two.';
+  // pictures it may show: ones uploaded and not yet used, or ones already in this post
+  const wanted = [...new Set([...raw.matchAll(/\/api\/feed\/img\/(\d+)/g)].map(m => Number(m[1])))].slice(0, 60);
+  let usable = new Set();
+  if (wanted.length) {
+    const { results } = await db.prepare(
+      `SELECT id FROM feed_photos WHERE id IN (${wanted.join(',')}) AND (post_id IS NULL OR post_id = ?1)`
+    ).bind(postId ?? -1).all();
+    usable = new Set(results.map(r => r.id));
+  }
+  const { html, photos } = await sanitizePost(raw, usable, postId);
+  const text = htmlToText(html);
+  if ([...text].length > MAX_POST) return `Posts can be up to ${MAX_POST} letters long.`;
+  if (!text && !/<img\b/.test(html) && !/<hr\b/.test(html)) return 'Write something or add a picture first.';
+  return { html, text, photos };
+}
+
+// ---- the cleaner: keeps only the formatting the editor makes, so nothing harmful reaches the page ----
+// Elements thrown away along with everything inside them
+const DROP = new Set(['script', 'style', 'iframe', 'object', 'embed', 'form', 'input', 'button', 'textarea', 'select', 'option', 'template',
+  'noscript', 'svg', 'math', 'link', 'meta', 'base', 'title', 'head', 'video', 'audio', 'source', 'track', 'canvas', 'frame', 'frameset', 'applet']);
+// Elements kept (with only the attributes below); anything else is unwrapped, keeping its words
+const KEEP = new Set(['p', 'br', 'h2', 'h3', 'h4', 'strong', 'b', 'em', 'i', 'u', 's', 'del', 'strike', 'sub', 'sup', 'a', 'ul', 'ol', 'li',
+  'blockquote', 'pre', 'code', 'hr', 'span', 'figure', 'figcaption', 'img']);
+const FONT_SIZES = new Set(['0.85em', '1.25em', '1.6em', '2.1em']);
+const STYLE_COLOR = /^(#[0-9a-f]{3}|#[0-9a-f]{6}|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+)\s*)?\))$/i;
+const FIG_CLASSES = /^(post-fig|size-(small|medium|large|full)|align-(left|center|right)|framed)$/;
+
+function cleanStyle(style) {
+  const keep = [];
+  for (const part of String(style).split(';')) {
+    const at = part.indexOf(':');
+    if (at < 0) continue;
+    const prop = part.slice(0, at).trim().toLowerCase();
+    const value = part.slice(at + 1).trim().toLowerCase();
+    if ((prop === 'color' || prop === 'background-color') && STYLE_COLOR.test(value)) keep.push(`${prop}: ${value}`);
+    else if (prop === 'text-align' && ['left', 'center', 'right', 'justify'].includes(value)) keep.push(`${prop}: ${value}`);
+    else if (prop === 'font-size' && FONT_SIZES.has(value)) keep.push(`${prop}: ${value}`);
+  }
+  return keep.join('; ');
+}
+
+function cleanHref(href) {
+  const h = String(href).trim();
+  if (/^(https?:|mailto:)/i.test(h)) return h;
+  if (/^\/(?!\/)/.test(h) || /^#/.test(h)) return h;
+  return null;
+}
+
+async function sanitizePost(raw, usable, postId) {
+  const photos = new Set();
+  const rewriter = new HTMLRewriter()
+    .onDocument({ comments: c => c.remove(), doctype: () => {} })
+    .on('*', {
+      element(el) {
+        const tag = el.tagName.toLowerCase();
+        if (DROP.has(tag)) { el.remove(); return; }
+        if (!KEEP.has(tag)) { el.removeAndKeepContent(); return; }
+        const attrs = [...el.attributes];
+        for (const [name] of attrs) el.removeAttribute(name);
+        const get = n => attrs.find(([k]) => k.toLowerCase() === n)?.[1];
+        const style = get('style') && cleanStyle(get('style'));
+        if (style && tag !== 'img' && tag !== 'figure') el.setAttribute('style', style);
+        const cls = (get('class') ?? '').split(/\s+/).filter(Boolean);
+        if (tag === 'figure') {
+          const keep = cls.filter(c => FIG_CLASSES.test(c));
+          el.setAttribute('class', ['post-fig', ...keep.filter(c => c !== 'post-fig')].join(' '));
+        } else {
+          const indent = cls.find(c => /^ql-indent-[1-8]$/.test(c));
+          const font = cls.find(c => /^ql-font-(lilita|bungee|typewriter)$/.test(c));
+          const keep = [indent, font].filter(Boolean);
+          if (keep.length) el.setAttribute('class', keep.join(' '));
+        }
+        if (tag === 'a') {
+          const href = cleanHref(get('href') ?? '');
+          if (!href) { el.removeAndKeepContent(); return; }
+          el.setAttribute('href', href);
+          if (!href.startsWith('/') && !href.startsWith('#')) { el.setAttribute('rel', 'noopener nofollow'); el.setAttribute('target', '_blank'); }
+        }
+        if (tag === 'img') {
+          const src = get('src') ?? '';
+          const inline = src.match(/^\/api\/feed\/img\/(\d+)$/);
+          const legacy = src.match(/^\/api\/feed\/photo\/(\d+)$/);
+          if (inline && usable.has(Number(inline[1]))) photos.add(Number(inline[1]));
+          else if (!(legacy && postId != null && Number(legacy[1]) === postId)) { el.remove(); return; }
+          el.setAttribute('src', src);
+          el.setAttribute('alt', String(get('alt') ?? '').slice(0, MAX_ALT));
+          for (const d of ['width', 'height']) {
+            const n = Number(get(d));
+            if (Number.isInteger(n) && n > 0 && n <= 4000) el.setAttribute(d, String(n));
+          }
+          el.setAttribute('loading', 'lazy');
+        }
+      },
+    });
+  let html = await rewriter.transform(new Response(raw, { headers: { 'content-type': 'text/html; charset=utf-8' } })).text();
+  // a figure whose picture was taken out is let go too, and empty paragraphs at the ends are trimmed
+  html = html.replace(/<figure class="[^"]*">(\s*<figcaption>[\s\S]*?<\/figcaption>)?\s*<\/figure>/g, '')
+    .replace(/^(\s*<p>(<br>|\s)*<\/p>)+|(<p>(<br>|\s)*<\/p>\s*)+$/g, '').trim();
+  return { html, photos: [...photos] };
+}
+
+// The post's words without the formatting: used for the RSS title, length limits and the admin list
+function htmlToText(html) {
+  return html
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|h[2-4]|li|blockquote|pre|figcaption)>/gi, '\n')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
+    .replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+// A picture is { type, data (base64), w, h }. Returns the cleaned picture, or a message saying what's wrong.
 function cleanPhoto(p) {
-  if (!p || typeof p !== 'object') return 'That photo didn’t come through.';
-  if (!PHOTO_TYPES.includes(p.type)) return 'Photos need to be JPEG, PNG or WebP.';
-  if (typeof p.data !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(p.data)) return 'That photo didn’t come through.';
+  if (!p || typeof p !== 'object') return 'That picture didn’t come through.';
+  if (!PHOTO_TYPES.includes(p.type)) return 'Pictures need to be JPEG, PNG or WebP.';
+  if (typeof p.data !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(p.data)) return 'That picture didn’t come through.';
   const bytes = fromBase64(p.data);
-  if (bytes.length > MAX_PHOTO) return 'That photo is too big. Try a smaller one.';
+  if (bytes.length > MAX_PHOTO) return 'That picture is too big. Try a smaller one.';
   const magic = { 'image/jpeg': [0xff, 0xd8, 0xff], 'image/png': [0x89, 0x50, 0x4e, 0x47], 'image/webp': [0x52, 0x49, 0x46, 0x46] }[p.type];
-  if (!magic.every((b, i) => bytes[i] === b)) return 'That photo didn’t come through.';
+  if (!magic.every((b, i) => bytes[i] === b)) return 'That picture didn’t come through.';
   const w = Number(p.w), h = Number(p.h);
-  if (!Number.isInteger(w) || !Number.isInteger(h) || w < 1 || h < 1 || w > 4000 || h > 4000) return 'That photo didn’t come through.';
-  const alt = clean(p.alt ?? '', MAX_ALT, true);
-  if (alt === null) return `The photo description can be up to ${MAX_ALT} letters long.`;
-  return { type: p.type, data: p.data, w, h, alt };
+  if (!Number.isInteger(w) || !Number.isInteger(h) || w < 1 || h < 1 || w > 4000 || h > 4000) return 'That picture didn’t come through.';
+  return { type: p.type, data: p.data, w, h };
 }
 
 function fromBase64(s) {
