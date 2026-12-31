@@ -4,3 +4,5 @@
 /archive /gallery.html 301
 /guestbook-admin.html /admin/ 301
 /guestbook-admin /admin/ 301
+/feed.html /soapbox.html 301
+/feed /soapbox.html 301
