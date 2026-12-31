@@ -9,6 +9,7 @@
 //   /admin/api/corner       Jude, with the password: GET Claude's corner (src/corner.js, shown on /admin/corner.html)
 //   /api/feed               everyone: GET Jude's posts, newest first (shown on feed.html)
 //   /api/feed/photo/:id     everyone: GET a post's photo
+//   /rss.xml                everyone: the same posts as an RSS feed (linked from decrees.html)
 //   /admin/api/posts[/:id]  Jude, with the password: GET every post, POST a new one, POST an edit or delete on one (/admin/posts.html)
 //
 // Notes are kept in the site's D1 database, judetopia-db (env.DB). It's meant to be shared by
@@ -125,7 +126,7 @@ export default {
     if (SHORT_LINKS[path]) return Response.redirect(`${url.origin}/?src=${SHORT_LINKS[path]}`, 302);
     const isPublic = path === '/api/guestbook';
     const isVisit = path === '/api/visit';
-    const isFeed = path === '/api/feed' || path.startsWith('/api/feed/photo/');
+    const isFeed = path === '/api/feed' || path.startsWith('/api/feed/photo/') || path === '/rss.xml';
     const isAdmin = path === '/admin/api/notes' || path.startsWith('/admin/api/notes/') || path === '/admin/api/visits' || path === '/admin/api/corner'
       || path === '/admin/api/posts' || path.startsWith('/admin/api/posts/');
     if (!isPublic && !isVisit && !isFeed && !isAdmin) return new Response('Not found', { status: 404 });
@@ -308,12 +309,58 @@ async function feed(request, env, path, url) {
       headers: { 'content-type': row.photo_type, 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff' },
     });
   }
+  if (path === '/rss.xml') return await rss(env, url);
   if (path !== '/api/feed') return oops('Not found', 404);
   const before = Number.parseInt(url.searchParams.get('before') ?? '', 10);
   const { results } = await env.DB.prepare(
     `SELECT ${POST_COLUMNS} FROM feed_posts WHERE id < ?1 ORDER BY id DESC LIMIT ?2`
   ).bind(Number.isFinite(before) ? before : Number.MAX_SAFE_INTEGER, POSTS_PAGE + 1).all();
   return json({ posts: results.slice(0, POSTS_PAGE).map(publicPost), more: results.length > POSTS_PAGE });
+}
+
+// The posts as an RSS 2.0 feed, newest first: /rss.xml (feed readers find it from the <link rel="alternate"> on decrees.html)
+const RSS_ITEMS = 50;
+async function rss(env, url) {
+  const site = url.origin;
+  const page = `${site}/decrees.html`;
+  const { results } = await env.DB.prepare(
+    `SELECT ${POST_COLUMNS}, CASE WHEN photo IS NULL THEN 0 ELSE LENGTH(photo) END AS photo_chars,
+       CASE WHEN photo IS NULL THEN 0 WHEN photo LIKE '%==' THEN 2 WHEN photo LIKE '%=' THEN 1 ELSE 0 END AS photo_pad
+     FROM feed_posts ORDER BY id DESC LIMIT ?1`
+  ).bind(RSS_ITEMS).all();
+  const x = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const date = ms => new Date(ms).toUTCString();
+  const items = results.map(p => {
+    const link = `${page}#post-${p.id}`;
+    const firstLine = (p.body.split('\n').find(l => l.trim()) ?? '').trim();
+    const title = firstLine ? ([...firstLine].length > 80 ? `${[...firstLine].slice(0, 79).join('')}…` : firstLine) : (p.photo_type ? 'A photo from Jude' : 'A post from Jude');
+    // the post as HTML for feed readers: words with line breaks and links, then the photo
+    let html = p.body ? `<p>${x(p.body).replace(/https?:\/\/[^\s<>"]+/g, u => `<a href="${u}">${u}</a>`).replace(/\n/g, '<br>')}</p>` : '';
+    const photoUrl = `${site}/api/feed/photo/${p.id}`;
+    if (p.photo_type) html += `<p><img src="${photoUrl}" width="${p.photo_w}" height="${p.photo_h}" alt="${x(p.photo_alt || 'A photo Jude posted.')}"></p>`;
+    return `    <item>
+      <title>${x(title)}</title>
+      <link>${x(link)}</link>
+      <guid isPermaLink="false">judetopia-decree-${p.id}</guid>
+      <pubDate>${date(p.created_at)}</pubDate>
+      <description>${x(html)}</description>${p.photo_type ? `
+      <enclosure url="${x(photoUrl)}" length="${Math.floor(p.photo_chars * 3 / 4) - p.photo_pad}" type="${x(p.photo_type)}" />` : ''}
+    </item>`;
+  });
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Decrees — Judetopia</title>
+    <link>${x(page)}</link>
+    <description>Official word from Jude on matters great and small, newest first.</description>
+    <language>en-us</language>
+    <atom:link href="${x(`${site}/rss.xml`)}" rel="self" type="application/rss+xml" />${results.length ? `
+    <lastBuildDate>${date(Math.max(...results.map(p => p.edited_at || p.created_at)))}</lastBuildDate>` : ''}
+${items.join('\n')}
+  </channel>
+</rss>
+`;
+  return new Response(xml, { headers: { 'content-type': 'application/rss+xml; charset=utf-8', 'cache-control': 'public, max-age=300' } });
 }
 
 // Jude's side, after the password: GET every post, POST a new one, POST { action: 'edit' | 'delete' } on one

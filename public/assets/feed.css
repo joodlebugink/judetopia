@@ -112,3 +112,10 @@
 .post-acts { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .9rem; }
 .post-acts .delete { margin-left: auto; }
 .post .field { margin: .2rem 0 0; }
+
+/* the RSS link under the description on decrees.html */
+.page-head .rss { margin-top: .7rem; }
+.rss .chip-btn { display: inline-flex; align-items: center; gap: .35rem; text-decoration: none; background: var(--peach); }
+.rss .chip-btn:hover { background: var(--butter); }
+.rss svg { width: 14px; height: 14px; fill: #e0701f; }
+.rss svg path { stroke: #e0701f; }
